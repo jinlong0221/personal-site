@@ -18,6 +18,8 @@
   var elNext = document.getElementById('ciNext');
   var elTitle = document.getElementById('ciCalTitle');
   var elGrid = document.getElementById('ciGrid');
+  var elToggle = document.getElementById('ciToggle');
+  var elCal = document.getElementById('ciCal');
 
   function pad(n) { return ('0' + n).slice(-2); }
   function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -98,6 +100,12 @@
     if (data[k]) { delete data[k]; msg('已撤销今天的打卡'); }
     else { data[k] = true; msg('打卡成功，继续坚持'); }
     if (save(data)) renderAll();
+  });
+  if (elToggle && elCal) elToggle.addEventListener('click', function () {
+    var open = elCal.hasAttribute('hidden');
+    if (open) { elCal.removeAttribute('hidden'); elToggle.setAttribute('aria-expanded', 'true'); elToggle.textContent = '月度回顾 ‹'; }
+    else { elCal.setAttribute('hidden', ''); elToggle.setAttribute('aria-expanded', 'false'); elToggle.textContent = '月度回顾 ›'; }
+    if (open) renderCal();
   });
   if (elPrev) elPrev.addEventListener('click', function () {
     view.setMonth(view.getMonth() - 1); renderAll();

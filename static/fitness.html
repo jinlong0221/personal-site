@@ -198,23 +198,26 @@ main [id]{scroll-margin-top:72px}
 .act-idx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-size:.72rem;flex:0 0 auto}
 .act-m{font-size:.82rem;color:var(--gold);font-weight:600;margin-bottom:6px}
 .act-t{font-size:.8rem;color:var(--gm);line-height:1.6;margin:0}
-/* 本地打卡：数据只存浏览器 localStorage，不上传 */
-.ci-box{background:var(--gcard);border:1px solid var(--gb);border-radius:8px;padding:16px 18px;margin:0 0 24px}
-.ci-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.ci-hd h3{font-size:1.1rem;color:var(--gold);margin:0;letter-spacing:1px}
-.ci-note{font-size:.76rem;color:var(--gm)}
-.ci-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.ci-stat{flex:1 1 100px;background:var(--bg);border:1px solid var(--gb);border-radius:6px;padding:10px 12px;text-align:center}
-.ci-stat b{display:block;font-size:1.5rem;color:var(--gold);line-height:1.2}
-.ci-stat span{font-size:.76rem;color:var(--gm)}
-.ci-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.ci-btn{font:inherit;cursor:pointer;border:1px solid var(--gold);border-radius:22px;padding:10px 20px;color:#15130c;background:linear-gradient(135deg,#e8cc86,#c9a84c);font-weight:700;font-size:.92rem;transition:.2s}
+/* 本地打卡：数据只存浏览器 localStorage，不上传。统计压成一行，日历默认折叠，避免喧宾夺主。 */
+.ci-box{background:var(--gcard);border:1px solid var(--gb);border-radius:10px;padding:14px 16px;margin:0 0 24px}
+.ci-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ci-hd h3{font-size:1.05rem;color:var(--gold);margin:0;letter-spacing:2px}
+.ci-hd h3::before{content:'◆';font-size:.6em;margin-right:8px;opacity:.75}
+.ci-note{font-size:.74rem;color:var(--gm)}
+.ci-line{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px;padding:8px 12px;background:var(--bg);border:1px solid var(--gb);border-radius:6px}
+.ci-s{font-size:.82rem;color:var(--gm)}
+.ci-s b{font-size:1.08rem;color:var(--gold);margin:0 2px}
+.ci-cal-toggle{margin-left:auto;font:inherit;cursor:pointer;border:0;background:transparent;color:var(--gold);font-size:.8rem;padding:4px 2px}
+.ci-cal-toggle:hover{text-decoration:underline}
+.ci-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ci-btn{font:inherit;cursor:pointer;border:1px solid var(--gold);border-radius:20px;padding:9px 18px;color:#15130c;background:linear-gradient(135deg,#e8cc86,#c9a84c);font-weight:700;font-size:.88rem;transition:.2s}
 .ci-btn:hover{filter:brightness(1.08)}
 .ci-btn.done{background:transparent;color:var(--gold)}
 .ci-mini{font:inherit;cursor:pointer;border:1px solid var(--gb);border-radius:16px;padding:7px 13px;color:var(--gm);background:transparent;font-size:.8rem;transition:.2s}
 .ci-mini:hover{border-color:var(--gold);color:var(--gold)}
 .ci-msg{font-size:.8rem;color:var(--gm);min-height:1em;margin-top:8px}
-.ci-cal{margin-top:14px;border-top:1px solid var(--gb);padding-top:12px}
+.ci-cal[hidden]{display:none}
+.ci-cal{margin-top:12px;border-top:1px solid var(--gb);padding-top:12px;max-width:360px}
 .ci-cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .ci-cal-hd b{font-size:.9rem;color:var(--gt)}
 .ci-cal-hd button{font:inherit;cursor:pointer;border:1px solid var(--gb);background:transparent;color:var(--gm);border-radius:6px;width:30px;height:30px;line-height:1}
@@ -225,7 +228,7 @@ main [id]{scroll-margin-top:72px}
 .ci-cell.blank{border-color:transparent}
 .ci-cell.today{border-color:var(--gold)}
 .ci-cell.on{background:rgba(201,168,76,.16);border-color:var(--gold);color:var(--gold);font-weight:700}
-@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.fit-tabs{gap:8px;padding:10px 2px}.fit-tab{padding:9px 14px;font-size:.92rem;letter-spacing:0}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}.ci-box{padding:12px}.ci-btn{padding:9px 16px}.ci-stat b{font-size:1.25rem}}
+@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.fit-tabs{gap:8px;padding:10px 2px}.fit-tab{padding:9px 14px;font-size:.92rem;letter-spacing:0}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}.ci-box{padding:12px}.ci-line{gap:10px}.ci-btn{padding:9px 16px}.ci-cal{max-width:100%}}
 </style>
 </head>
 <body data-no-secnav="true">
@@ -377,10 +380,11 @@ main [id]{scroll-margin-top:72px}
 </div>
 <div class="ci-box" id="ciBox">
 <div class="ci-hd"><h3>本地打卡</h3><span class="ci-note">记录只存本机浏览器，不上传、不联网</span></div>
-<div class="ci-stats">
-<div class="ci-stat"><b id="ciStreak">0</b><span>连续天数</span></div>
-<div class="ci-stat"><b id="ciMonth">0</b><span>本月天数</span></div>
-<div class="ci-stat"><b id="ciAll">0</b><span>累计天数</span></div>
+<div class="ci-line">
+<span class="ci-s">连续 <b id="ciStreak">0</b> 天</span>
+<span class="ci-s">本月 <b id="ciMonth">0</b> 天</span>
+<span class="ci-s">累计 <b id="ciAll">0</b> 天</span>
+<button type="button" class="ci-cal-toggle" id="ciToggle" aria-expanded="false" aria-controls="ciCal">月度回顾 ›</button>
 </div>
 <div class="ci-actions">
 <button type="button" class="ci-btn" id="ciToday">今天练完了 · 打卡</button>
@@ -388,7 +392,7 @@ main [id]{scroll-margin-top:72px}
 <button type="button" class="ci-mini" id="ciClear">清空记录</button>
 </div>
 <div class="ci-msg" id="ciMsg" aria-live="polite">未开启脚本时打卡不可用，但不影响下方计划阅读。</div>
-<div class="ci-cal">
+<div class="ci-cal" id="ciCal" hidden>
 <div class="ci-cal-hd"><button type="button" id="ciPrev" aria-label="上个月">‹</button><b id="ciCalTitle"></b><button type="button" id="ciNext" aria-label="下个月">›</button></div>
 <div class="ci-grid" id="ciGrid"></div>
 </div>

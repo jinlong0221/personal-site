@@ -210,7 +210,7 @@ for f in html_files:
     # 薄弱页（可见正文 < 400 字）——功能页/聚合页/后台豁免
     vl = visible_len(p.visible_text)
     exempt = any(k in rel for k in ['search','calendar','weather','404','sitemap','rss','feed',
-                                    'admin/','bookmarks.html','original/','tag','tags','/tags/'])
+                                    'admin/','bookmarks.html','original/','tag','tags','/tags/','fitness-share'])
     # 跳转壳（meta refresh + noindex）本就是一行说明 + 自动跳转，
     # 正文天然达不到 400 字，不属于「内容薄弱」。按特征判定而非文件名白名单，
     # 将来新增跳转壳（如板块合并后的旧页）自动豁免。

@@ -168,8 +168,10 @@ main [id]{scroll-margin-top:72px}
 <script src="/js/pwa-register.js?v=20260828" defer></script>
 <meta name="board-nav" content="off">
 <style id="fitness-css">
-/* 本页沿用的别名变量原先未定义，导致背景透明、滚动时内容穿透标签栏；统一映射到全站变量 */
-:root{--gb:var(--border);--gbg:var(--bg);--gcard:var(--card);--gm:var(--text-secondary);--gt:var(--text);--card-bg:var(--card);--border-color:var(--border);--text-color:var(--text)}
+/* 本页沿用的 5 个别名变量原先未定义，导致背景透明、滚动时内容穿透标签栏；映射到全站变量。
+   注意：文字色/卡片底色/边框色三个变量全站已定义，切勿在此重定义，
+   否则会与全站别名链形成循环引用，使浅色主题下解析为空、文字回退成纯黑（2026-11-29 回归）。 */
+:root{--gb:var(--border);--gbg:var(--bg);--gcard:var(--card);--gm:var(--text-secondary);--gt:var(--text)}
 .fit-wrap{max-width:900px;margin:0 auto}
 .fit-hero{text-align:center;padding:8px 0 20px}
 .fit-seal{width:64px;height:64px;color:var(--gold);margin:0 auto 12px;display:block}

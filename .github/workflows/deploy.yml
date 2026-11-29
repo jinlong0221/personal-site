@@ -138,6 +138,10 @@ jobs:
         run: python3 scripts/guard_overflow.py
       - name: Guard theme scope (no global var leak)
         run: python3 scripts/guard_theme_scope.py
+      # 2026-11-29：页内用 var() 重定义全站变量（如 --text-color:var(--text)）
+      # 会与全局 --text:var(--text-color) 成环 → 浅色主题下变量解析为空、文字回退纯黑。
+      - name: Guard CSS variable cycle (no var alias cycle)
+        run: python3 scripts/guard_css_var_cycle.py
       - name: Guard CSP hygiene
         run: python3 scripts/guard_csp_hygiene.py
       # 2026-11-23：多个自动任务并发 push，各自 bump ?v 改一半 → 同资源出现两个版本号，

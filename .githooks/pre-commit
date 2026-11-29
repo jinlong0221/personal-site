@@ -89,6 +89,15 @@ echo "[pre-commit] 检查页内样式花括号平衡..."
   exit 1
 }
 
+echo "[pre-commit] 检查 CSS 变量循环引用..."
+# 2026-11-29 事故：fitness.html 页内 --text-color:var(--text) 与全局
+# --text:var(--text-color) 成环，浅色主题下解析为空、文字回退成纯黑。
+"$PY3" scripts/guard_css_var_cycle.py -q >/dev/null 2>&1 || {
+  echo "❌ 检测到有害 CSS 变量环（页内 var() 重定义全站变量）："
+  "$PY3" scripts/guard_css_var_cycle.py
+  exit 1
+}
+
 echo "[pre-commit] 检查 ?v 缓存版本一致性..."
 # 2026-11-23 事故：早班批量 bump ?v 改了一半，台风刷新任务基于旧状态提交，
 # 同一 CSS 出现 ?v=20261026 / 20261122 两个值 → CI 部署失败。改了 css/js 必须

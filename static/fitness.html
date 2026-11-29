@@ -198,8 +198,34 @@ main [id]{scroll-margin-top:72px}
 .act-idx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-size:.72rem;flex:0 0 auto}
 .act-m{font-size:.82rem;color:var(--gold);font-weight:600;margin-bottom:6px}
 .act-t{font-size:.8rem;color:var(--gm);line-height:1.6;margin:0}
-.act-miss{aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--gm);font-size:.85rem;background:repeating-linear-gradient(45deg,var(--gcard),var(--gcard) 10px,rgba(201,168,76,.03) 10px,rgba(201,168,76,.03) 20px);line-height:1.8}
-@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.fit-tabs{gap:8px;padding:10px 2px}.fit-tab{padding:9px 14px;font-size:.92rem;letter-spacing:0}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}}
+/* 本地打卡：数据只存浏览器 localStorage，不上传 */
+.ci-box{background:var(--gcard);border:1px solid var(--gb);border-radius:8px;padding:16px 18px;margin:0 0 24px}
+.ci-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ci-hd h3{font-size:1.1rem;color:var(--gold);margin:0;letter-spacing:1px}
+.ci-note{font-size:.76rem;color:var(--gm)}
+.ci-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ci-stat{flex:1 1 100px;background:var(--bg);border:1px solid var(--gb);border-radius:6px;padding:10px 12px;text-align:center}
+.ci-stat b{display:block;font-size:1.5rem;color:var(--gold);line-height:1.2}
+.ci-stat span{font-size:.76rem;color:var(--gm)}
+.ci-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ci-btn{font:inherit;cursor:pointer;border:1px solid var(--gold);border-radius:22px;padding:10px 20px;color:#15130c;background:linear-gradient(135deg,#e8cc86,#c9a84c);font-weight:700;font-size:.92rem;transition:.2s}
+.ci-btn:hover{filter:brightness(1.08)}
+.ci-btn.done{background:transparent;color:var(--gold)}
+.ci-mini{font:inherit;cursor:pointer;border:1px solid var(--gb);border-radius:16px;padding:7px 13px;color:var(--gm);background:transparent;font-size:.8rem;transition:.2s}
+.ci-mini:hover{border-color:var(--gold);color:var(--gold)}
+.ci-msg{font-size:.8rem;color:var(--gm);min-height:1em;margin-top:8px}
+.ci-cal{margin-top:14px;border-top:1px solid var(--gb);padding-top:12px}
+.ci-cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ci-cal-hd b{font-size:.9rem;color:var(--gt)}
+.ci-cal-hd button{font:inherit;cursor:pointer;border:1px solid var(--gb);background:transparent;color:var(--gm);border-radius:6px;width:30px;height:30px;line-height:1}
+.ci-cal-hd button:hover{border-color:var(--gold);color:var(--gold)}
+.ci-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.ci-grid .ci-wd{text-align:center;font-size:.7rem;color:var(--gm);padding:2px 0}
+.ci-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--gb);border-radius:5px;font-size:.76rem;color:var(--gm)}
+.ci-cell.blank{border-color:transparent}
+.ci-cell.today{border-color:var(--gold)}
+.ci-cell.on{background:rgba(201,168,76,.16);border-color:var(--gold);color:var(--gold);font-weight:700}
+@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.fit-tabs{gap:8px;padding:10px 2px}.fit-tab{padding:9px 14px;font-size:.92rem;letter-spacing:0}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}.ci-box{padding:12px}.ci-btn{padding:9px 16px}.ci-stat b{font-size:1.25rem}}
 </style>
 </head>
 <body data-no-secnav="true">
@@ -349,6 +375,24 @@ main [id]{scroll-margin-top:72px}
 <b>生病</b>：感冒发烧停练，好了再慢慢恢复<br>
 <b>漏练</b>：漏一天就漏了，别周末补两天
 </div>
+<div class="ci-box" id="ciBox">
+<div class="ci-hd"><h3>本地打卡</h3><span class="ci-note">记录只存本机浏览器，不上传、不联网</span></div>
+<div class="ci-stats">
+<div class="ci-stat"><b id="ciStreak">0</b><span>连续天数</span></div>
+<div class="ci-stat"><b id="ciMonth">0</b><span>本月天数</span></div>
+<div class="ci-stat"><b id="ciAll">0</b><span>累计天数</span></div>
+</div>
+<div class="ci-actions">
+<button type="button" class="ci-btn" id="ciToday">今天练完了 · 打卡</button>
+<button type="button" class="ci-mini" id="ciExport">导出记录</button>
+<button type="button" class="ci-mini" id="ciClear">清空记录</button>
+</div>
+<div class="ci-msg" id="ciMsg" aria-live="polite">未开启脚本时打卡不可用，但不影响下方计划阅读。</div>
+<div class="ci-cal">
+<div class="ci-cal-hd"><button type="button" id="ciPrev" aria-label="上个月">‹</button><b id="ciCalTitle"></b><button type="button" id="ciNext" aria-label="下个月">›</button></div>
+<div class="ci-grid" id="ciGrid"></div>
+</div>
+</div>
 <div class="fit-tabs" role="tablist">
 <button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="0">周一</button>
 <button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="1">周二</button>
@@ -440,9 +484,9 @@ main [id]{scroll-margin-top:72px}
 </div></section>
 <section class="day" id="day5" data-day="5">
 <div class="day-hd"><h2>周六</h2><span class="when">户外长骑 60–90 分钟</span></div>
-<p class="day-desc">整块时间给骑车。匀速，能说话不能唱歌。骑完拉小腿和大腿。真人视频待补。</p>
+<p class="day-desc">整块时间给骑车。匀速，能说话不能唱歌。骑完拉小腿和大腿。</p>
 <div class="act-grid">
-<div class="act"><div class="act-miss">骑车真人视频待补<br>（生成额度用尽）<br>额度恢复后补上</div><div class="act-body"><div class="act-name"><span class="act-idx">1</span>骑车</div><div class="act-m">周末 60–90 分钟</div><p class="act-t">匀速骑，能说话不能唱歌；骑完拉拉小腿大腿</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/12_骑车.jpg" src="video/fitness/12_骑车.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>骑车</div><div class="act-m">周末 60–90 分钟</div><p class="act-t">匀速骑，能说话不能唱歌；骑完拉拉小腿大腿</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
 </div></section>
@@ -450,7 +494,7 @@ main [id]{scroll-margin-top:72px}
 <div class="day-hd"><h2>周日</h2><span class="when">轻松骑 40 分钟 + 拉伸</span></div>
 <p class="day-desc">恢复日：把骑车放慢，当放松；再补一轮拉伸。骑完好好歇。</p>
 <div class="act-grid">
-<div class="act"><div class="act-miss">骑车真人视频待补<br>（生成额度用尽）<br>额度恢复后补上</div><div class="act-body"><div class="act-name"><span class="act-idx">1</span>骑车</div><div class="act-m">周末 60–90 分钟</div><p class="act-t">匀速骑，能说话不能唱歌；骑完拉拉小腿大腿</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/12_骑车.jpg" src="video/fitness/12_骑车.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>骑车</div><div class="act-m">周末 60–90 分钟</div><p class="act-t">匀速骑，能说话不能唱歌；骑完拉拉小腿大腿</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
@@ -520,5 +564,6 @@ main [id]{scroll-margin-top:72px}
 <script src="js/page-reveal.js?v=20260923" defer></script>
 <script src="js/site-live.js?v=20261025" defer></script>
 <script defer src="js/fitness-tabs.js?v=20261129"></script>
+<script defer src="js/fitness-checkin.js?v=20261129"></script>
 </body>
 </html>

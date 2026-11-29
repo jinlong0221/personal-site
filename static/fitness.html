@@ -175,9 +175,10 @@ main [id]{scroll-margin-top:72px}
 .fit-hero .sub{color:var(--gm);font-size:.95rem;margin-bottom:18px}
 .fit-rules{background:var(--gcard);border:1px solid var(--gb);border-left:3px solid var(--gold);border-radius:6px;padding:14px 18px;margin:0 0 24px;font-size:.88rem;color:var(--gt);line-height:1.9}
 .fit-rules b{color:var(--gold)}
-.fit-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 22px;border-bottom:1px solid var(--gb);padding-bottom:16px;position:sticky;top:56px;z-index:50;background:var(--gbg);padding-top:10px}
-.fit-tabs a{padding:8px 16px;border:1px solid var(--gb);border-radius:20px;color:var(--gm);font-size:.9rem;text-decoration:none;background:var(--gcard);transition:.2s;white-space:nowrap}
-.fit-tabs a:hover,.fit-tabs a.on{color:var(--gt);border-color:var(--gold);background:rgba(201,168,76,.12)}
+.fit-tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 24px;padding:14px 0;border-bottom:1px solid var(--gb);position:sticky;top:56px;z-index:50;background:var(--gbg)}
+.fit-tab{font:inherit;cursor:pointer;padding:11px 22px;border:1px solid var(--gb);border-radius:24px;color:var(--gm);font-size:1.02rem;font-weight:600;letter-spacing:1px;text-decoration:none;background:var(--gcard);transition:.2s;white-space:nowrap}
+.fit-tab:hover{border-color:var(--gold);color:var(--gt)}
+.fit-tab.on{color:#15130c;border-color:var(--gold);background:linear-gradient(135deg,#e8cc86,#c9a84c);box-shadow:0 3px 14px rgba(201,168,76,.3);font-weight:700}
 .day{padding:8px 0 28px}
 .day-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 6px}
 .day-hd h2{font-size:1.35rem;color:var(--gold);margin:0;letter-spacing:1px}
@@ -343,16 +344,16 @@ main [id]{scroll-margin-top:72px}
 <b>生病</b>：感冒发烧停练，好了再慢慢恢复<br>
 <b>漏练</b>：漏一天就漏了，别周末补两天
 </div>
-<div class="fit-tabs">
-<a href="#day0">周一</a>
-<a href="#day1">周二</a>
-<a href="#day2">周三</a>
-<a href="#day3">周四</a>
-<a href="#day4">周五</a>
-<a href="#day5">周六</a>
-<a href="#day6">周日</a>
+<div class="fit-tabs" role="tablist">
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="0">周一</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="1">周二</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="2">周三</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="3">周四</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="4">周五</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="5">周六</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="6">周日</button>
 </div>
-<section class="day" id="day0">
+<section class="day" id="day0" data-day="0">
 <div class="day-hd"><h2>周一</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
 <p class="day-desc">工作日室内日：力量 + 有氧放上班间隙做，不换衣服；晚上接完娃做拉伸放松。</p>
 <div class="act-grid">
@@ -368,7 +369,7 @@ main [id]{scroll-margin-top:72px}
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
 </div></section>
-<section class="day" id="day1">
+<section class="day" id="day1" data-day="1">
 <div class="day-hd"><h2>周二</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
 <p class="day-desc">同周一节奏。力量四个 + 有氧两个一轮过，晚上拉伸。</p>
 <div class="act-grid">
@@ -384,7 +385,7 @@ main [id]{scroll-margin-top:72px}
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
 </div></section>
-<section class="day" id="day2">
+<section class="day" id="day2" data-day="2">
 <div class="day-hd"><h2>周三</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
 <p class="day-desc">同周一节奏。前两周按这个量，第三周起深蹲加到 20 次、平板加到 40 秒。</p>
 <div class="act-grid">
@@ -400,7 +401,7 @@ main [id]{scroll-margin-top:72px}
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
 </div></section>
-<section class="day" id="day3">
+<section class="day" id="day3" data-day="3">
 <div class="day-hd"><h2>周四</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
 <p class="day-desc">同周一节奏。时间紧就拆成上午 10 分钟力量 + 下午 15 分钟有氧。</p>
 <div class="act-grid">
@@ -416,7 +417,7 @@ main [id]{scroll-margin-top:72px}
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
 </div></section>
-<section class="day" id="day4">
+<section class="day" id="day4" data-day="4">
 <div class="day-hd"><h2>周五</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
 <p class="day-desc">周五接娃较早（17:40 / 20:30），若晚上宽裕可把室内动作挪到傍晚，节奏不变。</p>
 <div class="act-grid">
@@ -432,7 +433,7 @@ main [id]{scroll-margin-top:72px}
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
 </div></section>
-<section class="day" id="day5">
+<section class="day" id="day5" data-day="5">
 <div class="day-hd"><h2>周六</h2><span class="when">户外长骑 60–90 分钟</span></div>
 <p class="day-desc">整块时间给骑车。匀速，能说话不能唱歌。骑完拉小腿和大腿。真人视频待补。</p>
 <div class="act-grid">
@@ -440,7 +441,7 @@ main [id]{scroll-margin-top:72px}
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
 <div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
 </div></section>
-<section class="day" id="day6">
+<section class="day" id="day6" data-day="6">
 <div class="day-hd"><h2>周日</h2><span class="when">轻松骑 40 分钟 + 拉伸</span></div>
 <p class="day-desc">恢复日：把骑车放慢，当放松；再补一轮拉伸。骑完好好歇。</p>
 <div class="act-grid">
@@ -513,5 +514,6 @@ main [id]{scroll-margin-top:72px}
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="js/page-reveal.js?v=20260923" defer></script>
 <script src="js/site-live.js?v=20261025" defer></script>
+<script defer src="js/fitness-tabs.js?v=20261129"></script>
 </body>
 </html>

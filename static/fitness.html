@@ -168,6 +168,8 @@ main [id]{scroll-margin-top:72px}
 <script src="/js/pwa-register.js?v=20260828" defer></script>
 <meta name="board-nav" content="off">
 <style id="fitness-css">
+/* 本页沿用的别名变量原先未定义，导致背景透明、滚动时内容穿透标签栏；统一映射到全站变量 */
+:root{--gb:var(--border);--gbg:var(--bg);--gcard:var(--card);--gm:var(--text-secondary);--gt:var(--text);--card-bg:var(--card);--border-color:var(--border);--text-color:var(--text)}
 .fit-wrap{max-width:900px;margin:0 auto}
 .fit-hero{text-align:center;padding:8px 0 20px}
 .fit-seal{width:64px;height:64px;color:var(--gold);margin:0 auto 12px;display:block}
@@ -175,8 +177,9 @@ main [id]{scroll-margin-top:72px}
 .fit-hero .sub{color:var(--gm);font-size:.95rem;margin-bottom:18px}
 .fit-rules{background:var(--gcard);border:1px solid var(--gb);border-left:3px solid var(--gold);border-radius:6px;padding:14px 18px;margin:0 0 24px;font-size:.88rem;color:var(--gt);line-height:1.9}
 .fit-rules b{color:var(--gold)}
-.fit-tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 24px;padding:14px 0;border-bottom:1px solid var(--gb);position:sticky;top:56px;z-index:50;background:var(--gbg)}
-.fit-tab{font:inherit;cursor:pointer;padding:11px 22px;border:1px solid var(--gb);border-radius:24px;color:var(--gm);font-size:1.02rem;font-weight:600;letter-spacing:1px;text-decoration:none;background:var(--gcard);transition:.2s;white-space:nowrap}
+.fit-tabs{display:flex;flex-wrap:nowrap;gap:10px;justify-content:flex-start;margin:0 0 24px;padding:12px 4px;border-bottom:1px solid var(--gb);position:sticky;top:56px;z-index:50;background:var(--bg);box-shadow:0 6px 14px rgba(0,0,0,.28);overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fit-tabs::-webkit-scrollbar{display:none}
+.fit-tab{flex:0 0 auto;font:inherit;cursor:pointer;padding:11px 22px;border:1px solid var(--gb);border-radius:24px;color:var(--gm);font-size:1.02rem;font-weight:600;letter-spacing:1px;text-decoration:none;background:var(--gcard);transition:.2s;white-space:nowrap}
 .fit-tab:hover{border-color:var(--gold);color:var(--gt)}
 .fit-tab.on{color:#15130c;border-color:var(--gold);background:linear-gradient(135deg,#e8cc86,#c9a84c);box-shadow:0 3px 14px rgba(201,168,76,.3);font-weight:700}
 .day{padding:8px 0 28px}
@@ -194,10 +197,10 @@ main [id]{scroll-margin-top:72px}
 .act-m{font-size:.82rem;color:var(--gold);font-weight:600;margin-bottom:6px}
 .act-t{font-size:.8rem;color:var(--gm);line-height:1.6;margin:0}
 .act-miss{aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--gm);font-size:.85rem;background:repeating-linear-gradient(45deg,var(--gcard),var(--gcard) 10px,rgba(201,168,76,.03) 10px,rgba(201,168,76,.03) 20px);line-height:1.8}
-@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}}
+@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.fit-tabs{gap:8px;padding:10px 2px}.fit-tab{padding:9px 14px;font-size:.92rem;letter-spacing:0}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}}
 </style>
 </head>
-<body>
+<body data-no-secnav="true">
 
 <!-- 全站统一导航栏 -->
 <nav class="navbar" role="navigation" aria-label="主导航">

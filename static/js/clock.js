@@ -211,18 +211,88 @@ var TERM_TABLE = {
     $('aDigital').textContent = pad(now.getHours()) + ':' + pad(m) + ':' + pad(s);
   }
 
-  function setFlip(id, val) {
+  // ===== 翻页咔哒声（Web Audio 合成，不加载音频文件）=====
+  var audioCtx = null;
+  function getAudio() {
+    if (audioCtx) return audioCtx;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+  function unlockAudio() {
+    var ctx = getAudio();
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+  }
+  // 浏览器要求先有用户手势才允许出声；首次点击/按键时解锁，之后每秒可自动播放
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+  document.addEventListener('keydown', unlockAudio);
+  function playClack() {
+    var ctx = getAudio();
+    if (!ctx || ctx.state !== 'running') return;
+    try {
+      var t = ctx.currentTime;
+      // 极短噪声脉冲 + 带通滤波 = 机械「咔哒」
+      var len = Math.floor(ctx.sampleRate * 0.05);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) { data[i] = (Math.random() * 2 - 1) * (1 - i / len); }
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.1;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t); src.stop(t + 0.06);
+    } catch (e) {}
+  }
+  function flipVisible() {
+    var p = document.querySelector('.clock-panel[data-panel="flip"]');
+    return !!p && !p.hidden && !document.hidden;
+  }
+  function prefersReduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function setLayer(el, cls, val) {
+    var n = el.querySelector(cls + ' .fl-num');
+    if (n) n.textContent = val;
+  }
+
+  function setFlip(id, val, first) {
     var el = $(id);
-    if (!el || el.dataset.val === val) return;
+    if (!el || el.dataset.val === val) return false;
+    var old = el.dataset.val || '0';
     el.dataset.val = val;
-    el.classList.remove('flipping');
-    void el.offsetWidth;
-    el.classList.add('flipping');
+    // 首次静默落位，避免加载时从 0 翻到当前值
+    if (first || !el.dataset.init) {
+      el.dataset.init = '1';
+      setLayer(el, '.fl-top', val);
+      setLayer(el, '.fl-bottom', val);
+      setLayer(el, '.fl-topflap', val);
+      setLayer(el, '.fl-bottomflap', val);
+      return false;
+    }
+    // 两段翻页：上片先翻落（露新上半）、下片再翻入（盖住旧下半）
+    setLayer(el, '.fl-top', val);       // 新上半，从上片背后露出
+    setLayer(el, '.fl-topflap', old);   // 旧上半，翻走
+    setLayer(el, '.fl-bottomflap', val);// 新下半，翻入
     clearTimeout(flipTimers[id]);
+    if (prefersReduced()) {
+      setLayer(el, '.fl-bottom', val);
+      setLayer(el, '.fl-topflap', val);
+      return true;
+    }
+    el.classList.remove('animating');
+    void el.offsetWidth;
+    el.classList.add('animating');
     flipTimers[id] = setTimeout(function () {
-      var nums = el.querySelectorAll('.flip-num');
-      for (var k = 0; k < nums.length; k++) { nums[k].textContent = val; }
-    }, 260);
+      setLayer(el, '.fl-bottom', val);
+      setLayer(el, '.fl-topflap', val);
+      el.classList.remove('animating');
+    }, 620);
+    return true;
   }
 
   function renderDigital(now) {
@@ -232,12 +302,14 @@ var TERM_TABLE = {
   }
 
   function renderFlip(now) {
-    setFlip('fH1', String(Math.floor(now.getHours() / 10)));
-    setFlip('fH2', String(now.getHours() % 10));
-    setFlip('fM1', String(Math.floor(now.getMinutes() / 10)));
-    setFlip('fM2', String(now.getMinutes() % 10));
-    setFlip('fS1', String(Math.floor(now.getSeconds() / 10)));
-    setFlip('fS2', String(now.getSeconds() % 10));
+    var changed = false;
+    changed = setFlip('fH1', String(Math.floor(now.getHours() / 10))) || changed;
+    changed = setFlip('fH2', String(now.getHours() % 10)) || changed;
+    changed = setFlip('fM1', String(Math.floor(now.getMinutes() / 10))) || changed;
+    changed = setFlip('fM2', String(now.getMinutes() % 10)) || changed;
+    changed = setFlip('fS1', String(Math.floor(now.getSeconds() / 10))) || changed;
+    changed = setFlip('fS2', String(now.getSeconds() % 10)) || changed;
+    if (changed && flipVisible() && !prefersReduced()) playClack();
   }
 
   function renderZen(now) {

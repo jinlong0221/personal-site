@@ -6,7 +6,8 @@
 <!-- 本页维护须知
      ① head 里的 Content-Security-Policy 与全站逐字一致（复用脚本哈希白名单）。
         本页不写任何内联可执行脚本、不写内联 onclick —— 逻辑全部在 js/clock.js，
-        否则会被安全策略挡下（页面正常但功能不动）。
+        否则会被安全策略挡下（页面正常但功能不动）。翻页咔哒声用 Web Audio 合成，
+        首次点击/按键时解锁音频（浏览器自动播放限制），不加载任何音频文件。
      ② 四种表盘（指针/数字/翻页/国风）切换、农历干支节气、全屏待机，全在 js/clock.js。
         农历数据表与节气表自万年历 calendar.html 抽取，算法同源，勿手改数据表。
      ③ 本页是 static/ 静态页，导航栏由 layouts/partials/navbar.html 单一数据源同步；
@@ -172,16 +173,29 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 @keyframes blink{50%{opacity:.25}}
 .digital-sub{margin-top:14px;font-size:1rem;color:var(--text-secondary);letter-spacing:.1em}
 
-/* 翻页钟 */
+/* 翻页钟（split-flap：上片先翻落、下片再翻入，0.6 秒） */
 .flip-wrap{display:flex;align-items:center;gap:10px;justify-content:center}
-.flip-unit{position:relative;width:clamp(52px,13vw,96px);height:clamp(78px,19vw,132px);perspective:600px;font-variant-numeric:tabular-nums}
-.flip-card{position:absolute;inset:0;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.35)}
-.flip-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(2.6rem,10vw,5rem);font-weight:700;color:var(--gold);font-family:'Helvetica Neue',Arial,sans-serif}
-.flip-num.top{clip-path:inset(0 0 50% 0)}
-.flip-num.bottom{clip-path:inset(50% 0 0 0)}
-.flip-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45);z-index:2}
-.flip-unit.flipping .flip-card{animation:flipCard .5s ease}
-@keyframes flipCard{0%{transform:rotateX(0)}49%{transform:rotateX(-88deg)}50%{transform:rotateX(88deg)}100%{transform:rotateX(0)}}
+.flip-unit{position:relative;width:clamp(52px,13vw,96px);height:clamp(78px,19vw,132px);perspective:700px;font-variant-numeric:tabular-nums;filter:drop-shadow(0 3px 9px rgba(0,0,0,.35))}
+.flip-unit::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(0,0,0,.45);z-index:5;pointer-events:none}
+.fl-static,.fl-flap{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:var(--card);border:1px solid var(--border);backface-visibility:hidden}
+.fl-num{position:absolute;left:0;width:100%;height:200%;display:flex;align-items:center;justify-content:center;font-size:clamp(2.6rem,10vw,5rem);font-weight:700;color:var(--gold);font-family:'Helvetica Neue',Arial,sans-serif;line-height:1}
+.fl-top,.fl-topflap{top:0;border-radius:10px 10px 0 0;border-bottom:none}
+.fl-bottom,.fl-bottomflap{bottom:0;border-radius:0 0 10px 10px;border-top:none}
+.fl-top .fl-num,.fl-topflap .fl-num{top:0}
+.fl-bottom .fl-num,.fl-bottomflap .fl-num{bottom:0}
+.fl-top{z-index:1}
+.fl-bottom{z-index:1}
+.fl-topflap{z-index:3;transform-origin:50% 100%;transform:rotateX(0)}
+.fl-bottomflap{z-index:4;transform-origin:50% 0;transform:rotateX(90deg)}
+.fl-topflap::before,.fl-bottomflap::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0))}
+.fl-bottomflap::before{background:linear-gradient(0deg,rgba(0,0,0,.3),rgba(0,0,0,0))}
+.flip-unit.animating .fl-topflap{animation:flTopFall .3s cubic-bezier(.45,.05,.55,.95) forwards}
+.flip-unit.animating .fl-bottomflap{animation:flBotFall .3s cubic-bezier(.45,.05,.55,.95) .3s forwards}
+.flip-unit.animating .fl-topflap::before{animation:flShade .3s ease-in forwards}
+.flip-unit.animating .fl-bottomflap::before{animation:flShade .3s ease-out .3s forwards}
+@keyframes flTopFall{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes flBotFall{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+@keyframes flShade{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 .flip-colon{font-size:clamp(2.2rem,8vw,4rem);font-weight:700;color:var(--gold);opacity:.7;animation:blink 1s steps(1) infinite;transform:translateY(-6px)}
 
 /* 国风钟 */
@@ -209,7 +223,7 @@ body.clock-standby .clock-meta{margin-top:30px}
 body.clock-standby .clock-stage{max-width:none}
 
 @media(max-width:520px){.clock-tab{padding:7px 12px;font-size:.8rem}.clock-toolbar{margin-bottom:14px}}
-@media(prefers-reduced-motion:reduce){.digital-time .colon,.flip-colon{animation:none}.flip-unit.flipping .flip-card{animation:none}}
+@media(prefers-reduced-motion:reduce){.digital-time .colon,.flip-colon{animation:none}.flip-unit.animating .fl-topflap,.flip-unit.animating .fl-bottomflap,.flip-unit.animating .fl-topflap::before,.flip-unit.animating .fl-bottomflap::before{animation:none}}
 </style>
 </head>
 <body>
@@ -398,14 +412,44 @@ body.clock-standby .clock-stage{max-width:none}
     <!-- 翻页钟 -->
     <section class="clock-panel" data-panel="flip" aria-label="翻页时钟" hidden>
       <div class="flip-wrap">
-        <div class="flip-unit" id="fH1"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
-        <div class="flip-unit" id="fH2"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <div class="flip-unit" id="fH1" data-val="0">
+          <div class="fl-static fl-top"><span class="fl-num">0</span></div>
+          <div class="fl-static fl-bottom"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-topflap"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-bottomflap"><span class="fl-num">0</span></div>
+        </div>
+        <div class="flip-unit" id="fH2" data-val="0">
+          <div class="fl-static fl-top"><span class="fl-num">0</span></div>
+          <div class="fl-static fl-bottom"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-topflap"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-bottomflap"><span class="fl-num">0</span></div>
+        </div>
         <span class="flip-colon">:</span>
-        <div class="flip-unit" id="fM1"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
-        <div class="flip-unit" id="fM2"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <div class="flip-unit" id="fM1" data-val="0">
+          <div class="fl-static fl-top"><span class="fl-num">0</span></div>
+          <div class="fl-static fl-bottom"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-topflap"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-bottomflap"><span class="fl-num">0</span></div>
+        </div>
+        <div class="flip-unit" id="fM2" data-val="0">
+          <div class="fl-static fl-top"><span class="fl-num">0</span></div>
+          <div class="fl-static fl-bottom"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-topflap"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-bottomflap"><span class="fl-num">0</span></div>
+        </div>
         <span class="flip-colon">:</span>
-        <div class="flip-unit" id="fS1"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
-        <div class="flip-unit" id="fS2"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <div class="flip-unit" id="fS1" data-val="0">
+          <div class="fl-static fl-top"><span class="fl-num">0</span></div>
+          <div class="fl-static fl-bottom"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-topflap"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-bottomflap"><span class="fl-num">0</span></div>
+        </div>
+        <div class="flip-unit" id="fS2" data-val="0">
+          <div class="fl-static fl-top"><span class="fl-num">0</span></div>
+          <div class="fl-static fl-bottom"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-topflap"><span class="fl-num">0</span></div>
+          <div class="fl-flap fl-bottomflap"><span class="fl-num">0</span></div>
+        </div>
       </div>
     </section>
 

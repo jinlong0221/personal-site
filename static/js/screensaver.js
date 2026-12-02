@@ -1,0 +1,415 @@
+/* =============================================================
+ * 车机待机屏：动态屏保 / 天气钟 / 极简钟 / 节日倒计时
+ * - 无外部依赖、无外部图片、无外部接口；画面全部由 Canvas 绘制。
+ * - 天气读 data/weather-snapshot.json（站内静态快照，非实时）。
+ * - 节日读 data/festivals.json（gen_festivals.py 同步生成的滚动清单）。
+ * - 脚本由 CSP 哈希白名单之外的外链加载，禁止改回内联脚本 / inline onclick。
+ * ============================================================= */
+(function () {
+  'use strict';
+
+  var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var TAB_KEY = 'lx_saver_tab';
+  var SCENE_KEY = 'lx_saver_scene';
+  var TABS = ['saver', 'weather', 'minimal', 'countdown'];
+  var SCENES = ['star', 'aurora', 'ink', 'particle'];
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, text) { var el = $(id); if (el) el.textContent = text; }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // ===== 标签切换 =====
+  var activeTab = 'saver';
+  var tabs = document.querySelectorAll('.sv-tab');
+  var panels = document.querySelectorAll('.sv-panel');
+
+  function applyTab(tab) {
+    if (TABS.indexOf(tab) < 0) tab = 'saver';
+    activeTab = tab;
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== tab; });
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+    if (tab === 'saver') { resizeCanvas(); startLoop(); }
+    else { stopLoop(); }
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { applyTab(t.dataset.tab); });
+  });
+
+  // ===== 全屏待机（与 clock.html 同一套交互） =====
+  var fsBtn = $('fsBtn');
+  var standbyExit = $('standbyExit');
+  var exitHideTimer = null;
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function doExitFull() {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+  function peekExit() {
+    if (!isFull() || !standbyExit) return;
+    standbyExit.classList.add('show');
+    clearTimeout(exitHideTimer);
+    exitHideTimer = setTimeout(function () { standbyExit.classList.remove('show'); }, 5000);
+  }
+  function hideExit() {
+    clearTimeout(exitHideTimer);
+    if (standbyExit) standbyExit.classList.remove('show');
+  }
+  function updateFsUI() {
+    var full = isFull();
+    document.body.classList.toggle('sv-standby', full);
+    if (fsBtn) fsBtn.textContent = full ? '退出待机 (Esc)' : '全屏待机';
+    if (full) peekExit(); else hideExit();
+    if (full && activeTab === 'saver') resizeCanvas();
+  }
+  if (fsBtn) {
+    fsBtn.addEventListener('click', function () {
+      if (isFull()) { doExitFull(); return; }
+      var el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    });
+  }
+  if (standbyExit) standbyExit.addEventListener('click', doExitFull);
+  document.addEventListener('mousemove', peekExit);
+  document.addEventListener('touchstart', peekExit);
+  document.addEventListener('fullscreenchange', updateFsUI);
+  document.addEventListener('webkitfullscreenchange', updateFsUI);
+
+  // ===== 时间（四种画面共用） =====
+  function tick() {
+    var now = new Date();
+    var hh = pad(now.getHours()), mm = pad(now.getMinutes()), ss = pad(now.getSeconds());
+    var ymd = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+    setText('svTime', hh + ':' + mm + ':' + ss);
+    setText('svDate', ymd + '　' + WEEK[now.getDay()]);
+    setText('wxTime', hh + ':' + mm + ':' + ss);
+    setText('wxDate', ymd + '　' + WEEK[now.getDay()]);
+    setText('mTime', hh + ':' + mm + ':' + ss);
+    setText('mDate', ymd + '　' + WEEK[now.getDay()]);
+    if (festivals) renderCountdown();
+  }
+
+  // ===== 天气快照 =====
+  function clockOf(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function loadWeather() {
+    fetch('data/weather-snapshot.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+      .then(function (d) {
+        setText('wxTemp', (d.temp === undefined || d.temp === null) ? '--°' : d.temp + '°');
+        setText('wxDesc', d.desc || '—');
+        setText('wxCity', d.city || '—');
+        setText('wxUpdated', '站内快照 · ' + clockOf(d.updated) + ' 更新（非实时）');
+      })
+      .catch(function () { setText('wxUpdated', '天气快照暂不可用'); });
+  }
+
+  // ===== 节日倒计时 =====
+  var festivals = null;
+  function dayDiff(iso) {
+    var p = String(iso).split('-');
+    if (p.length !== 3) return -1;
+    var target = Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    var n = new Date();
+    var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+  function renderCountdown() {
+    if (!festivals || !festivals.length) return;
+    var items = festivals.map(function (f) {
+      return { label: f.label, date: f.date, days: dayDiff(f.date) };
+    }).filter(function (x) { return x.days >= 0; })
+      .sort(function (a, b) { return a.days - b.days; });
+    var hero = items[0];
+    if (!hero) {
+      setText('cdLabel', '近期暂无节点');
+      setText('cdDate', '');
+      setText('cdDays', '—');
+      var list = $('cdList'); if (list) list.textContent = '';
+      return;
+    }
+    setText('cdLabel', hero.label);
+    setText('cdDate', String(hero.date).slice(5).replace('-', ' / '));
+    setText('cdDays', hero.days === 0 ? '今天' : String(hero.days));
+    var box = $('cdList');
+    if (!box) return;
+    box.textContent = '';
+    items.slice(1, 7).forEach(function (x) {
+      var row = document.createElement('div');
+      row.className = 'cd-item';
+      var name = document.createElement('span');
+      name.className = 'cd-item-name';
+      name.textContent = x.label + ' · ' + String(x.date).slice(5).replace('-', '/');
+      var days = document.createElement('span');
+      days.className = 'cd-item-days';
+      days.textContent = x.days === 0 ? '今天' : x.days + ' 天';
+      row.appendChild(name);
+      row.appendChild(days);
+      box.appendChild(row);
+    });
+  }
+  function loadFestivals() {
+    fetch('data/festivals.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+      .then(function (list) {
+        festivals = Array.isArray(list) ? list : [];
+        renderCountdown();
+      })
+      .catch(function () {
+        festivals = null;
+        setText('cdLabel', '节日数据暂不可用');
+        setText('cdDate', '');
+        setText('cdDays', '—');
+      });
+  }
+
+  // ===== 动态屏保（Canvas 纯代码绘制） =====
+  var canvas = $('saverCanvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var W = 0, H = 0, raf = null, lastTs = 0;
+  var scene = 'star';
+  var stars = [], particles = [];
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function initScene() {
+    var i;
+    stars = [];
+    for (i = 0; i < 150; i++) {
+      stars.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.3 + 0.35,
+        p: Math.random() * 6.283, s: Math.random() * 1.5 + 0.35
+      });
+    }
+    particles = [];
+    for (i = 0; i < 64; i++) {
+      particles.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30,
+        r: Math.random() * 1.6 + 0.8
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    if (!canvas || !ctx) return;
+    var box = canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(box.width));
+    H = Math.max(1, Math.round(box.height));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initScene();
+    drawScene(0, 0);
+  }
+
+  function drawStar(t) {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#03040d');
+    g.addColorStop(0.55, '#0a1025');
+    g.addColorStop(1, '#150e22');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    stars.forEach(function (s) {
+      ctx.globalAlpha = 0.28 + 0.68 * Math.abs(Math.sin(t * s.s + s.p));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, 6.283);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    var cyc = t % 9;
+    if (cyc < 1.15) {
+      var k = cyc / 1.15;
+      var x = W * (0.12 + 0.62 * k);
+      var y = H * (0.1 + 0.36 * k);
+      var len = Math.min(W, H) * 0.16;
+      var lg = ctx.createLinearGradient(x - len, y - len * 0.55, x, y);
+      lg.addColorStop(0, 'rgba(255,255,255,0)');
+      lg.addColorStop(1, 'rgba(255,255,255,' + (0.75 * (1 - k)).toFixed(3) + ')');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - len, y - len * 0.55);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+  }
+
+  function drawAurora(t) {
+    ctx.fillStyle = '#03060f';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    stars.slice(0, 70).forEach(function (s) {
+      ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 0.5 + s.p));
+      ctx.fillRect(s.x, s.y, 1.2, 1.2);
+    });
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'screen';
+    var palette = [
+      ['rgba(40,255,180,0)', 'rgba(40,255,180,0.20)', 'rgba(40,255,180,0)'],
+      ['rgba(90,190,255,0)', 'rgba(90,190,255,0.18)', 'rgba(90,190,255,0)'],
+      ['rgba(180,120,255,0)', 'rgba(180,120,255,0.16)', 'rgba(180,120,255,0)'],
+      ['rgba(120,255,220,0)', 'rgba(120,255,220,0.14)', 'rgba(120,255,220,0)']
+    ];
+    for (var b = 0; b < 4; b++) {
+      var base = H * (0.16 + b * 0.13);
+      var grad = ctx.createLinearGradient(0, base - 50, 0, base + 180);
+      grad.addColorStop(0, palette[b][0]);
+      grad.addColorStop(0.45, palette[b][1]);
+      grad.addColorStop(1, palette[b][2]);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, base + 180);
+      for (var x = 0; x <= W; x += 16) {
+        var y = base + Math.sin(x / 140 + t * 0.32 + b) * 32
+              + Math.sin(x / 57 - t * 0.18 + b * 2) * 11;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, base + 180);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawInk(t) {
+    ctx.fillStyle = '#efece3';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(178,58,46,0.16)';
+    ctx.beginPath();
+    ctx.arc(W * 0.76, H * 0.24, Math.min(W, H) * 0.1, 0, 6.283);
+    ctx.fill();
+    for (var i = 0; i < 3; i++) {
+      var off = Math.sin(t * 0.08 + i) * 12;
+      ctx.fillStyle = 'rgba(24,28,32,' + (0.09 + i * 0.07).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(-20, H + 20);
+      for (var x = -20; x <= W + 20; x += 22) {
+        var y = H * (0.5 + i * 0.13)
+              + Math.sin(x / 150 + i * 1.7) * 40
+              + Math.sin(x / 63 - i * 0.8 + t * 0.08) * 12 + off;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W + 20, H + 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+    for (var j = 0; j < 5; j++) {
+      var px = (W * (j + 0.5) / 5 + Math.sin(t * 0.05 + j) * 40 + W) % W;
+      var py = H * 0.3 + Math.cos(t * 0.04 + j * 2) * 46;
+      var r = Math.min(W, H) * (0.08 + j * 0.018);
+      var g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(30,35,40,0.13)');
+      g.addColorStop(1, 'rgba(30,35,40,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(px - r, py - r, r * 2, r * 2);
+    }
+  }
+
+  function drawParticle(t, dt) {
+    ctx.fillStyle = '#05070f';
+    ctx.fillRect(0, 0, W, H);
+    var i, j, p, q;
+    for (i = 0; i < particles.length; i++) {
+      p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      p.x = Math.max(0, Math.min(W, p.x));
+      p.y = Math.max(0, Math.min(H, p.y));
+    }
+    ctx.lineWidth = 1;
+    for (i = 0; i < particles.length; i++) {
+      p = particles[i];
+      for (j = i + 1; j < particles.length; j++) {
+        q = particles[j];
+        var dx = p.x - q.x, dy = p.y - q.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < 14000) {
+          ctx.strokeStyle = 'rgba(120,190,255,' + (0.22 * (1 - d2 / 14000)).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.fillStyle = '#9fd8ff';
+    particles.forEach(function (v) {
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, v.r, 0, 6.283);
+      ctx.fill();
+    });
+  }
+
+  function drawScene(t, dt) {
+    if (!ctx || !W || !H) return;
+    if (scene === 'aurora') drawAurora(t);
+    else if (scene === 'ink') drawInk(t);
+    else if (scene === 'particle') drawParticle(t, dt);
+    else drawStar(t);
+  }
+  function loop(ts) {
+    if (!raf) return;
+    var t = ts / 1000;
+    var dt = lastTs ? Math.min(0.05, t - lastTs) : 0;
+    lastTs = t;
+    drawScene(t, dt);
+    raf = requestAnimationFrame(loop);
+  }
+  function startLoop() {
+    if (raf || reduced || document.hidden) return;
+    lastTs = 0;
+    raf = requestAnimationFrame(loop);
+  }
+  function stopLoop() {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopLoop();
+    else if (activeTab === 'saver') startLoop();
+  });
+  var sceneBtns = document.querySelectorAll('.saver-scene');
+  function applyScene(next) {
+    if (SCENES.indexOf(next) < 0) next = 'star';
+    scene = next;
+    sceneBtns.forEach(function (b) {
+      var on = b.dataset.scene === next;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    try { localStorage.setItem(SCENE_KEY, next); } catch (e) {}
+    if (ctx && W && H) { initScene(); drawScene(0, 0); }
+  }
+  sceneBtns.forEach(function (b) {
+    b.addEventListener('click', function () { applyScene(b.dataset.scene); });
+  });
+  if (window.addEventListener) window.addEventListener('resize', resizeCanvas);
+
+  // ===== 启动 =====
+  var savedTab = null, savedScene = null;
+  try {
+    savedTab = localStorage.getItem(TAB_KEY);
+    savedScene = localStorage.getItem(SCENE_KEY);
+  } catch (e) {}
+  applyScene(savedScene);
+  resizeCanvas();
+  applyTab(savedTab);
+  loadWeather();
+  loadFestivals();
+  tick();
+  setInterval(tick, 1000);
+  setInterval(function () { loadWeather(); loadFestivals(); }, 10 * 60 * 1000);
+})();

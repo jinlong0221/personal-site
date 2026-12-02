@@ -173,6 +173,7 @@ var _hmt = _hmt || [];
           <span class="nav-more-hd">生活工具</span>
           <a href="tools.html">工具箱</a>
           <a href="clock.html">时钟</a>
+          <a href="screensaver.html">车机待机屏</a>
           <a href="calendar.html">万年历</a>
           <a href="tags.html">标签聚合</a>
           <a href="bookmarks.html">我的收藏</a>
@@ -238,6 +239,7 @@ var _hmt = _hmt || [];
   <span class="nav-hd">生活工具</span>
   <a href="tools.html">工具箱</a>
   <a href="clock.html">时钟</a>
+  <a href="screensaver.html">车机待机屏</a>
   <a href="calendar.html">万年历</a>
   <a href="tags.html">标签聚合</a>
   <a href="bookmarks.html">我的收藏</a>
@@ -350,7 +352,8 @@ var _hmt = _hmt || [];
       台风监测、新闻巡检这类自动化留痕按天折叠，不占版面。</p>
     <div id="weeklyChangelog" class="cl-feed">
         <!--CL:RECENT:START-->
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-02">2026 年 12 月 2 日 · 周三</time><span class="cl-day-n">3 项改动</span></h4><div class="cl-item"><span class="cl-time">14:39</span><div class="cl-main"><p class="cl-head">🕐 时钟待机模式修复：右上角新增「退出待机」按钮（动鼠标浮现、停 5 秒淡出），日期与农历已显示在时钟正下方、完整可见。</p></div></div>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-02">2026 年 12 月 2 日 · 周三</time><span class="cl-day-n">4 项改动</span></h4><div class="cl-item"><span class="cl-time">14:58</span><div class="cl-main"><p class="cl-head">新增「车机待机屏」：动态屏保（星空/极光/水墨/粒子）、天气钟、极简钟、节日倒计时四种待机画面，支持一键全屏与鼠标唤醒退出；天气读站内快照、节日清单每日滚动，已在导航栏「更多 → 生活工具」加入口。</p></div></div>
+            <div class="cl-item"><span class="cl-time">14:39</span><div class="cl-main"><p class="cl-head">🕐 时钟待机模式修复：右上角新增「退出待机」按钮（动鼠标浮现、停 5 秒淡出），日期与农历已显示在时钟正下方、完整可见。</p></div></div>
             <div class="cl-item"><span class="cl-time">13:51</span><div class="cl-main"><p class="cl-head">🕐 时钟「翻页钟」升级为真实 split-flap 翻页：每个数字拆四层，上片先翻落、下片再翻入（0.6 秒），带立体阴影；新增合成「咔哒」翻页声（需先点一下页面，浏览器才允许出声）。</p></div></div>
             <div class="cl-item"><span class="cl-time">11:50</span><div class="cl-main"><p class="cl-head">🕐 新增「时钟」板块（clock.html）：指针表盘、大数字、翻页钟、国风钟四种样式一键切换，带日期星期与农历干支节气，支持一键全屏当电脑待机画面；纯本地运行不联网。入口：更多→生活工具。</p></div></div>
             <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×3</span><span class="cl-chip">台风 ×4</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 14:00午班巡检13板：特斯拉（弗里蒙特400万辆下线/Cybercab 12-10登陆迈阿密）、中药材（岷县当归城与康美快讯）、游戏主机（卡比主题Joy-Con 2定档）、漫威（日本15秒预告新镜头）、FSD（工程师确认泊车改进）、养生茶（冬季药食同源茶饮）、射阳（09:21海区大雾橙警）、苹果（18/18e 9GB与AI分档）8板前置当日稿；文玩手串/紫砂/ChinaJoy无独立新稿守稳；…</p><p class="cl-ops-more">另有 2 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风监测刷新：合德镇13:15陆雾已散（能见度约11.6km，10:00约80米）；射阳县09:21海区大雾橙警仍在效至明上午，05:11陆上橙警与盐城01:53黄警未见新解除公告；交通部14时近海预报黄海南部最高4～5级（forecast）；西太无台风，综合〔低〕。</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
@@ -420,21 +423,20 @@ var _hmt = _hmt || [];
         <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-17">2026 年 11 月 17 日 · 周二</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 2 条（马斯克确认11-18随特朗普访华推FSD落地、特斯拉30亿欧元扩建柏林厂产Cybercab）+ 黄仁勋条并入董事会否认回归后续 + updated 回写 2026-11-17</p></div></div>
             <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×7</span><span class="cl-chip">台风 ×2</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 晚班21:00巡检13板：紫砂(+上海国拍11-17紫砂专场53件)、养生茶(+青岛中医药健康驿站本草茶饮旗舰店)、苹果(+古尔曼2027年18款新品路线图·待官方确认)、ChinaJoy(+10月游戏产业月度报告·影之刃零出海)4板新增当日稿；台风21:00续报(江苏省海区大风黄警升级+中央台18时大风蓝警续发·综合低)、漫威票房21:00复核(全球$2.52B稳定)；…</p><p class="cl-ops-more">另有 6 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新（午班·多源交叉验证）：本地县级预警升级上板——射阳县气象台11/17 09:59发布寒潮蓝色预警信号（17-19日全县48小时降9~10℃、19-21日晨0~1℃、18-19日陆上5~7级/海区7~9级偏北大风，中央台10:03收录），射阳县级预警由晨班「暂无在效」转为「寒潮蓝警在效」；盐城市气象台09:52寒潮蓝警（含射阳）+10:35海区大风黄色预警（18-19日海区8-9级阵风，较中央台06时蓝警升级）；…</p><p class="cl-ops-more">另有 1 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
           </section>
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-16">2026 年 11 月 16 日 · 周一</time><span class="cl-day-n">2 项改动</span></h4><div class="cl-item"><span class="cl-time">13:55</span><div class="cl-main"><p class="cl-head">🧹 全站审计+漫威回潮修复：审计 17 项自动回归全过、12 新闻板时效正常、24 代表页手机端 0 溢出。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">发现 11-13 刚修的漫威票房长文又回潮——status 被自动更新写回 119 字（冲奥/重映从句）、内地票房混入「猫眼分账口径差异、不采用」内部对数话术；已压回单行 67 字并删除内部话术，新增 guard_marvel_status.py 守卫（CI+pre-commit+审计 A24 三处接入，带自证）从根上防回潮。</div></details></div></div>
-            <div class="cl-item"><div class="cl-main"><p class="cl-head">🌍 海外动态追更 2 条（黄仁勋考虑重返英伟达CEO+硅谷「作战室」+超16万人联署；马斯克称SpaceX通信卫星终将超10万颗）+ updated 回写 2026-11-16</p></div></div>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-16">2026 年 11 月 16 日 · 周一</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">13:55</span><div class="cl-main"><p class="cl-head">🧹 全站审计+漫威回潮修复：审计 17 项自动回归全过、12 新闻板时效正常、24 代表页手机端 0 溢出。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">发现 11-13 刚修的漫威票房长文又回潮——status 被自动更新写回 119 字（冲奥/重映从句）、内地票房混入「猫眼分账口径差异、不采用」内部对数话术；已压回单行 67 字并删除内部话术，新增 guard_marvel_status.py 守卫（CI+pre-commit+审计 A24 三处接入，带自证）从根上防回潮。</div></details></div></div>
             <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×3</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">自动更新(早班08:00)：逐板带当日日期复搜+≥2源交叉,实质更新7板——特斯拉(Model Y入门版续航321→348英里+三老将创办Zeromatter估值10亿美元)、中药材(康美总指数1445.49·磁石周涨20.16%/大皂角周跌21.02%)、游戏主机(微软Project Helix定位能运行PC游戏的主机+四代兼容+神经渲染,2027样机待官方确认)、漫威(麦斯登专访镭射眼道德抉择+牌皇角色)、射阳(人民网江苏18日起冷…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p><p class="cl-ops-more">另有 2 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
           </section>
         <!--CL:RECENT:END-->
     </div>
     <p class="cl-feed-foot">以上是最近一批改动。全部记录（含自动化运维明细）存档在站点的
-      <code>data/changelog.json</code>，共 <strong id="update-count">1770</strong> 条。</p>
+      <code>data/changelog.json</code>，共 <strong id="update-count">1771</strong> 条。</p>
   </section>
 
   <!-- 信息来源 -->
   <div class="page-meta">
     <div class="source"><a id="sources" class="src-anchor"></a>信息来源：本站 Git 提交记录与各板块数据文件</div>
     <p class="ref-note">本页内容为站点自身的改动台账，逐条来自实际提交，不是对外部事件的转述；记录中若提到外部数据（价格、销量、天气），均以当时提交里标注的原始来源为准。</p>
-    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-02</span><span id="clLastStamp" class="cl-upd-stamp"> 14:39</span></div>
+    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-02</span><span id="clLastStamp" class="cl-upd-stamp"> 14:58</span></div>
   </div>
 </main>
 

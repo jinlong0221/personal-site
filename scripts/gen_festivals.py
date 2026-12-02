@@ -11,6 +11,7 @@
 - 二米自动化每日运行本脚本：清单随日期推移自动滚动，过期节日次日即被剔除。
 
 用法：python3 scripts/gen_festivals.py
+输出：data/festivals.json（Hugo 首页节点）+ static/data/festivals.json（待机屏倒计时）
 依赖：lunardate（pip install lunardate）
 """
 import json
@@ -105,11 +106,18 @@ def main():
 
     here = os.path.dirname(os.path.abspath(__file__))
     repo = os.path.dirname(here)
-    dest = os.path.join(repo, "data", "festivals.json")
-    with open(dest, "w", encoding="utf-8") as f:
-        json.dump(dedup, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    print("生成 %d 个节日节点 -> %s" % (len(dedup), dest))
+    # 双写：data/festivals.json 供 Hugo 首页节点使用；static/data/festivals.json
+    # 供 screensaver.html 的「节日倒计时」在浏览器端 fetch。同一份数据、同一次生成，
+    # 避免手工维护第二份清单造成漂移（2026-12-02 车机待机屏上线时确立）。
+    dests = [
+        os.path.join(repo, "data", "festivals.json"),
+        os.path.join(repo, "static", "data", "festivals.json"),
+    ]
+    for dest in dests:
+        with open(dest, "w", encoding="utf-8") as f:
+            json.dump(dedup, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    print("生成 %d 个节日节点 -> %s" % (len(dedup), dests[0]))
     for x in dedup:
         print("  %s  %s  (%s)" % (x["date"], x["label"], x["type"]))
 

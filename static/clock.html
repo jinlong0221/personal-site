@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- 本页维护须知
+     ① head 里的 Content-Security-Policy 与全站逐字一致（复用脚本哈希白名单）。
+        本页不写任何内联可执行脚本、不写内联 onclick —— 逻辑全部在 js/clock.js，
+        否则会被安全策略挡下（页面正常但功能不动）。
+     ② 四种表盘（指针/数字/翻页/国风）切换、农历干支节气、全屏待机，全在 js/clock.js。
+        农历数据表与节气表自万年历 calendar.html 抽取，算法同源，勿手改数据表。
+     ③ 本页是 static/ 静态页，导航栏由 layouts/partials/navbar.html 单一数据源同步；
+        改导航请改 partial 后跑 scripts/sync_navbar.py。
+     ④ 缓存版本：clock.js 的 ?v= 由 scripts/bump_v_hash.py 在构建时改写为内容哈希，
+        源码保持 8 位日期戳即可，勿手动改哈希。 -->
+<!-- 安全加固①：内容安全策略（meta CSP；GitHub Pages 自定义域名无法下发响应头时的等效方案） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://hm.baidu.com https://events.vercount.one 'sha256-/DikL6yz7FYGu2kXzg4aHWw3/kO9X1AcIj6Vwsgu5tQ=' 'sha256-3UQrjKUfCrANKdrvbVG6EaLjhKBYxYcqJQ2uChGU8k0=' 'sha256-8xc/UWnSexMfznWXgJyxFw/O0lDey6VVfsGLOL6RDXw=' 'sha256-9LDlDfthM1sI6CfLSl5sHrc1GaqzlaCKQgcajmkm7+8=' 'sha256-BWj6map7R7qhKs1IZICDDBVcWrSaRQdsWHqvm+41iI4=' 'sha256-I0anH5XKl3QXbZPpmxobNWTOpEF2SfQrX7DzxkPvMxY=' 'sha256-JGZ5CCLsk51gDkaMyiqOS67+pFsamh9K8bscYd5vFG0=' 'sha256-KfDcq+rc62govxXDCXKSiBzY84b6t8UDc8ZgUgYcGNU=' 'sha256-M27vlAoqPtHj30x/q+xQvfBsC1e/oz7+zMMFL650hBo=' 'sha256-MZnUWpJEOEC2FMnFvypDIRpkQf5coyt+QMt9ufwViGw=' 'sha256-OtAU+26S7kxRO0LZNbXLolX8p/oWqcBT2fDGJIBP1bM=' 'sha256-P5Bo3Txg5t+xJHGXw9jOWsicxfpKfk/O4zShSXxhb6Q=' 'sha256-Ppa9I5drkgH0c2DerQ4yRwMKky/x+vARXUdpihljofQ=' 'sha256-R44Ze4fIJguAAxsHxCBN9fqHPuqnFPwAt6xRdOoLy3M=' 'sha256-ULxiW7hUsC9AZab5HMOvt70dIS+NkOdnNVkXGf6drdE=' 'sha256-WbyrH5iIs65CDEpk0WowLCIrJ5r3zLBkdiwx6JS2FwE=' 'sha256-WkU3nPWBtzer2N6WhvIIOUIS89AIYmd+bOyOT/tupQs=' 'sha256-WnSnLe/ypbLnKkJ2s+5ZbfAL4ucNmACLg3bVvdARmdA=' 'sha256-aykidqSFLbyOrkQWlaZGykHZ4jL9FjoAOcNEAkjV3Rk=' 'sha256-bH7/KuSy+oVYK0rf9ytDcHKWZmLCDC+KIA6Asbi13wQ=' 'sha256-cz9oMr2xvCPbpLBhnADgUiZuGXwZPwEs9IfJk4olNFA=' 'sha256-dhPB9UhOXpiaXomT3i7W+OCXnklCEXB1jQvAO7si8BU=' 'sha256-eLd9YE/1mD5364cMssZznFn/blGXyLNr9NunVD0zJ8g=' 'sha256-eQQzZqRkKiVvsb4TiE23ydtNwdD5w6HRK5xLVKFvKqo=' 'sha256-es95DyF9p7tgWfUGHU9dihlXMpricT9x6lriy7z7XpA=' 'sha256-fgbxeMXNwTIwmyU4rwm0ICp0F3wZNiqQTjnDtjUYjdU=' 'sha256-gcRLUPLnj2tX2XTx/Jf06k8eD4R+mISRLcQqsYs7zAk=' 'sha256-iXMLOGmGHQSkGaT73snBiefUokitqqZtWGoe9TZwyuA=' 'sha256-jolQ6nJtUHJfxtaOE9J7497X1UqnDXh/3DMTvyDBoVQ=' 'sha256-kUmXjSNBiOTjJm+P3jKwiyxvq36DbYDPDszHDltH5DM=' 'sha256-l1amj+P4qPBj8F11XnFvvmpZ8RTuQhnmxP5W6mSg6Io=' 'sha256-p+Zj+zsbhNmLYrM5AJyqRx+ROtr8hQmtLIhQ8eD45+4=' 'sha256-pg++50rO/0h3D/5bio4+1wda/QpYNUhsKFqmTHZyJEQ=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-ydyMH0q10qHX5RxEQ/Ln0U7p7PAq5Ke4r/qgz5/CrHE=' 'sha256-yuBKcxGLFLC6v3AYilzgGXs8dVCyZ2DiGm9SeT/ynQ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com https://avatars.githubusercontent.com https://*.githubusercontent.com https://hm.baidu.com; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.github.com https://events.vercount.one; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<!-- 安全加固②：Referrer 策略（同源泄露完整路径，跨域仅泄露源） -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 安全加固③：防 iframe 点击劫持。meta CSP 无 frame-ancestors，用脚本兜底 -->
+<script>
+(function(){
+  if(window.self !== window.top){
+    try{ window.top.location.href = window.self.location.href; }
+    catch(e){
+      document.documentElement.style.visibility='hidden';
+      document.addEventListener('DOMContentLoaded',function(){ document.documentElement.style.display='none'; });
+    }
+  }
+})();
+</script>
+
+  <title>工具箱｜龙兄知识库</title>
+<meta name="keywords" content="在线工具箱,图片压缩,格式转换,加水印,长图拼接,EXIF查看,二维码生成,九宫格切图,长图切段,图片打码,龙兄知识库">
+<meta name="description" content="二十个纯浏览器小工具：图片压缩、格式转换、尺寸与 DPI、图片转 PDF、加水印、长图拼接、EXIF 查看清除、取色配色、二维码生成、音频转 WAV、日期天数计算、文本对比、九宫格切图、长图切段、图片打码、单位换算、时区转换、时间戳转换、BMI 与健康、密码生成。文件全程在你自己的设备上处理，不上传、不联网、不留存。">
+
+<!-- 预加载关键资源 -->
+<link rel="preload" href="js/app.js" as="script">
+<link rel="preconnect" href="https://hm.baidu.com">
+<link rel="dns-prefetch" href="https://hm.baidu.com"><style id="critical-css">/* CRITICAL CSS - Above the fold */
+:root{--bg:#0f0f0f;--bg-secondary:#1a1a1a;--card:#1a1a1a;--card-hover:#222;--border:#2a2a2a;--border-light:#333;--text:#e0e0e0;--text-secondary:#a0a0a0;--text-muted:#868686;--gold:#c9a84c;--gold-light:#e0c97a;--blue-light:#4da6e8;--orange:#ff8c00;--nav-bg:rgba(10,10,10,.96);--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);--radius:8px;--radius-sm:4px;--max-width:1200px;--nav-height:56px;--transition:.25s ease;--bubble-bg:#3d2e1e;--bubble-text:#eee;--border-light-new:#333;--text-muted-new:#888;--bg-section:#1a1a2e}
+[data-theme="light"]{--bg:#f5f5f0;--bg-secondary:#eeeeea;--card:#fff;--card-hover:#f9f9f7;--border:#e0ddd5;--border-light:#d5d2ca;--text:#1a1a1a;--text-secondary:#444;--text-muted:#6A6A6A;--gold:#a68a3c;--gold-light:#c9a84c;--nav-bg:rgba(255,255,255,.96);--shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);--bubble-bg:#FFF8F0;--bubble-text:#222;--border-light-new:#d5d2ca;--text-muted-new:#999;--bg-section:#f8f9fa}
+[data-theme="dark"]{--orange:#FFB380;--card:#1e1e1e;--card-hover:#2a2a2a;--border:#3a3a3a;--text:#e0e0e0;--text-secondary:#c0c0c0;--gold:#d4af37;--gold-light:#e0c97a;--nav-bg:rgba(10,10,10,.96);--bubble-bg:#3d2e1e;--bubble-text:#eee;--bg-section:#1a1a2e}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+html{font-size:16px;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;min-height:100vh;-webkit-font-smoothing:antialiased;padding-top:var(--nav-height);overflow-x:clip;transition:background var(--transition),color var(--transition);text-rendering:optimizeLegibility}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:-1}
+[data-theme="light"] body::before{background-image:linear-gradient(rgba(212,175,55,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px);opacity:.3}
+a{color:var(--blue-light);text-decoration:none;transition:color var(--transition)}
+a:hover{color:var(--gold)}
+img{max-width:100%;height:auto}
+h1,h2,h3,h4,h5,h6{font-weight:700;line-height:1.28;color:var(--text);letter-spacing:.02em}
+.container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:var(--nav-height);transition:background var(--transition),border-color var(--transition)}
+.navbar-inner{max-width:var(--max-width);margin:0 auto;padding:0 20px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.navbar .logo{font-weight:900;font-size:1.4rem;color:var(--gold);text-decoration:none;white-space:nowrap;letter-spacing:1px}
+.nav-weather{font-size:.9rem;font-weight:600;color:var(--text);white-space:nowrap;margin-left:8px;padding:2px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border);transition:background var(--transition);user-select:none}
+.nav-links{display:flex;gap:12px;list-style:none;flex-wrap:nowrap}
+.nav-links a{color:var(--text-secondary);font-size:.88rem;padding:6px 2px;white-space:nowrap;border-bottom:2px solid transparent;transition:color var(--transition),border-color var(--transition)}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-more-wrap{position:relative}
+.nav-more-dropdown{display:none;position:absolute;top:calc(100% + 4px);right:0;min-width:130px;background:var(--nav-bg);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);z-index:300;padding:6px 0}
+.nav-more-wrap.open .nav-more-dropdown{display:block}
+.nav-more-dropdown a{display:block;padding:8px 14px;color:var(--text-secondary);font-size:.82rem;white-space:nowrap;border-bottom:none!important}
+.nav-actions{display:flex;align-items:center;gap:4px}
+.icon-btn{background:none;border:none;cursor:pointer;padding:8px;color:var(--text);display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--radius-sm);transition:background var(--transition)}
+.icon-btn:hover{background:var(--card)}
+[data-theme="light"] .icon-sun{display:none}
+[data-theme="light"] .icon-moon{display:inline}
+[data-theme="dark"] .icon-sun{display:inline}
+[data-theme="dark"] .icon-moon{display:none}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px;min-width:44px;min-height:44px;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:1px}
+.mobile-nav{display:none;position:fixed;top:var(--nav-height);left:0;right:0;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:199;padding:12px 20px;flex-direction:column;gap:4px}
+.mobile-nav.open{display:flex}
+.mobile-nav a{display:block;color:var(--text-secondary);font-size:1rem;padding:12px 16px;border-radius:var(--radius-sm);min-height:44px;white-space:nowrap}
+.news-ticker{background:var(--card);border-bottom:1px solid var(--border);max-width:1200px;margin:0 auto 24px;display:flex;align-items:center;height:44px;overflow:hidden;flex-shrink:0}
+.news-ticker .ticker-label{flex:0 0 auto;padding:0 16px;font-size:.8rem;font-weight:700;color:var(--gold);white-space:nowrap;border-right:1px solid var(--border);height:100%;display:flex;align-items:center;background:rgba(201,168,76,.08)}
+.news-ticker .ticker-window{flex:1;overflow:hidden;height:100%;position:relative}
+.news-ticker .ticker-inner{display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:tickerScroll 15s linear infinite}
+.news-ticker .ticker-item{flex:0 0 auto;padding:0 28px 0 0;font-size:.82rem;color:var(--text-secondary);text-decoration:none;white-space:nowrap;height:44px}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.hero{position:relative;height:60vh;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;margin:16px 0 40px;z-index:1}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);background-size:200% 200%;animation:gradientMove 8s ease infinite;z-index:0}
+.hero-bg{position:absolute;inset:0;z-index:1}
+.hero-content{position:relative;z-index:1;color:#fff}
+
+.hero-subtitle{font-size:1.1rem;color:rgba(255,255,255,.8);margin-bottom:24px}
+.hero-btn{display:inline-block;padding:12px 32px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;text-decoration:none;font-size:1rem;backdrop-filter:blur(4px);transition:background .3s}
+.hero-btn:hover{background:rgba(255,255,255,.3)}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.fusion{padding:32px 0;margin:0 -20px;background:var(--bg-section)}
+.fusion-long{display:flex;justify-content:center;margin-bottom:24px}
+.fusion-long .long-bubble{background:var(--bubble-bg);border:1px solid var(--border-light-new);border-radius:16px;padding:16px 20px;max-width:480px;width:100%;color:var(--bubble-text)}
+.fusion-long .bubble-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fusion-long .bubble-name{font-weight:700;font-size:.95rem;color:var(--orange)}
+.fusion-long .bubble-time{font-size:.8rem;color:var(--text-muted-new)}
+.fusion-long .bubble-body{font-size:1rem;line-height:1.6;margin-bottom:8px;color:var(--bubble-text)}
+.fusion-long .bubble-footer{text-align:right}
+.fusion-long .bubble-date{font-size:.8rem;color:var(--text-muted-new)}
+.fusion-long .bubble-sep{margin:0 6px;color:var(--text-muted-new);opacity:.5}
+.fusion-long .contact-link{font-size:.8rem;color:var(--gold);text-decoration:none}
+footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-size:.78rem;border-top:1px solid var(--border);margin-top:48px;background:linear-gradient(to bottom,var(--bg-secondary),var(--bg))}
+.footer-brand-row{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:8px;letter-spacing:1px}
+.footer-info-row{font-size:.78rem;color:var(--text-muted);margin-bottom:12px;line-height:2}
+.footer-stats-row{display:flex;justify-content:center;gap:24px;margin-bottom:16px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.footer-links-row{margin-bottom:12px}
+.footer-links-row a{color:var(--text-muted);font-size:.78rem}
+.footer-legal{font-size:.72rem;color:var(--text-muted);line-height:1.8}
+.skip-link{position:absolute;top:-100px;left:0;background:var(--gold);color:#000;padding:8px 16px;z-index:9999;border-radius:0 0 4px 0;font-size:.85rem;font-weight:700}
+.skip-link:focus{top:0}
+@media(max-width:768px){.nav-links{display:none}.hamburger{display:flex}.nav-weather{font-size:.7rem;padding:1px 4px;margin:0}.navbar .logo{font-size:1.05rem}.icon-btn{min-width:36px;min-height:36px;padding:4px}.container{padding:0 16px}footer{padding:24px 16px}.hero{height:50vh}}
+@media(max-width:480px){html{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<link rel="stylesheet" href="css/style.css?v=20261122">
+
+<title>时钟｜龙兄知识库 · 可全屏待机的四面钟</title>
+<meta name="keywords" content="时钟,电子钟,翻页时钟,指针时钟,国风时钟,待机画面,屏保,龙兄知识库">
+<meta name="description" content="四种风格的电子时钟：指针表盘、大数字、翻页钟、国风钟。带日期星期、农历节气，一键全屏当电脑待机画面。纯本地运行，不联网、不上传。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕐</text></svg>">
+<link rel="canonical" href="https://longxiong.vip/clock.html">
+
+<style>
+/* ===== 时钟专用样式（全站 token 驱动，跟随深/浅主题） ===== */
+.clock-page{min-height:calc(100vh - var(--nav-height));display:flex;flex-direction:column;align-items:center;padding:24px 16px 8px}
+.clock-head{text-align:center;margin-bottom:18px}
+.clock-head h1{font-size:1.35rem;letter-spacing:.08em;color:var(--gold);margin-bottom:4px}
+.clock-head p{font-size:.82rem;color:var(--text-secondary)}
+
+/* 工具条 */
+.clock-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:22px}
+.clock-tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px}
+.clock-tab{border:none;background:none;color:var(--text-secondary);font-size:.86rem;padding:8px 16px;min-height:44px;border-radius:999px;cursor:pointer;font-family:inherit;transition:background var(--transition),color var(--transition);white-space:nowrap}
+.clock-tab:hover{color:var(--gold)}
+.clock-tab.active{background:var(--gold);color:#0f0f0f;font-weight:700}
+.clock-fs{border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:.86rem;padding:8px 18px;min-height:44px;border-radius:999px;cursor:pointer;font-family:inherit;transition:background var(--transition),color var(--transition)}
+.clock-fs:hover{background:var(--gold);color:#0f0f0f}
+
+/* 舞台 */
+.clock-stage{width:100%;max-width:760px;flex:1;display:flex;align-items:center;justify-content:center}
+.clock-panel{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.clock-panel[hidden]{display:none}
+
+/* 指针表盘 */
+.analog-wrap{position:relative;width:min(72vw,420px);height:min(72vw,420px)}
+.analog-svg{width:100%;height:100%;display:block}
+.analog-face{fill:var(--card);stroke:var(--gold);stroke-width:3}
+.analog-inner{fill:none;stroke:var(--border-light);stroke-width:1}
+.a-tick{stroke:var(--text-secondary);stroke-width:2}
+.a-tick.major{stroke:var(--gold);stroke-width:4}
+.a-num{fill:var(--text);font-size:22px;font-family:Georgia,serif;text-anchor:middle;dominant-baseline:middle}
+.a-brand{fill:var(--gold);font-size:13px;font-family:serif;text-anchor:middle;letter-spacing:2px}
+.a-hour{stroke:var(--text);stroke-width:9;stroke-linecap:round}
+.a-min{stroke:var(--text);stroke-width:6;stroke-linecap:round}
+.a-sec{stroke:var(--gold);stroke-width:2.5;stroke-linecap:round}
+.a-pin{fill:var(--gold)}
+.a-digital{margin-top:14px;font-size:1.1rem;color:var(--text-secondary);font-variant-numeric:tabular-nums;letter-spacing:.12em}
+
+/* 大数字 */
+.digital-wrap{text-align:center}
+.digital-time{font-size:clamp(3.4rem,15vw,8rem);font-weight:700;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-shadow:0 0 1px var(--gold)}
+.digital-time .colon{animation:blink 1s steps(1) infinite;opacity:.85}
+@keyframes blink{50%{opacity:.25}}
+.digital-sub{margin-top:14px;font-size:1rem;color:var(--text-secondary);letter-spacing:.1em}
+
+/* 翻页钟 */
+.flip-wrap{display:flex;align-items:center;gap:10px;justify-content:center}
+.flip-unit{position:relative;width:clamp(52px,13vw,96px);height:clamp(78px,19vw,132px);perspective:600px;font-variant-numeric:tabular-nums}
+.flip-card{position:absolute;inset:0;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.flip-num{position:absolute;left:0;width:100%;height:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(2.6rem,10vw,5rem);font-weight:700;color:var(--gold);font-family:'Helvetica Neue',Arial,sans-serif}
+.flip-num.top{top:0;align-items:flex-end;padding-bottom:2px;border-bottom:1px solid rgba(0,0,0,.4)}
+.flip-num.bottom{bottom:0;align-items:flex-start;padding-top:2px}
+.flip-unit.flipping .flip-card{animation:flipCard .5s ease}
+@keyframes flipCard{0%{transform:rotateX(0)}49%{transform:rotateX(-88deg)}50%{transform:rotateX(88deg)}100%{transform:rotateX(0)}}
+.flip-colon{font-size:clamp(2.2rem,8vw,4rem);font-weight:700;color:var(--gold);opacity:.7;animation:blink 1s steps(1) infinite;transform:translateY(-6px)}
+
+/* 国风钟 */
+.zen-wrap{text-align:center;position:relative;padding:20px 0}
+.zen-ring{width:min(66vw,360px);height:min(66vw,360px);margin:0 auto;border:2px solid var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,rgba(201,168,76,.06),transparent 70%)}
+.zen-ring::before,.zen-ring::after{content:'';position:absolute;background:var(--gold);opacity:.55}
+.zen-ring::before{width:1px;height:16px;top:-9px;left:50%}
+.zen-ring::after{width:1px;height:16px;bottom:-9px;left:50%}
+.zen-time{font-size:clamp(3rem,13vw,5.4rem);font-family:'Songti SC','STSong',serif;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.zen-sec{font-size:1.4rem;color:var(--text-secondary);font-family:Georgia,serif}
+.zen-shichen{margin-top:14px;font-size:1.15rem;letter-spacing:.4em;color:var(--text);font-family:'Songti SC','STSong',serif;padding-left:.4em}
+.zen-seal{margin-top:18px;display:inline-block;border:2px solid #b23a2e;color:#b23a2e;border-radius:6px;padding:4px 10px;font-family:'Songti SC','STSong',serif;font-size:.9rem;letter-spacing:.2em;transform:rotate(-3deg)}
+
+/* 信息条 */
+.clock-meta{text-align:center;margin-top:22px;line-height:1.9}
+.clock-date{font-size:1rem;color:var(--text);letter-spacing:.05em}
+.clock-lunar{font-size:.9rem;color:var(--text-secondary)}
+.clock-sign{margin-top:10px;font-size:.76rem;color:var(--text-muted);letter-spacing:.15em}
+
+/* 待机模式：隐藏一切外壳，只剩钟 */
+body.clock-standby{background:var(--bg)!important;overflow:hidden}
+body.clock-standby .navbar,body.clock-standby footer,body.clock-standby .clock-head,body.clock-standby .clock-toolbar,body.clock-standby .clock-sign{display:none!important}
+body.clock-standby .clock-page{padding:0;min-height:100vh;justify-content:center}
+body.clock-standby .clock-meta{margin-top:30px}
+body.clock-standby .clock-stage{max-width:none}
+
+@media(max-width:520px){.clock-tab{padding:7px 12px;font-size:.8rem}.clock-toolbar{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.digital-time .colon,.flip-colon{animation:none}.flip-unit.flipping .flip-card{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到时钟</a>
+
+<nav class="navbar" role="navigation" aria-label="主导航">
+  <div class="navbar-inner">
+    <a href="index.html" class="logo" aria-label="龙兄知识库首页">
+      <svg class="lx-seal lx-seal-sm" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">龙</text></svg>
+      <span>龙兄</span>
+    </a>
+    <a href="calendar.html" class="nav-clock-link" id="navClockLink" title="点击查看万年历" aria-label="点击查看万年历"><span id="navClock" class="nav-clock" title="当前时间"></span></a>
+    <a href="weather.html" class="nav-weather" id="navWeather" title="您所在城市的实时天气，点击查看" aria-label="实时天气">⛅ --°</a>
+    <ul class="nav-links">
+      <li><a href="zisha.html">风物志</a></li>
+      <li><a href="tesla.html">车与数码</a></li>
+      <li><a href="console.html">游戏影游</a></li>
+      <li><a href="tools.html">生活工具</a></li>
+      <li><a href="fitness.html">我的运动</a></li>
+      <li><a href="about.html">关于我</a></li>
+      <li><a href="ask.html">问龙兄</a></li>
+      <li class="nav-more-wrap">
+        <button type="button" class="nav-more-btn">更多 ▾</button>
+        <div class="nav-more-dropdown">
+          <span class="nav-more-hd">风物志</span>
+          <a href="bracelet.html">文玩手串</a>
+          <a href="zisha.html">紫砂艺术</a>
+          <span class="nav-more-hd">车与数码</span>
+          <a href="tesla.html">特斯拉</a>
+          <a href="apple.html">苹果</a>
+          <a href="ev-sales.html">新能源销量榜</a>
+          <a href="ev-charge.html">充电桩查询</a>
+          <a href="digital-compare.html">数码参数对比</a>
+          <span class="nav-more-hd">科技动态</span>
+          <a href="global.html">科技动态</a>
+          <span class="nav-more-hd">游戏影游</span>
+          <a href="console.html">主机图鉴</a>
+          <a href="games.html">玩过的游戏</a>
+          <a href="chinajoy.html">ChinaJoy 成长史</a>
+          <a href="marvel.html">漫威宇宙</a>
+          <span class="nav-more-hd">生活工具</span>
+          <a href="tools.html">工具箱</a>
+          <a href="clock.html" class="active">时钟</a>
+          <a href="calendar.html">万年历</a>
+          <a href="tags.html">标签聚合</a>
+          <a href="bookmarks.html">我的收藏</a>
+          <span class="nav-more-hd">关于我</span>
+          <a href="notes.html">站长手记</a>
+          <a href="reading.html">读书笔记</a>
+          <a href="methodology.html">知识管理</a>
+          <a href="about.html">关于本站</a>
+          <a href="ask.html">问龙兄</a>
+          <span class="nav-more-hd">站务</span>
+          <a href="changelog.html">更新日志</a>
+          <a href="status-history.html">站点状态</a>
+          <a href="pitfalls.html">踩坑记</a>
+          <a href="rss.xml">RSS 订阅</a>
+          <span class="nav-more-hd">运动</span>
+          <a href="fitness.html">我的运动</a>
+          <span class="nav-more-hd">生活</span>
+          <a href="guanghui.html">光辉电力</a>
+          <a href="herbs.html">中药材</a>
+          <a href="health-tea.html">养生茶</a>
+          <a href="weather.html">天气</a>
+          <a href="sheyang-weather.html">射阳气象</a>
+          <a href="gaokao.html">高考</a>
+          <span class="nav-more-div"></span>
+          <a href="travel.html">家庭旅行</a>
+        </div>
+      </li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="searchBtn" aria-label="搜索" title="搜索">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" x2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="shareBtn" aria-label="分享" title="分享到微信">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+  <a href="index.html">首页</a>
+  <span class="nav-hd">风物志</span>
+  <a href="bracelet.html">文玩手串</a>
+  <a href="zisha.html">紫砂艺术</a>
+  <span class="nav-hd">车与数码</span>
+  <a href="tesla.html">特斯拉</a>
+  <a href="apple.html">苹果</a>
+  <a href="ev-sales.html">新能源销量榜</a>
+  <a href="ev-charge.html">充电桩查询</a>
+  <a href="digital-compare.html">数码参数对比</a>
+  <span class="nav-hd">科技动态</span>
+  <a href="global.html">科技动态</a>
+  <span class="nav-hd">游戏影游</span>
+  <a href="console.html">主机图鉴</a>
+  <a href="games.html">玩过的游戏</a>
+  <a href="chinajoy.html">ChinaJoy 成长史</a>
+  <a href="marvel.html">漫威宇宙</a>
+  <span class="nav-hd">生活工具</span>
+  <a href="tools.html">工具箱</a>
+  <a href="clock.html">时钟</a>
+  <a href="calendar.html">万年历</a>
+  <a href="tags.html">标签聚合</a>
+  <a href="bookmarks.html">我的收藏</a>
+  <span class="nav-hd">关于我</span>
+  <a href="notes.html">站长手记</a>
+  <a href="reading.html">读书笔记</a>
+  <a href="methodology.html">知识管理</a>
+  <a href="about.html">关于本站</a>
+  <a href="ask.html">问龙兄</a>
+  <span class="nav-hd">站务</span>
+  <a href="changelog.html">更新日志</a>
+  <a href="status-history.html">站点状态</a>
+  <a href="pitfalls.html">踩坑记</a>
+  <a href="rss.xml">RSS 订阅</a>
+  <span class="nav-hd">运动</span>
+  <a href="fitness.html">我的运动</a>
+  <span class="nav-hd">生活</span>
+  <a href="guanghui.html">光辉电力</a>
+  <a href="herbs.html">中药材</a>
+  <a href="health-tea.html">养生茶</a>
+  <a href="weather.html">天气</a>
+  <a href="sheyang-weather.html">射阳气象</a>
+  <a href="gaokao.html">高考</a>
+  <span class="nav-hd-div"></span>
+  <a href="travel.html">家庭旅行</a>
+  </div>
+</nav>
+
+<main id="main-content" role="main" class="clock-page">
+  <div class="clock-head">
+    <h1>四面钟</h1>
+    <p>指针 · 数字 · 翻页 · 国风　一键全屏，当电脑待机画面</p>
+  </div>
+
+  <div class="clock-toolbar">
+    <div class="clock-tabs" role="tablist" aria-label="选择时钟样式">
+      <button type="button" class="clock-tab active" data-style="analog" role="tab" aria-selected="true">指针表盘</button>
+      <button type="button" class="clock-tab" data-style="digital" role="tab" aria-selected="false">大数字</button>
+      <button type="button" class="clock-tab" data-style="flip" role="tab" aria-selected="false">翻页钟</button>
+      <button type="button" class="clock-tab" data-style="zen" role="tab" aria-selected="false">国风钟</button>
+    </div>
+    <button type="button" class="clock-fs" id="fsBtn">全屏待机</button>
+  </div>
+
+  <div class="clock-stage">
+    <!-- 指针表盘 -->
+    <section class="clock-panel" data-panel="analog" aria-label="指针时钟">
+      <div class="analog-wrap">
+        <svg class="analog-svg" viewBox="0 0 400 400" role="img" aria-label="指针式时钟">
+          <circle class="analog-face" cx="200" cy="200" r="188"/>
+          <circle class="analog-inner" cx="200" cy="200" r="176"/>
+          <g id="aTicks"></g>
+          <g font-family="Georgia,serif">
+            <text class="a-num" x="200" y="52">12</text>
+            <text class="a-num" x="348" y="200">3</text>
+            <text class="a-num" x="200" y="348">6</text>
+            <text class="a-num" x="52" y="200">9</text>
+          </g>
+          <text class="a-brand" x="200" y="150">龙兄知识库</text>
+          <line id="aHour" class="a-hour" x1="200" y1="200" x2="200" y2="118"/>
+          <line id="aMin" class="a-min" x1="200" y1="200" x2="200" y2="72"/>
+          <line id="aSec" class="a-sec" x1="200" y1="216" x2="200" y2="58"/>
+          <circle class="a-pin" cx="200" cy="200" r="8"/>
+        </svg>
+      </div>
+      <div class="a-digital" id="aDigital">00:00:00</div>
+    </section>
+
+    <!-- 大数字 -->
+    <section class="clock-panel" data-panel="digital" aria-label="数字时钟" hidden>
+      <div class="digital-wrap">
+        <div class="digital-time"><span id="dH">00</span><span class="colon">:</span><span id="dM">00</span><span class="colon">:</span><span id="dS">00</span></div>
+        <div class="digital-sub" id="dSub">龙兄知识库</div>
+      </div>
+    </section>
+
+    <!-- 翻页钟 -->
+    <section class="clock-panel" data-panel="flip" aria-label="翻页时钟" hidden>
+      <div class="flip-wrap">
+        <div class="flip-unit" id="fH1"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <div class="flip-unit" id="fH2"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <span class="flip-colon">:</span>
+        <div class="flip-unit" id="fM1"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <div class="flip-unit" id="fM2"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <span class="flip-colon">:</span>
+        <div class="flip-unit" id="fS1"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+        <div class="flip-unit" id="fS2"><div class="flip-card"><span class="flip-num top">0</span><span class="flip-num bottom">0</span></div></div>
+      </div>
+    </section>
+
+    <!-- 国风钟 -->
+    <section class="clock-panel" data-panel="zen" aria-label="国风时钟" hidden>
+      <div class="zen-wrap">
+        <div class="zen-ring">
+          <div><span class="zen-time" id="zTime">00:00</span><span class="zen-sec" id="zSec">:00</span></div>
+          <div class="zen-shichen" id="zShichen">子时</div>
+        </div>
+        <div class="zen-seal">龙兄知识库</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="clock-meta">
+    <div class="clock-date" id="cDate">—</div>
+    <div class="clock-lunar" id="cLunar">—</div>
+    <div class="clock-sign">龙兄知识库 · 时间在此刻</div>
+  </div>
+</main>
+
+  <footer role="contentinfo">
+  <div class="footer-brand-row">
+    <svg class="lx-seal lx-seal-xs" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">龙</text></svg>
+    龙兄知识库 <span class="evolved">· 这个网站是活的</span>
+  </div>
+  <div class="footer-info-row">
+    © 2026 龙兄知识库 <span class="sep">·</span> 专注实用科普与生活百科
+  </div>
+  <div class="footer-license-row">
+    内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a> 许可
+    <span class="sep">·</span> 代码版权所有
+  </div>
+  <div class="footer-stats-row">
+    <span class="footer-stat">访问 <strong id="busuanzi_value_site_pv">-</strong> 次</span>
+    <span class="footer-stat">访客 <strong id="busuanzi_value_site_uv">-</strong> 人</span>
+  </div>
+  <div class="footer-links-row">
+    <a href="about.html">关于本站 / 免责声明</a> <span class="sep">·</span> <a href="categories/">全部栏目</a> <span class="sep">·</span> <a href="notes.html">站长手记</a> <span class="sep">·</span> <a href="tags.html">标签聚合</a> <span class="sep">·</span> <a href="rss.xml">RSS 订阅</a> <span class="sep">·</span> <a href="privacy.html">隐私政策</a>
+  </div>
+  <div class="footer-legal">
+    如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
+  </div>
+</footer>
+
+<script defer src="js/app.js?v=20261118"></script>
+<script defer src="js/search.js?v=20261026"></script>
+<script defer src="js/share.js?v=20260825"></script>
+<script defer src="js/interactions.js?v=20260828"></script>
+<script defer src="js/obfuscate-email.js?v=20260901"></script>
+<script defer src="js/clock.js?v=20261202"></script>
+</body>
+</html>

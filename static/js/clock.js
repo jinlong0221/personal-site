@@ -358,16 +358,34 @@ var TERM_TABLE = {
 
   // ===== 全屏待机 =====
   var fsBtn = $('fsBtn');
+  var standbyExit = $('standbyExit');
+  var exitHideTimer = null;
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function doExitFull() {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+  function peekExit() {
+    if (!isFull() || !standbyExit) return;
+    standbyExit.classList.add('show');
+    clearTimeout(exitHideTimer);
+    exitHideTimer = setTimeout(function () { standbyExit.classList.remove('show'); }, 5000);
+  }
+  function hideExit() {
+    clearTimeout(exitHideTimer);
+    if (standbyExit) standbyExit.classList.remove('show');
+  }
   function updateFsUI() {
-    document.body.classList.toggle('clock-standby', isFull());
-    if (fsBtn) fsBtn.textContent = isFull() ? '退出待机 (Esc)' : '全屏待机';
+    var full = isFull();
+    document.body.classList.toggle('clock-standby', full);
+    if (fsBtn) fsBtn.textContent = full ? '退出待机 (Esc)' : '全屏待机';
+    if (full) peekExit();
+    else hideExit();
   }
   if (fsBtn) {
     fsBtn.addEventListener('click', function () {
       if (isFull()) {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        doExitFull();
       } else {
         var el = document.documentElement;
         if (el.requestFullscreen) el.requestFullscreen();
@@ -375,6 +393,9 @@ var TERM_TABLE = {
       }
     });
   }
+  if (standbyExit) standbyExit.addEventListener('click', doExitFull);
+  document.addEventListener('mousemove', peekExit);
+  document.addEventListener('touchstart', peekExit);
   document.addEventListener('fullscreenchange', updateFsUI);
   document.addEventListener('webkitfullscreenchange', updateFsUI);
 

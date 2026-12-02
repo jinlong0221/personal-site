@@ -215,12 +215,18 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .clock-lunar{font-size:.9rem;color:var(--text-secondary)}
 .clock-sign{margin-top:10px;font-size:.76rem;color:var(--text-muted);letter-spacing:.15em}
 
-/* 待机模式：隐藏一切外壳，只剩钟 */
+/* 待机模式：隐藏一切外壳，只剩钟 + 日期农历 */
 body.clock-standby{background:var(--bg)!important;overflow:hidden}
 body.clock-standby .navbar,body.clock-standby footer,body.clock-standby .clock-head,body.clock-standby .clock-toolbar,body.clock-standby .clock-sign,body.clock-standby .breadcrumb,body.clock-standby .page-meta{display:none!important}
-body.clock-standby .clock-page{padding:0;min-height:100vh;justify-content:center}
-body.clock-standby .clock-meta{margin-top:30px}
-body.clock-standby .clock-stage{max-width:none}
+body.clock-standby .clock-page{height:100vh;padding:16px;justify-content:center;gap:0}
+body.clock-standby .clock-stage{flex:0 1 auto;max-width:none}
+body.clock-standby .clock-meta{margin-top:24px;flex-shrink:0}
+
+/* 待机退出按钮：右上角，动鼠标浮现、停 5 秒淡出 */
+.standby-exit{display:none;position:fixed;top:18px;right:22px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .6s ease;border:1px solid var(--border);background:var(--card);color:var(--gold);font-size:.82rem;padding:8px 16px;min-height:44px;border-radius:999px;cursor:pointer;font-family:inherit}
+body.clock-standby .standby-exit{display:block}
+body.clock-standby .standby-exit.show{opacity:.85;pointer-events:auto}
+body.clock-standby .standby-exit.show:hover{opacity:1}
 
 @media(max-width:520px){.clock-tab{padding:7px 12px;font-size:.8rem}.clock-toolbar{margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){.digital-time .colon,.flip-colon{animation:none}.flip-unit.animating .fl-topflap,.flip-unit.animating .fl-bottomflap,.flip-unit.animating .fl-topflap::before,.flip-unit.animating .fl-bottomflap::before{animation:none}}
@@ -474,6 +480,8 @@ body.clock-standby .clock-stage{max-width:none}
     <p class="ref-note">本机时间显示，农历与节气参照万年历算法；日期以你设备的系统时间为准。</p>
   </div>
 </main>
+
+<button type="button" class="standby-exit" id="standbyExit" aria-label="退出待机画面">退出待机</button>
 
   <footer role="contentinfo">
   <div class="footer-brand-row">

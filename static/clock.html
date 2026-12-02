@@ -30,9 +30,21 @@
 })();
 </script>
 
-  <title>工具箱｜龙兄知识库</title>
-<meta name="keywords" content="在线工具箱,图片压缩,格式转换,加水印,长图拼接,EXIF查看,二维码生成,九宫格切图,长图切段,图片打码,龙兄知识库">
-<meta name="description" content="二十个纯浏览器小工具：图片压缩、格式转换、尺寸与 DPI、图片转 PDF、加水印、长图拼接、EXIF 查看清除、取色配色、二维码生成、音频转 WAV、日期天数计算、文本对比、九宫格切图、长图切段、图片打码、单位换算、时区转换、时间戳转换、BMI 与健康、密码生成。文件全程在你自己的设备上处理，不上传、不联网、不留存。">
+  <title>时钟｜龙兄知识库 · 可全屏待机的四面钟</title>
+<meta name="keywords" content="时钟,电子钟,翻页时钟,指针时钟,国风时钟,待机画面,屏保,龙兄知识库">
+<meta name="description" content="四种风格的电子时钟：指针表盘、大数字、翻页钟、国风钟。带日期星期、农历节气，一键全屏当电脑待机画面。纯本地运行，不联网、不上传。">
+<!-- 社交分享与规范链接 -->
+<link rel="canonical" href="https://longxiong.vip/clock.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="时钟｜龙兄知识库 · 可全屏待机的四面钟">
+<meta property="og:description" content="四种风格的电子时钟：指针表盘、大数字、翻页钟、国风钟。带日期星期、农历节气，一键全屏当电脑待机画面。">
+<meta property="og:url" content="https://longxiong.vip/clock.html">
+<meta property="og:image" content="https://longxiong.vip/img/og-image.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="时钟｜龙兄知识库 · 可全屏待机的四面钟">
+<meta name="twitter:description" content="四种风格的电子时钟：指针表盘、大数字、翻页钟、国风钟。带日期星期、农历节气，一键全屏当电脑待机画面。">
+<meta name="twitter:image" content="https://longxiong.vip/img/og-image.png">
 
 <!-- 预加载关键资源 -->
 <link rel="preload" href="js/app.js" as="script">
@@ -115,11 +127,6 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
 <link rel="stylesheet" href="css/style.css?v=20261122">
 
-<title>时钟｜龙兄知识库 · 可全屏待机的四面钟</title>
-<meta name="keywords" content="时钟,电子钟,翻页时钟,指针时钟,国风时钟,待机画面,屏保,龙兄知识库">
-<meta name="description" content="四种风格的电子时钟：指针表盘、大数字、翻页钟、国风钟。带日期星期、农历节气，一键全屏当电脑待机画面。纯本地运行，不联网、不上传。">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕐</text></svg>">
-<link rel="canonical" href="https://longxiong.vip/clock.html">
 
 <style>
 /* ===== 时钟专用样式（全站 token 驱动，跟随深/浅主题） ===== */
@@ -194,7 +201,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 
 /* 待机模式：隐藏一切外壳，只剩钟 */
 body.clock-standby{background:var(--bg)!important;overflow:hidden}
-body.clock-standby .navbar,body.clock-standby footer,body.clock-standby .clock-head,body.clock-standby .clock-toolbar,body.clock-standby .clock-sign{display:none!important}
+body.clock-standby .navbar,body.clock-standby footer,body.clock-standby .clock-head,body.clock-standby .clock-toolbar,body.clock-standby .clock-sign,body.clock-standby .breadcrumb,body.clock-standby .page-meta{display:none!important}
 body.clock-standby .clock-page{padding:0;min-height:100vh;justify-content:center}
 body.clock-standby .clock-meta{margin-top:30px}
 body.clock-standby .clock-stage{max-width:none}
@@ -338,6 +345,7 @@ body.clock-standby .clock-stage{max-width:none}
 </nav>
 
 <main id="main-content" role="main" class="clock-page">
+  <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">生活工具</span><span class="sep">›</span><span class="current">时钟</span></div>
   <div class="clock-head">
     <h1>四面钟</h1>
     <p>指针 · 数字 · 翻页 · 国风　一键全屏，当电脑待机画面</p>
@@ -415,6 +423,9 @@ body.clock-standby .clock-stage{max-width:none}
     <div class="clock-date" id="cDate">—</div>
     <div class="clock-lunar" id="cLunar">—</div>
     <div class="clock-sign">龙兄知识库 · 时间在此刻</div>
+  </div>
+  <div class="page-meta">
+    <p class="ref-note">本机时间显示，农历与节气参照万年历算法；日期以你设备的系统时间为准。</p>
   </div>
 </main>
 

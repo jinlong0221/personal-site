@@ -352,7 +352,8 @@ var _hmt = _hmt || [];
       台风监测、新闻巡检这类自动化留痕按天折叠，不占版面。</p>
     <div id="weeklyChangelog" class="cl-feed">
         <!--CL:RECENT:START-->
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-03">2026 年 12 月 3 日 · 周四</time><span class="cl-day-n">2 项改动</span></h4><div class="cl-item"><span class="cl-time">16:14</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏升级：新增「实拍视频」标签，用 Pexels 免费授权的真实延时摄影（星空/银河/云移/星轨）替换纯代码质感不足的问题。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">4段素材逐帧核实内容、ffmpeg压至1280x720 H.264无音轨共3.1MB，本地存 static/video/ 离线可放。视频元素循环播放+时钟叠加+点按暂停+场景切换+播放失败兜底；原四款Canvas画面完整保留。浏览器实测：标签切换/视频播放readyState4/场景切换/浅色深色主题/移动端390px无横向滚动均正常。未改CSP（default-src 'self' 已覆盖同源视频）。</div></details></div></div>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-03">2026 年 12 月 3 日 · 周四</time><span class="cl-day-n">3 项改动</span></h4><div class="cl-item"><span class="cl-time">18:16</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏实拍视频扩充：新增8段真实风景（草原×2、海浪×2、雪山×2、城市夜景×2），共12个场景。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后执行；Pexels免费授权实拍，逐段抽帧核实内容、剔除纯色废片与刺眼暖光画面；ffmpeg压至1280x720 H.264无音轨，限20秒/900kbps（首轮CRF模式达49MB，改固定码率后降至约11.5MB）。默认画面改为大草原，localStorage键升v2确保生效，原4段星空完整保留。浏览器实测：默认草原/12按钮/海浪与城市切换readyState4正常播放/深浅主题/移动端390px三行按钮无横向滚动均正常；守卫全过、审计回归PASS；未改CSP。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">16:14</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏升级：新增「实拍视频」标签，用 Pexels 免费授权的真实延时摄影（星空/银河/云移/星轨）替换纯代码质感不足的问题。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">4段素材逐帧核实内容、ffmpeg压至1280x720 H.264无音轨共3.1MB，本地存 static/video/ 离线可放。视频元素循环播放+时钟叠加+点按暂停+场景切换+播放失败兜底；原四款Canvas画面完整保留。浏览器实测：标签切换/视频播放readyState4/场景切换/浅色深色主题/移动端390px无横向滚动均正常。未改CSP（default-src 'self' 已覆盖同源视频）。</div></details></div></div>
             <div class="cl-item"><span class="cl-time">10:20</span><div class="cl-main"><p class="cl-head">📢 科技动态·马斯克发言更新（三轮确认后执行）：global.json 新增2条——①11-27 星舰箭体堆叠全自动化、耗时压到5分钟内，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">带可溯源英文原话「This will be fully automated and sped up to be &lt;5 mins」（Teslarati 引 X 帖 11-27；IT之家/新浪财经/腾讯新闻 12-03 中文多源）；②12-03 两则发言（回黄仁勋GTC太空算力视频「又密又猛」、Tablet专访谈外星人「1.1万颗卫星从未避让」），未查到可逐字溯源英文原话，仅中文摘要并注明。 日期按原话/发言发生日分开标，updated→2026-12-03，总条目140→142；未改页面样式。</div></details></div></div>
             <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×2</span><span class="cl-chip">台风 ×5</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🕑 12-03 14:20 午班巡检：13 板全检、8 板前置当日独立新稿（特斯拉股东大会治理争议／中药材防风新旧标分化／Xbox开发者更新／漫威莫比乌斯回归确认／FSD v15.0.2推送／香飘飘古方养生／库洛《不完全燃烧》首曝／iPhone 18 与 18e 共享组件传闻）；射阳补雾警解除与4日降水预报；文玩手串（星月菩提仅常青科普）、紫砂（品牌榜与选购稿非当日艺术事件）守稳不刷假日期；…</p><p class="cl-ops-more">另有 1 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新（12-03 14:02 高频）：合德镇13:45阴、能见度约17020米（10:45约8600米），晨雾过程结束；江苏省台08:31正式解除大雾黄警，射阳17:51黄警/盐城17:49黄警/射阳09:29海区橙警全部退出在效，中央06时全国黄警时段已过；交通部10:56刊发14时近海预报新时次（黄海南部北风4～5级、浪1.5米）；06时公报4日黄海中部和南部5～6级阵7属远期forecast；…</p><p class="cl-ops-more">另有 4 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
           </section>
@@ -419,20 +420,17 @@ var _hmt = _hmt || [];
         <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-20">2026 年 11 月 20 日 · 周五</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 3 条（马斯克24小时中国行访上海超级工厂+会见贸促会会长、Cybercab登陆达拉斯成第二城；穆迪下调英伟达展望至稳定）+ updated 回写 2026-11-20</p></div></div>
             <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×8</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00 晚班巡检13板块：漫威+1（罗莎里奥·道森11-20 19:08晒夜护士删减戏份首曝剧照·12-4加长版重映待官方确认·演员本人实证续报）；台风/漫威票房21:00复核戳（中央气象台18时海洋公报近海5-7级、西太无台、全球$2.52B数值稳定）；其余10板早午班已更新至11-20无独立新稿守稳。天气快照21时射阳晴8℃已刷新，三副本全量历史一致。</p><p class="cl-ops-more">另有 7 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
           </section>
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-19">2026 年 11 月 19 日 · 周四</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 2 条（马斯克深圳连线两场峰会剧透无方向盘自动驾驶Model Y/为合并与黄仁勋辩护+多项业务时间表；黄仁勋继任者搜寻猎头接洽Arm哈斯等+离任后首场全员大会12月提前加薪）+ updated 回写 2026-11-19</p></div></div>
-            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-chip">台风 ×2</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 晚班21:00巡检13板块（早/午班已将特斯拉/中药材/主机/漫威/FSD/射阳/ChinaJoy覆盖至11-19，本班补强4处+2复核）：① 苹果+1 iPhone18配置抢先看（C2基带/N1芯片/4430mAh/起售6799元·待官方确认）；② 养生茶+1 亳州花茶200亿产业·双十一占出港六成·2030养生之都3000亿目标；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风监测午间续报：射阳县气象台11:08继续发布海区大风黄警（今天傍晚到明天20日白天射阳海区8-9级阵风，时效由『今日末日』延长至20日白天），盐城市台11:05、大丰区11:10同步续发；国家级寒潮蓝警已解除、大风蓝警续发；西太无活跃台风、33号未生成。射阳综合风险维持〔低〕、收尾监测。</p><p class="cl-ops-more">另有 1 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
-          </section>
         <!--CL:RECENT:END-->
     </div>
     <p class="cl-feed-foot">以上是最近一批改动。全部记录（含自动化运维明细）存档在站点的
-      <code>data/changelog.json</code>，共 <strong id="update-count">1784</strong> 条。</p>
+      <code>data/changelog.json</code>，共 <strong id="update-count">1785</strong> 条。</p>
   </section>
 
   <!-- 信息来源 -->
   <div class="page-meta">
     <div class="source"><a id="sources" class="src-anchor"></a>信息来源：本站 Git 提交记录与各板块数据文件</div>
     <p class="ref-note">本页内容为站点自身的改动台账，逐条来自实际提交，不是对外部事件的转述；记录中若提到外部数据（价格、销量、天气），均以当时提交里标注的原始来源为准。</p>
-    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-03</span><span id="clLastStamp" class="cl-upd-stamp"> 16:14</span></div>
+    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-03</span><span id="clLastStamp" class="cl-upd-stamp"> 18:16</span></div>
   </div>
 </main>
 

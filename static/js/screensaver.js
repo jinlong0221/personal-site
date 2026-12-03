@@ -12,10 +12,18 @@
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   var TAB_KEY = 'lx_saver_tab';
   var SCENE_KEY = 'lx_saver_scene';
-  var VIDEO_KEY = 'lx_saver_video';
+  var VIDEO_KEY = 'lx_saver_video_v2';
   var TABS = ['saver', 'video', 'weather', 'minimal', 'countdown'];
   var SCENES = ['star', 'aurora', 'ink', 'particle'];
   var VIDEOS = {
+    'grassland': 'video/grassland.mp4',
+    'green-valley': 'video/green-valley.mp4',
+    'ocean-waves': 'video/ocean-waves.mp4',
+    'sea-foam': 'video/sea-foam.mp4',
+    'snow-peaks': 'video/snow-peaks.mp4',
+    'snow-field': 'video/snow-field.mp4',
+    'city-night': 'video/city-night.mp4',
+    'city-lights': 'video/city-lights.mp4',
     'starry-night': 'video/starry-night.mp4',
     'milky-way': 'video/milky-way.mp4',
     'night-clouds': 'video/night-clouds.mp4',
@@ -90,7 +98,7 @@
 
   // ===== 实拍视频（Pexels 免费授权素材，本地同源） =====
   var video = $('svVideo');
-  var currentVideo = 'starry-night';
+  var currentVideo = 'grassland';
   function playVideo() {
     if (!video) return;
     var p = video.play();
@@ -101,7 +109,7 @@
     try { video.pause(); } catch (e) {}
   }
   function applyVideoSource(next) {
-    if (!VIDEOS[next]) next = 'starry-night';
+    if (!VIDEOS[next]) next = 'grassland';
     currentVideo = next;
     var btns = document.querySelectorAll('.video-scene');
     btns.forEach(function (b) {

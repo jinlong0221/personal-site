@@ -27,7 +27,10 @@
     'starry-night': 'video/starry-night.mp4',
     'milky-way': 'video/milky-way.mp4',
     'night-clouds': 'video/night-clouds.mp4',
-    'star-trails': 'video/star-trails.mp4'
+    'star-trails': 'video/star-trails.mp4',
+    'cat-lick': 'video/cat-lick.mp4',
+    'dog-tongue': 'video/dog-tongue.mp4',
+    'dog-pomeranian': 'video/dog-pomeranian.mp4'
   };
 
   function $(id) { return document.getElementById(id); }

@@ -352,7 +352,8 @@ var _hmt = _hmt || [];
       台风监测、新闻巡检这类自动化留痕按天折叠，不占版面。</p>
     <div id="weeklyChangelog" class="cl-feed">
         <!--CL:RECENT:START-->
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-03">2026 年 12 月 3 日 · 周四</time><span class="cl-day-n">4 项改动</span></h4><div class="cl-item"><span class="cl-time">18:28</span><div class="cl-main"><p class="cl-head">🔍 车机待机屏实拍视频画质升级：龙兄反馈不够高清，根因是720p+700~900kbps固定码率压得太狠。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后，用原始素材将12段全部重压为1920x1080 H.264 / 3000kbps封顶 / 最长15秒（恒定质量模式实测海浪会飙到50MB/段，故改固定码率）。银河竖屏源沿用模糊填充成横屏，源不足15秒的保持原长。总体积约50MB（旧约15MB）。画质对比实测：浪花泡沫纹理、海水细节明显更丰富；浏览器实测默认草原与海浪切换均1920x1080、readyState4播放正常。页面/JS/CSP未动。</div></details></div></div>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-03">2026 年 12 月 3 日 · 周四</time><span class="cl-day-n">5 项改动</span></h4><div class="cl-item"><span class="cl-time">18:49</span><div class="cl-main"><p class="cl-head">🐱 车机待机屏新增猫狗趣味画面+全部视频延长至25秒：三轮确认后执行。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">Pexels真实实拍新增3段（橘猫舔黑猫/黑狗舔舌/博美吐舌），逐帧核实横屏冷调无AI生成；因无真正「舔屏幕」素材，改用贴近镜头舔舌的趣味画面。全部15段（原12风景星空+3猫狗）统一1920x1080/3000kbps，并用正放+倒放乒乓循环无缝衔接至25秒（短源自动补循环，一次编码避免画质损失；银河竖屏源修正为横屏模糊填充）。总体积约50MB→144MB。浏览器实测：15按钮/默认草原/猫狗切换25秒1080p正常播放/深色浅色/移动端390px三行无横向滚动。守卫全过、审计回归PASS 23 FAIL 0。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">18:28</span><div class="cl-main"><p class="cl-head">🔍 车机待机屏实拍视频画质升级：龙兄反馈不够高清，根因是720p+700~900kbps固定码率压得太狠。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后，用原始素材将12段全部重压为1920x1080 H.264 / 3000kbps封顶 / 最长15秒（恒定质量模式实测海浪会飙到50MB/段，故改固定码率）。银河竖屏源沿用模糊填充成横屏，源不足15秒的保持原长。总体积约50MB（旧约15MB）。画质对比实测：浪花泡沫纹理、海水细节明显更丰富；浏览器实测默认草原与海浪切换均1920x1080、readyState4播放正常。页面/JS/CSP未动。</div></details></div></div>
             <div class="cl-item"><span class="cl-time">18:16</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏实拍视频扩充：新增8段真实风景（草原×2、海浪×2、雪山×2、城市夜景×2），共12个场景。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后执行；Pexels免费授权实拍，逐段抽帧核实内容、剔除纯色废片与刺眼暖光画面；ffmpeg压至1280x720 H.264无音轨，限20秒/900kbps（首轮CRF模式达49MB，改固定码率后降至约11.5MB）。默认画面改为大草原，localStorage键升v2确保生效，原4段星空完整保留。浏览器实测：默认草原/12按钮/海浪与城市切换readyState4正常播放/深浅主题/移动端390px三行按钮无横向滚动均正常；守卫全过、审计回归PASS；未改CSP。</div></details></div></div>
             <div class="cl-item"><span class="cl-time">16:14</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏升级：新增「实拍视频」标签，用 Pexels 免费授权的真实延时摄影（星空/银河/云移/星轨）替换纯代码质感不足的问题。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">4段素材逐帧核实内容、ffmpeg压至1280x720 H.264无音轨共3.1MB，本地存 static/video/ 离线可放。视频元素循环播放+时钟叠加+点按暂停+场景切换+播放失败兜底；原四款Canvas画面完整保留。浏览器实测：标签切换/视频播放readyState4/场景切换/浅色深色主题/移动端390px无横向滚动均正常。未改CSP（default-src 'self' 已覆盖同源视频）。</div></details></div></div>
             <div class="cl-item"><span class="cl-time">10:20</span><div class="cl-main"><p class="cl-head">📢 科技动态·马斯克发言更新（三轮确认后执行）：global.json 新增2条——①11-27 星舰箭体堆叠全自动化、耗时压到5分钟内，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">带可溯源英文原话「This will be fully automated and sped up to be &lt;5 mins」（Teslarati 引 X 帖 11-27；IT之家/新浪财经/腾讯新闻 12-03 中文多源）；②12-03 两则发言（回黄仁勋GTC太空算力视频「又密又猛」、Tablet专访谈外星人「1.1万颗卫星从未避让」），未查到可逐字溯源英文原话，仅中文摘要并注明。 日期按原话/发言发生日分开标，updated→2026-12-03，总条目140→142；未改页面样式。</div></details></div></div>
@@ -415,20 +416,17 @@ var _hmt = _hmt || [];
             <div class="cl-item"><span class="cl-time">18:35</span><div class="cl-main"><p class="cl-head">🔧 科技动态页升级：马斯克/黄仁勋动态从纯中文摘要升级为「英文原话＋中文翻译」引用块——逐条联网核对，5 条经英文权威媒体（CNBC/ABC/CBS 等）一致引用的当事人原话已加原句+译文+出处，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">查不到原话的条目如实保留中文摘要，绝不编造；同步把页面声明从「不全文引用」改为「短句引用并注明出处」；排版加大条目留白、长摘要压到两三行，手机/电脑两端验证无横向溢出。</div></details></div></div>
             <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">台风 ×2</span><span class="cl-chip">巡检 ×4</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风板字段契约修复：21:00晚班主自动化把 statusShort 写成8字（晴间多云·综合低）、两处 riskLabel 写成44字，突破 statusShort≤6字/riskLabel≤30字硬规矩（今晨09:22同类先例）。…</p><p class="cl-ops-more">另有 1 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 自动更新 2026-11-22 晚班21:00: 逐板复搜13板块（带当日日期+多源交叉）。FSD新增1条当日稿（每经18:01特斯拉中国官方客服回应『积极推进辅助驾驶软件准备工作』+FSD监督版20国含中国开放+Q3北美75%附带率/全球174万订阅，V15入华待官方确认）；台风21:00晚班续报（18时大风蓝警续发+天气快照21:02射阳11℃晴间多云）；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
           </section>
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-21">2026 年 11 月 21 日 · 周六</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><div class="cl-main"><p class="cl-head">🌍 海外动态追更 5 条（马斯克FSD V15推送预告/意大利TAD临时认证/Neuralink脑机玩GTA6/候任情报主席致函追责星盾在乌降速；黄仁勋获特朗普公开力挺+英伟达暴跌14%）+ updated 回写 2026-11-21</p></div></div>
-            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 午班巡检 14:15：逐板检索13板块（全带11-21日期复搜+≥2源交叉，早班08:25已覆盖特斯拉/中药材/漫威/射阳/台风/票房）。本班实更6板：紫砂（台胞陶艺家生甡甦柴烧手捏紫砂壶·中新网+新浪11-21）、游戏主机（GTA6首日零售额$3.79B创娱乐史纪录·Take-Two官方+澎湃+CNN，与移植传闻分条）、特斯拉FSD（2026.26 OTA内置v14.3.8五驾驶模式+Tesla-drug越狱与强制修复·待官方确认…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
-          </section>
         <!--CL:RECENT:END-->
     </div>
     <p class="cl-feed-foot">以上是最近一批改动。全部记录（含自动化运维明细）存档在站点的
-      <code>data/changelog.json</code>，共 <strong id="update-count">1786</strong> 条。</p>
+      <code>data/changelog.json</code>，共 <strong id="update-count">1787</strong> 条。</p>
   </section>
 
   <!-- 信息来源 -->
   <div class="page-meta">
     <div class="source"><a id="sources" class="src-anchor"></a>信息来源：本站 Git 提交记录与各板块数据文件</div>
     <p class="ref-note">本页内容为站点自身的改动台账，逐条来自实际提交，不是对外部事件的转述；记录中若提到外部数据（价格、销量、天气），均以当时提交里标注的原始来源为准。</p>
-    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-03</span><span id="clLastStamp" class="cl-upd-stamp"> 18:28</span></div>
+    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-03</span><span id="clLastStamp" class="cl-upd-stamp"> 18:49</span></div>
   </div>
 </main>
 

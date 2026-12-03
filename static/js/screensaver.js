@@ -42,7 +42,7 @@
   var tabs = document.querySelectorAll('.sv-tab');
   var panels = document.querySelectorAll('.sv-panel');
 
-  function applyTab(tab) {
+  function applyTab(tab, skipPersist) {
     if (TABS.indexOf(tab) < 0) tab = 'saver';
     activeTab = tab;
     panels.forEach(function (p) { p.hidden = p.dataset.panel !== tab; });
@@ -51,7 +51,7 @@
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+    if (!skipPersist) { try { localStorage.setItem(TAB_KEY, tab); } catch (e) {} }
     if (tab === 'saver') { pauseVideo(); resizeCanvas(); startLoop(); }
     else { stopLoop(); if (tab === 'video') playVideo(); else pauseVideo(); }
   }
@@ -63,13 +63,31 @@
   var fsBtn = $('fsBtn');
   var standbyExit = $('standbyExit');
   var exitHideTimer = null;
+  var urlStandby = false; // 网址 ?standby=1 直达的伪待机（手机浏览器不给自动真全屏，用铺满黑底代替）
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function isStandby() { return urlStandby || isFull(); }
+  // 进入网址直达待机：不申请系统全屏，直接套用待机样式；视频沿用上次记忆，标签不落盘以免污染日常选择
+  function enterUrlStandby() {
+    urlStandby = true;
+    document.body.classList.add('sv-standby');
+    applyTab('video', true);
+    peekExit();
+  }
+  // 退出网址直达待机：移除待机样式，回到用户日常标签记忆
+  function exitUrlStandby() {
+    urlStandby = false;
+    document.body.classList.remove('sv-standby');
+    hideExit();
+    var backTab = null;
+    try { backTab = localStorage.getItem(TAB_KEY); } catch (e) {}
+    applyTab(backTab);
+  }
   function doExitFull() {
     if (document.exitFullscreen) document.exitFullscreen();
     else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
   }
   function peekExit() {
-    if (!isFull() || !standbyExit) return;
+    if (!isStandby() || !standbyExit) return;
     standbyExit.classList.add('show');
     clearTimeout(exitHideTimer);
     exitHideTimer = setTimeout(function () { standbyExit.classList.remove('show'); }, 5000);
@@ -80,10 +98,11 @@
   }
   function updateFsUI() {
     var full = isFull();
-    document.body.classList.toggle('sv-standby', full);
+    var on = urlStandby || full;
+    document.body.classList.toggle('sv-standby', on);
     if (fsBtn) fsBtn.textContent = full ? '退出待机 (Esc)' : '全屏待机';
-    if (full) peekExit(); else hideExit();
-    if (full && activeTab === 'saver') resizeCanvas();
+    if (on) peekExit(); else hideExit();
+    if (on && activeTab === 'saver') resizeCanvas();
   }
   if (fsBtn) {
     fsBtn.addEventListener('click', function () {
@@ -93,7 +112,10 @@
       else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
     });
   }
-  if (standbyExit) standbyExit.addEventListener('click', doExitFull);
+  if (standbyExit) standbyExit.addEventListener('click', function () {
+    if (urlStandby) { exitUrlStandby(); return; }
+    doExitFull();
+  });
   document.addEventListener('mousemove', peekExit);
   document.addEventListener('touchstart', peekExit);
   document.addEventListener('fullscreenchange', updateFsUI);
@@ -473,6 +495,8 @@
   applyVideoSource(savedVideo);
   resizeCanvas();
   applyTab(savedTab);
+  // 网址直达待机：screensaver.html?standby=1 打开即进实拍视频待机画面
+  if (/[?&]standby=1(?:&|$)/.test(window.location.search)) enterUrlStandby();
   loadWeather();
   loadFestivals();
   tick();

@@ -8,7 +8,8 @@
         本页不写任何内联可执行脚本、不写内联 onclick —— 逻辑全部在 js/screensaver.js，
         否则会被安全策略挡下（页面正常但功能不动）。四种画面全部用 Canvas 代码绘制，
         不加载图片、不调用外部接口。
-     ② 四个标签（动态屏保 / 天气钟 / 极简钟 / 节日倒计时）与全屏待机，全在 js/screensaver.js。
+     ② 五个标签（实拍视频 / 动态屏保 / 天气钟 / 极简钟 / 节日倒计时）与全屏待机，全在 js/screensaver.js。
+        实拍视频为 Pexels 免费授权素材，压缩后存 static/video/（H.264/720p），同源加载，CSP default-src 'self' 已覆盖；
         天气读站内静态快照 data/weather-snapshot.json（非实时，页面标注更新时间）；
         节日读 data/festivals.json（由 scripts/gen_festivals.py 同步生成，每日滚动）。
      ③ 本页是 static/ 静态页，导航栏由 layouts/partials/navbar.html 单一数据源同步；
@@ -161,6 +162,15 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .saver-scene{border:1px solid var(--border);background:var(--card);color:var(--text-secondary);font-size:.8rem;padding:6px 14px;min-height:40px;border-radius:999px;cursor:pointer;font-family:inherit;transition:color var(--transition),border-color var(--transition)}
 .saver-scene:hover,.saver-scene.active{color:var(--gold);border-color:var(--gold)}
 
+/* 实拍视频（Pexels 免费授权实拍，本地存放） */
+.video-box{position:relative;width:100%;max-width:940px;aspect-ratio:16/9;max-height:62vh;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#000}
+.video-box::after{content:'';position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none;z-index:1}
+#svVideo{width:100%;height:100%;display:block;object-fit:cover}
+.video-scenes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.video-scene{border:1px solid var(--border);background:var(--card);color:var(--text-secondary);font-size:.8rem;padding:6px 14px;min-height:40px;border-radius:999px;cursor:pointer;font-family:inherit;transition:color var(--transition),border-color var(--transition)}
+.video-scene:hover,.video-scene.active{color:var(--gold);border-color:var(--gold)}
+.video-src{margin-top:10px;text-align:center;font-size:.72rem;color:var(--text-muted);line-height:1.6}
+
 /* 天气钟 */
 .weather-card{width:min(92%,560px);background:var(--card);border:1px solid var(--border);border-radius:18px;padding:30px 26px;text-align:center}
 .wx-time{font-size:clamp(3rem,9vw,6rem);font-weight:200;line-height:1;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.02em}
@@ -197,7 +207,8 @@ body.sv-standby{background:#000!important;overflow:hidden}
 body.sv-standby .navbar,body.sv-standby footer,body.sv-standby .sv-head,body.sv-standby .sv-toolbar,body.sv-standby .breadcrumb,body.sv-standby .page-meta,body.sv-standby .saver-scenes,body.sv-standby .sv-meta{display:none!important}
 body.sv-standby .sv-page{height:100vh;padding:16px;justify-content:center;gap:0}
 body.sv-standby .sv-stage{flex:0 1 auto;max-width:none;min-height:0;width:100%}
-body.sv-standby .saver-box{max-width:none;max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
+body.sv-standby .saver-box,body.sv-standby .video-box{max-width:none;max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
+body.sv-standby .video-scenes,body.sv-standby .video-src{display:none!important}
 body.sv-standby .minimal-card{max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
 body.sv-standby .sv-meta{margin-top:14px;flex-shrink:0;color:#f5f5f7}
 body.sv-standby .sv-sign{color:#bdbdbd}
@@ -351,12 +362,13 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
   <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">生活工具</span><span class="sep">›</span><span class="current">车机待机屏</span></div>
   <div class="sv-head">
     <h1>车机待机屏</h1>
-    <p>动态屏保 · 天气钟 · 极简钟 · 节日倒计时　一键全屏</p>
+    <p>实拍视频 · 动态屏保 · 天气钟 · 极简钟 · 节日倒计时　一键全屏</p>
   </div>
 
   <div class="sv-toolbar">
     <div class="sv-tabs" role="tablist" aria-label="选择待机画面">
       <button type="button" class="sv-tab active" data-tab="saver" role="tab" aria-selected="true">动态屏保</button>
+      <button type="button" class="sv-tab" data-tab="video" role="tab" aria-selected="false">实拍视频</button>
       <button type="button" class="sv-tab" data-tab="weather" role="tab" aria-selected="false">天气钟</button>
       <button type="button" class="sv-tab" data-tab="minimal" role="tab" aria-selected="false">极简钟</button>
       <button type="button" class="sv-tab" data-tab="countdown" role="tab" aria-selected="false">节日倒计时</button>
@@ -377,6 +389,21 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
         <button type="button" class="saver-scene" data-scene="ink">水墨</button>
         <button type="button" class="saver-scene" data-scene="particle">粒子</button>
       </div>
+    </section>
+
+    <section class="sv-panel" data-panel="video" aria-label="实拍视频屏保" hidden>
+      <div class="video-box">
+        <video id="svVideo" muted loop playsinline autoplay preload="none" aria-label="实拍延时摄影画面"></video>
+        <div class="saver-time" id="vtTime">00:00:00</div>
+        <div class="saver-date" id="vtDate">—</div>
+      </div>
+      <div class="video-scenes" role="group" aria-label="选择实拍画面">
+        <button type="button" class="video-scene active" data-video="starry-night">星空</button>
+        <button type="button" class="video-scene" data-video="milky-way">银河</button>
+        <button type="button" class="video-scene" data-video="night-clouds">云移</button>
+        <button type="button" class="video-scene" data-video="star-trails">星轨</button>
+      </div>
+      <p class="video-src" id="videoSrcNote">实拍延时摄影来自 Pexels（免费授权，可商用/可修改/无需署名），画面经压缩本地存放。点画面可暂停/播放。</p>
     </section>
 
     <section class="sv-panel" data-panel="weather" aria-label="天气时钟" hidden>

@@ -1,6 +1,7 @@
 /* =============================================================
- * 车机待机屏：动态屏保 / 天气钟 / 极简钟 / 节日倒计时
- * - 无外部依赖、无外部图片、无外部接口；画面全部由 Canvas 绘制。
+ * 车机待机屏：实拍视频 / 动态屏保 / 天气钟 / 极简钟 / 节日倒计时
+ * - 实拍视频为 Pexels 免费授权素材，压缩后本地存 static/video/（同源，无外部接口）。
+ * - 动态屏保画面全部由 Canvas 绘制，无外部图片、无外部接口。
  * - 天气读 data/weather-snapshot.json（站内静态快照，非实时）。
  * - 节日读 data/festivals.json（gen_festivals.py 同步生成的滚动清单）。
  * - 脚本由 CSP 哈希白名单之外的外链加载，禁止改回内联脚本 / inline onclick。
@@ -11,8 +12,15 @@
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   var TAB_KEY = 'lx_saver_tab';
   var SCENE_KEY = 'lx_saver_scene';
-  var TABS = ['saver', 'weather', 'minimal', 'countdown'];
+  var VIDEO_KEY = 'lx_saver_video';
+  var TABS = ['saver', 'video', 'weather', 'minimal', 'countdown'];
   var SCENES = ['star', 'aurora', 'ink', 'particle'];
+  var VIDEOS = {
+    'starry-night': 'video/starry-night.mp4',
+    'milky-way': 'video/milky-way.mp4',
+    'night-clouds': 'video/night-clouds.mp4',
+    'star-trails': 'video/star-trails.mp4'
+  };
 
   function $(id) { return document.getElementById(id); }
   function setText(id, text) { var el = $(id); if (el) el.textContent = text; }
@@ -33,8 +41,8 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
-    if (tab === 'saver') { resizeCanvas(); startLoop(); }
-    else { stopLoop(); }
+    if (tab === 'saver') { pauseVideo(); resizeCanvas(); startLoop(); }
+    else { stopLoop(); if (tab === 'video') playVideo(); else pauseVideo(); }
   }
   tabs.forEach(function (t) {
     t.addEventListener('click', function () { applyTab(t.dataset.tab); });
@@ -80,7 +88,50 @@
   document.addEventListener('fullscreenchange', updateFsUI);
   document.addEventListener('webkitfullscreenchange', updateFsUI);
 
-  // ===== 时间（四种画面共用） =====
+  // ===== 实拍视频（Pexels 免费授权素材，本地同源） =====
+  var video = $('svVideo');
+  var currentVideo = 'starry-night';
+  function playVideo() {
+    if (!video) return;
+    var p = video.play();
+    if (p && typeof p.catch === 'function') p.catch(function () {}); // 自动播放被拦截时静默，用户点画面可恢复
+  }
+  function pauseVideo() {
+    if (!video) return;
+    try { video.pause(); } catch (e) {}
+  }
+  function applyVideoSource(next) {
+    if (!VIDEOS[next]) next = 'starry-night';
+    currentVideo = next;
+    var btns = document.querySelectorAll('.video-scene');
+    btns.forEach(function (b) {
+      var on = b.dataset.video === next;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    try { localStorage.setItem(VIDEO_KEY, next); } catch (e) {}
+    if (!video) return;
+    var wasFull = isFull();
+    video.src = VIDEOS[next];
+    video.load();
+    if (activeTab === 'video' || wasFull) playVideo();
+  }
+  var videoBtns = document.querySelectorAll('.video-scene');
+  videoBtns.forEach(function (b) {
+    b.addEventListener('click', function () { applyVideoSource(b.dataset.video); });
+  });
+  if (video) {
+    // 点画面暂停/播放（无障碍：video 元素本身不可聚焦，用标题提示）
+    video.addEventListener('click', function () {
+      if (video.paused) playVideo(); else pauseVideo();
+    });
+    video.addEventListener('error', function () {
+      var src = $('videoSrcNote');
+      if (src) src.textContent = '视频加载失败，可能文件未部署，请切回「动态屏保」使用。';
+    });
+  }
+
+  // ===== 时间（各画面共用） =====
   function tick() {
     var now = new Date();
     var hh = pad(now.getHours()), mm = pad(now.getMinutes()), ss = pad(now.getSeconds());
@@ -91,6 +142,8 @@
     setText('wxDate', ymd + '　' + WEEK[now.getDay()]);
     setText('mTime', hh + ':' + mm + ':' + ss);
     setText('mDate', ymd + '　' + WEEK[now.getDay()]);
+    setText('vtTime', hh + ':' + mm + ':' + ss);
+    setText('vtDate', ymd + '　' + WEEK[now.getDay()]);
     if (festivals) renderCountdown();
   }
 
@@ -399,12 +452,14 @@
   if (window.addEventListener) window.addEventListener('resize', resizeCanvas);
 
   // ===== 启动 =====
-  var savedTab = null, savedScene = null;
+  var savedTab = null, savedScene = null, savedVideo = null;
   try {
     savedTab = localStorage.getItem(TAB_KEY);
     savedScene = localStorage.getItem(SCENE_KEY);
+    savedVideo = localStorage.getItem(VIDEO_KEY);
   } catch (e) {}
   applyScene(savedScene);
+  applyVideoSource(savedVideo);
   resizeCanvas();
   applyTab(savedTab);
   loadWeather();

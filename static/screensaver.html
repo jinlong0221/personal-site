@@ -148,6 +148,10 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .sv-tab{border:none;background:none;color:var(--text-secondary);font-size:.86rem;padding:8px 16px;min-height:44px;border-radius:999px;cursor:pointer;font-family:inherit;transition:background var(--transition),color var(--transition);white-space:nowrap}
 .sv-tab:hover{color:var(--gold)}
 .sv-tab.active{background:var(--gold);color:#0f0f0f;font-weight:700}
+.clock-styles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 10px}
+.clock-styles-label{font-size:.72rem;color:var(--text-muted);padding:0 4px;white-space:nowrap}
+.clock-style{border:1px solid transparent;background:transparent;color:var(--text-secondary);font-size:.78rem;padding:5px 12px;min-height:34px;border-radius:999px;cursor:pointer;font-family:inherit;transition:color var(--transition),border-color var(--transition)}
+.clock-style:hover,.clock-style.active{color:var(--gold);border-color:var(--gold)}
 .sv-fs{border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:.86rem;padding:8px 18px;min-height:44px;border-radius:999px;cursor:pointer;font-family:inherit;transition:background var(--transition),color var(--transition)}
 .sv-fs:hover{background:var(--gold);color:#0f0f0f}
 
@@ -161,6 +165,20 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 #saverCanvas{width:100%;height:100%;display:block}
 .saver-time{position:absolute;top:18px;left:12px;right:12px;z-index:4;text-align:center;font:600 clamp(2rem,5vw,3.4rem)/1.1 Georgia,serif;color:#f5f5f7;letter-spacing:.06em;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.9),0 1px 4px rgba(0,0,0,.7)}
 .saver-date{position:absolute;top:calc(18px + clamp(2rem,5vw,3.4rem) + 8px);left:12px;right:12px;z-index:4;text-align:center;font-size:.88rem;line-height:1.2;color:#ececec;letter-spacing:.1em;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+
+/* 时钟风格：衬线大字(默认) / 极简细体 / 描边镂空 / 典雅金框，作用于三个壁纸标签顶部时钟 */
+.clock-mini .saver-time,.clock-mini .saver-date{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:200}
+.clock-mini .saver-time{font-variant-numeric:tabular-nums;letter-spacing:.14em;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+.clock-mini .saver-date{letter-spacing:.22em;font-weight:300}
+.clock-outline .saver-time{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.92);text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.6)}
+.clock-outline .saver-date{color:transparent;-webkit-text-stroke:.6px rgba(255,255,255,.8);text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.clock-gold .saver-time{color:var(--gold);text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 10px rgba(201,168,76,.15)}
+.clock-gold .saver-time::before,.clock-gold .saver-time::after{content:'';position:absolute;left:50%;transform:translateX(-50%);height:1px;width:min(62%,340px);background:linear-gradient(to right,transparent,var(--gold),transparent);opacity:.75}
+.clock-gold .saver-time::before{top:-8px}
+.clock-gold .saver-time::after{bottom:-6px}
+.clock-gold .saver-date{color:#d9c89a}
+.clock-gold .saver-box::after,.clock-gold .video-box::after,.clock-gold .photo-box::after{background:linear-gradient(to bottom,rgba(0,0,0,.7),rgba(0,0,0,0))}
+
 .saver-scenes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
 .saver-scene{border:1px solid var(--border);background:var(--card);color:var(--text-secondary);font-size:.8rem;padding:6px 14px;min-height:40px;border-radius:999px;cursor:pointer;font-family:inherit;transition:color var(--transition),border-color var(--transition)}
 .saver-scene:hover,.saver-scene.active{color:var(--gold);border-color:var(--gold)}
@@ -390,6 +408,13 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
       <button type="button" class="sv-tab" data-tab="minimal" role="tab" aria-selected="false">极简钟</button>
       <button type="button" class="sv-tab" data-tab="countdown" role="tab" aria-selected="false">节日倒计时</button>
       <button type="button" class="sv-tab" data-tab="photo" role="tab" aria-selected="false">照片轮播</button>
+    </div>
+    <div class="clock-styles" role="group" aria-label="选择壁纸时钟样式">
+      <span class="clock-styles-label">时钟样式</span>
+      <button type="button" class="clock-style active" data-clock="serif">衬线</button>
+      <button type="button" class="clock-style" data-clock="mini">细体</button>
+      <button type="button" class="clock-style" data-clock="outline">描边</button>
+      <button type="button" class="clock-style" data-clock="gold">金框</button>
     </div>
     <button type="button" class="sv-fs" id="fsBtn">全屏待机</button>
   </div>

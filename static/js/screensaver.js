@@ -15,6 +15,8 @@
   var TAB_KEY = 'lx_saver_tab';
   var SCENE_KEY = 'lx_saver_scene';
   var VIDEO_KEY = 'lx_saver_video_v2';
+  var CLOCK_KEY = 'lx_saver_clock';
+  var CLOCKS = ['serif', 'mini', 'outline', 'gold']; // 壁纸顶部时钟四种风格
   var TABS = ['saver', 'video', 'weather', 'minimal', 'countdown', 'photo'];
   // 24 张 Pexels 免费授权风景照片（1920x1080，同源），Ken Burns 轮播
   var PHOTOS = [
@@ -582,17 +584,39 @@
   sceneBtns.forEach(function (b) {
     b.addEventListener('click', function () { applyScene(b.dataset.scene); });
   });
+
+  // ===== 壁纸时钟风格（仅作用三个壁纸标签共用的顶部时钟）=====
+  var clockBtns = document.querySelectorAll('.clock-style');
+  function applyClockStyle(next, skipPersist) {
+    if (CLOCKS.indexOf(next) < 0) next = 'serif';
+    CLOCKS.forEach(function (c) {
+      document.body.classList.remove('clock-' + c);
+    });
+    document.body.classList.add('clock-' + next);
+    clockBtns.forEach(function (b) {
+      var on = b.dataset.clock === next;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!skipPersist) { try { localStorage.setItem(CLOCK_KEY, next); } catch (e) {} }
+  }
+  clockBtns.forEach(function (b) {
+    b.addEventListener('click', function () { applyClockStyle(b.dataset.clock); });
+  });
+
   if (window.addEventListener) window.addEventListener('resize', resizeCanvas);
 
   // ===== 启动 =====
-  var savedTab = null, savedScene = null, savedVideo = null;
+  var savedTab = null, savedScene = null, savedVideo = null, savedClock = null;
   try {
     savedTab = localStorage.getItem(TAB_KEY);
     savedScene = localStorage.getItem(SCENE_KEY);
     savedVideo = localStorage.getItem(VIDEO_KEY);
+    savedClock = localStorage.getItem(CLOCK_KEY);
   } catch (e) {}
   applyScene(savedScene);
   applyVideoSource(savedVideo);
+  applyClockStyle(savedClock);
   resizeCanvas();
   applyTab(savedTab);
   // 网址直达待机：screensaver.html?standby=1 打开即进实拍视频待机画面

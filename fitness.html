@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- 安全加固①：内容安全策略（meta CSP；GitHub Pages 自定义域名无法下发响应头时的等效方案） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://hm.baidu.com https://events.vercount.one 'sha256-/DikL6yz7FYGu2kXzg4aHWw3/kO9X1AcIj6Vwsgu5tQ=' 'sha256-3UQrjKUfCrANKdrvbVG6EaLjhKBYxYcqJQ2uChGU8k0=' 'sha256-8xc/UWnSexMfznWXgJyxFw/O0lDey6VVfsGLOL6RDXw=' 'sha256-9LDlDfthM1sI6CfLSl5sHrc1GaqzlaCKQgcajmkm7+8=' 'sha256-BWj6map7R7qhKs1IZICDDBVcWrSaRQdsWHqvm+41iI4=' 'sha256-I0anH5XKl3QXbZPpmxobNWTOpEF2SfQrX7DzxkPvMxY=' 'sha256-JGZ5CCLsk51gDkaMyiqOS67+pFsamh9K8bscYd5vFG0=' 'sha256-KfDcq+rc62govxXDCXKSiBzY84b6t8UDc8ZgUgYcGNU=' 'sha256-M27vlAoqPtHj30x/q+xQvfBsC1e/oz7+zMMFL650hBo=' 'sha256-MZnUWpJEOEC2FMnFvypDIRpkQf5coyt+QMt9ufwViGw=' 'sha256-OtAU+26S7kxRO0LZNbXLolX8p/oWqcBT2fDGJIBP1bM=' 'sha256-P5Bo3Txg5t+xJHGXw9jOWsicxfpKfk/O4zShSXxhb6Q=' 'sha256-Ppa9I5drkgH0c2DerQ4yRwMKky/x+vARXUdpihljofQ=' 'sha256-R44Ze4fIJguAAxsHxCBN9fqHPuqnFPwAt6xRdOoLy3M=' 'sha256-ULxiW7hUsC9AZab5HMOvt70dIS+NkOdnNVkXGf6drdE=' 'sha256-WbyrH5iIs65CDEpk0WowLCIrJ5r3zLBkdiwx6JS2FwE=' 'sha256-WkU3nPWBtzer2N6WhvIIOUIS89AIYmd+bOyOT/tupQs=' 'sha256-WnSnLe/ypbLnKkJ2s+5ZbfAL4ucNmACLg3bVvdARmdA=' 'sha256-aykidqSFLbyOrkQWlaZGykHZ4jL9FjoAOcNEAkjV3Rk=' 'sha256-bH7/KuSy+oVYK0rf9ytDcHKWZmLCDC+KIA6Asbi13wQ=' 'sha256-cz9oMr2xvCPbpLBhnADgUiZuGXwZPwEs9IfJk4olNFA=' 'sha256-dhPB9UhOXpiaXomT3i7W+OCXnklCEXB1jQvAO7si8BU=' 'sha256-eLd9YE/1mD5364cMssZznFn/blGXyLNr9NunVD0zJ8g=' 'sha256-eQQzZqRkKiVvsb4TiE23ydtNwdD5w6HRK5xLVKFvKqo=' 'sha256-es95DyF9p7tgWfUGHU9dihlXMpricT9x6lriy7z7XpA=' 'sha256-fgbxeMXNwTIwmyU4rwm0ICp0F3wZNiqQTjnDtjUYjdU=' 'sha256-gcRLUPLnj2tX2XTx/Jf06k8eD4R+mISRLcQqsYs7zAk=' 'sha256-iXMLOGmGHQSkGaT73snBiefUokitqqZtWGoe9TZwyuA=' 'sha256-jolQ6nJtUHJfxtaOE9J7497X1UqnDXh/3DMTvyDBoVQ=' 'sha256-kUmXjSNBiOTjJm+P3jKwiyxvq36DbYDPDszHDltH5DM=' 'sha256-l1amj+P4qPBj8F11XnFvvmpZ8RTuQhnmxP5W6mSg6Io=' 'sha256-p+Zj+zsbhNmLYrM5AJyqRx+ROtr8hQmtLIhQ8eD45+4=' 'sha256-pg++50rO/0h3D/5bio4+1wda/QpYNUhsKFqmTHZyJEQ=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-ydyMH0q10qHX5RxEQ/Ln0U7p7PAq5Ke4r/qgz5/CrHE=' 'sha256-yuBKcxGLFLC6v3AYilzgGXs8dVCyZ2DiGm9SeT/ynQ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com https://avatars.githubusercontent.com https://*.githubusercontent.com https://hm.baidu.com; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.github.com https://events.vercount.one; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<!-- 安全加固②：Referrer 策略（同源泄露完整路径，跨域仅泄露源） -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 安全加固③：防 iframe 点击劫持。meta CSP 无 frame-ancestors，用脚本兜底 -->
+<script>
+(function(){
+  if(window.self !== window.top){
+    try{ window.top.location.href = window.self.location.href; }
+    catch(e){
+      document.documentElement.style.visibility='hidden';
+      document.addEventListener('DOMContentLoaded',function(){ document.documentElement.style.display='none'; });
+    }
+  }
+})();
+</script>
+
+<title>常用运动｜增强抵抗力计划｜龙兄知识库</title>
+<meta name="keywords" content="关于本站,龙兄知识库">
+
+<meta name="description" content="增强抵抗力的日常运动计划：工作日室内力量+有氧、晚上拉伸、周末骑车。每个动作配真人示范视频，点开即看。">
+
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}else{var m=window.matchMedia;if(m&&m('(prefers-color-scheme: light)').matches){document.documentElement.setAttribute('data-theme','light')}else if(m&&m('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark')}else{var h=new Date().getHours();document.documentElement.setAttribute('data-theme',(h>=6&&h<18)?'light':'dark')}}}catch(e){}})();</script>
+<!-- 预加载关键资源 -->
+<link rel="preload" href="js/app.js" as="script">
+<link rel="preconnect" href="https://hm.baidu.com">
+<link rel="dns-prefetch" href="https://hm.baidu.com">
+<link rel="dns-prefetch" href="https://events.vercount.one">
+<style id="critical-css">/* CRITICAL CSS - Above the fold */
+:root{--bg:#0f0f0f;--bg-secondary:#1a1a1a;--card:#1a1a1a;--card-hover:#222;--border:#2a2a2a;--border-light:#333;--text:#e0e0e0;--text-secondary:#a0a0a0;--text-muted:#868686;--gold:#c9a84c;--gold-light:#e0c97a;--blue-light:#4da6e8;--orange:#ff8c00;--nav-bg:rgba(10,10,10,.96);--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);--radius:8px;--radius-sm:4px;--max-width:1200px;--nav-height:56px;--transition:.25s ease;--bubble-bg:#3d2e1e;--bubble-text:#eee;--border-light-new:#333;--text-muted-new:#888;--bg-section:#1a1a2e}
+[data-theme="light"]{--bg:#f5f5f0;--bg-secondary:#eeeeea;--card:#fff;--card-hover:#f9f9f7;--border:#e0ddd5;--border-light:#d5d2ca;--text:#1a1a1a;--text-secondary:#444;--text-muted:#6A6A6A;--gold:#a68a3c;--gold-light:#c9a84c;--nav-bg:rgba(255,255,255,.96);--shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);--bubble-bg:#FFF8F0;--bubble-text:#222;--border-light-new:#d5d2ca;--text-muted-new:#999;--bg-section:#f8f9fa}
+[data-theme="dark"]{--orange:#FFB380;--card:#1e1e1e;--card-hover:#2a2a2a;--border:#3a3a3a;--text:#e0e0e0;--text-secondary:#c0c0c0;--gold:#d4af37;--gold-light:#e0c97a;--nav-bg:rgba(10,10,10,.96);--bubble-bg:#3d2e1e;--bubble-text:#eee;--bg-section:#1a1a2e}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+html{font-size:16px;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;min-height:100vh;-webkit-font-smoothing:antialiased;padding-top:var(--nav-height);overflow-x:clip;transition:background var(--transition),color var(--transition);text-rendering:optimizeLegibility}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:-1}
+[data-theme="light"] body::before{background-image:linear-gradient(rgba(212,175,55,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px);opacity:.3}
+a{color:var(--blue-light);text-decoration:none;transition:color var(--transition)}
+a:hover{color:var(--gold)}
+img{max-width:100%;height:auto}
+h1,h2,h3,h4,h5,h6{font-weight:700;line-height:1.28;color:var(--text);letter-spacing:.02em}
+.container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:var(--nav-height);transition:background var(--transition),border-color var(--transition)}
+.navbar-inner{max-width:var(--max-width);margin:0 auto;padding:0 20px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.navbar .logo{font-weight:900;font-size:1.4rem;color:var(--gold);text-decoration:none;white-space:nowrap;letter-spacing:1px}
+.nav-weather{font-size:.9rem;font-weight:600;color:var(--text);white-space:nowrap;margin-left:8px;padding:2px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border);transition:background var(--transition);user-select:none}
+.nav-links{display:flex;gap:12px;list-style:none;flex-wrap:nowrap}
+.nav-links a{color:var(--text-secondary);font-size:.88rem;padding:6px 2px;white-space:nowrap;border-bottom:2px solid transparent;transition:color var(--transition),border-color var(--transition)}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-more-wrap{position:relative}
+.nav-more-dropdown{display:none;position:absolute;top:calc(100% + 4px);right:0;min-width:130px;background:var(--nav-bg);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);z-index:300;padding:6px 0}
+.nav-more-wrap.open .nav-more-dropdown{display:block}
+.nav-more-dropdown a{display:block;padding:8px 14px;color:var(--text-secondary);font-size:.82rem;white-space:nowrap;border-bottom:none!important}
+.nav-actions{display:flex;align-items:center;gap:4px}
+.icon-btn{background:none;border:none;cursor:pointer;padding:8px;color:var(--text);display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--radius-sm);transition:background var(--transition)}
+.icon-btn:hover{background:var(--card)}
+[data-theme="light"] .icon-sun{display:none}
+[data-theme="light"] .icon-moon{display:inline}
+[data-theme="dark"] .icon-sun{display:inline}
+[data-theme="dark"] .icon-moon{display:none}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px;min-width:44px;min-height:44px;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:1px}
+.mobile-nav{display:none;position:fixed;top:var(--nav-height);left:0;right:0;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:199;padding:12px 20px;flex-direction:column;gap:4px}
+.mobile-nav.open{display:flex}
+.mobile-nav a{display:block;color:var(--text-secondary);font-size:1rem;padding:12px 16px;border-radius:var(--radius-sm);min-height:44px;white-space:nowrap}
+.news-ticker{background:var(--card);border-bottom:1px solid var(--border);max-width:1200px;margin:0 auto 24px;display:flex;align-items:center;height:44px;overflow:hidden;flex-shrink:0}
+.news-ticker .ticker-label{flex:0 0 auto;padding:0 16px;font-size:.8rem;font-weight:700;color:var(--gold);white-space:nowrap;border-right:1px solid var(--border);height:100%;display:flex;align-items:center;background:rgba(201,168,76,.08)}
+.news-ticker .ticker-window{flex:1;overflow:hidden;height:100%;position:relative}
+.news-ticker .ticker-inner{display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:tickerScroll 15s linear infinite}
+.news-ticker .ticker-item{flex:0 0 auto;padding:0 28px 0 0;font-size:.82rem;color:var(--text-secondary);text-decoration:none;white-space:nowrap;height:44px}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.hero{position:relative;height:60vh;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;margin:16px 0 40px;z-index:1}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);background-size:200% 200%;animation:gradientMove 8s ease infinite;z-index:0}
+.hero-bg{position:absolute;inset:0;z-index:1}
+.hero-content{position:relative;z-index:1;color:#fff}
+
+.hero-subtitle{font-size:1.1rem;color:rgba(255,255,255,.8);margin-bottom:24px}
+.hero-btn{display:inline-block;padding:12px 32px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;text-decoration:none;font-size:1rem;backdrop-filter:blur(4px);transition:background .3s}
+.hero-btn:hover{background:rgba(255,255,255,.3)}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.fusion{padding:32px 0;margin:0 -20px;background:var(--bg-section)}
+.fusion-long{display:flex;justify-content:center;margin-bottom:24px}
+.fusion-long .long-bubble{background:var(--bubble-bg);border:1px solid var(--border-light-new);border-radius:16px;padding:16px 20px;max-width:480px;width:100%;color:var(--bubble-text)}
+.fusion-long .bubble-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fusion-long .bubble-name{font-weight:700;font-size:.95rem;color:var(--orange)}
+.fusion-long .bubble-time{font-size:.8rem;color:var(--text-muted-new)}
+.fusion-long .bubble-body{font-size:1rem;line-height:1.6;margin-bottom:8px;color:var(--bubble-text)}
+.fusion-long .bubble-footer{text-align:right}
+.fusion-long .bubble-date{font-size:.8rem;color:var(--text-muted-new)}
+.fusion-long .bubble-sep{margin:0 6px;color:var(--text-muted-new);opacity:.5}
+.fusion-long .contact-link{font-size:.8rem;color:var(--gold);text-decoration:none}
+footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-size:.78rem;border-top:1px solid var(--border);margin-top:48px;background:linear-gradient(to bottom,var(--bg-secondary),var(--bg))}
+.footer-brand-row{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:8px;letter-spacing:1px}
+.footer-info-row{font-size:.78rem;color:var(--text-muted);margin-bottom:12px;line-height:2}
+.footer-stats-row{display:flex;justify-content:center;gap:24px;margin-bottom:16px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.footer-links-row{margin-bottom:12px}
+.footer-links-row a{color:var(--text-muted);font-size:.78rem}
+.footer-legal{font-size:.72rem;color:var(--text-muted);line-height:1.8}
+.skip-link{position:absolute;top:-100px;left:0;background:var(--gold);color:#000;padding:8px 16px;z-index:9999;border-radius:0 0 4px 0;font-size:.85rem;font-weight:700}
+.skip-link:focus{top:0}
+@media(max-width:768px){.nav-links{display:none}.hamburger{display:flex}.nav-weather{font-size:.7rem;padding:1px 4px;margin:0}.navbar .logo{font-size:1.05rem}.icon-btn{min-width:36px;min-height:36px;padding:4px}.container{padding:0 16px}footer{padding:24px 16px}.hero{height:50vh}}
+@media(max-width:480px){html{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<link rel="stylesheet" href="css/style.css?v=h5fac004e90fc" integrity="sha384-f+TFDG+GC4EBV6n+P/H3wzYAEnKyXkufl+rGrzogm6CEE1T8nc+st5+Z97IONMwN" crossorigin="anonymous">
+<style>
+.about-wrap{max-width:720px;margin:80px auto 60px;padding:0 20px;line-height:1.8}
+.about-title{margin-bottom:8px}
+.about-subtitle{color:var(--text-muted);font-size:0.95rem;margin-bottom:36px}
+.about-section{background:var(--card-bg);border:1px solid var(--border-color);border-radius:16px;padding:28px 24px;margin-bottom:20px;box-shadow:0 4px 20px rgba(0,0,0,0.06)}
+.about-section h3{font-size:1.2rem;margin-bottom:12px;color:var(--gold)}
+[data-theme="dark"] .about-section h3{color:#64B5F6}
+.about-section p{color:var(--text-color);margin-bottom:12px}
+.about-section ul{padding-left:20px;color:var(--text-color)}
+.about-section li{margin-bottom:8px}
+.highlight{color:#E91E63;font-weight:600}
+[data-theme="dark"] .highlight{color:#F06292}
+.contact-box{background:#FFF8F0;border:1px solid var(--border-color);border-radius:12px;padding:20px;text-align:center;margin-top:24px}
+[data-theme="dark"] .contact-box{background:#3d2e1e}
+.contact-box p{color:#666;margin-bottom:8px}
+[data-theme="dark"] .contact-box p{color:#aaa}
+.back-home{display:inline-block;margin-top:24px;padding:10px 28px;background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;border:none;border-radius:30px;font-size:0.95rem;cursor:pointer;text-decoration:none}
+.back-home:hover{opacity:.9}
+/* ===== 新增：关于本站扩展板块样式 ===== */
+.owner-card{border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:16px;padding:24px 22px;margin-top:16px;background:var(--card)}
+.owner-card ul{padding-left:20px;color:var(--text)}
+.owner-card li{margin-bottom:8px}
+.owner-note{margin-top:12px;color:var(--text-secondary);font-size:.92rem}
+.std-list{padding-left:22px;color:var(--text)}
+.std-list li{margin-bottom:10px}
+.std-warn{margin-top:14px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-left:4px solid #E91E63;border-radius:10px;color:var(--text);font-size:.95rem}
+[data-theme="dark"] .std-warn{border-left-color:#F06292}
+.std-note{margin-top:12px;color:var(--text-secondary);font-size:.9rem}
+.code-cmd{background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.7;color:var(--text);white-space:pre}
+.code-cmd code{font-family:inherit}
+/* ===== 新增：本页导读（页内锚点导航） ===== */
+.about-toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 28px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.about-toc a{display:inline-block;padding:6px 14px;font-size:.85rem;color:var(--text-secondary);background:var(--bg-secondary);border:1px solid var(--border);border-radius:20px;text-decoration:none;transition:color var(--transition),border-color var(--transition)}
+.about-toc a:hover{color:var(--gold);border-color:var(--gold)}
+main [id]{scroll-margin-top:72px}
+/* ===== 新增：本站数据可信卡片 ===== */
+.about-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 28px}
+.about-stat{text-align:center;padding:14px 8px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.about-stat-num{display:block;font-size:1.02rem;font-weight:800;color:var(--gold);margin-bottom:4px;line-height:1.3}
+.about-stat-label{font-size:.76rem;color:var(--text-secondary)}
+@media(max-width:560px){.about-stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<link rel="canonical" href="https://longxiong.vip/about.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="常用运动｜增强抵抗力计划｜龙兄知识库">
+<meta property="og:description" content="关于本站：龙兄知识库说明页，介绍站点内容、栏目分类与更新动态，方便读者快速了解本站并检索实用科普与生活百科内容。内容持续更新，欢迎对照实操、少踩坑。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://longxiong.vip/about.html">
+<meta property="og:image" content="https://longxiong.vip/img/og-image.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="常用运动｜增强抵抗力计划｜龙兄知识库">
+<meta name="twitter:description" content="龙兄知识库 · 关于本站：建站初衷、站长介绍、内容创作标准与更新规则。实测溯源，不营销不带货。">
+<meta name="twitter:image" content="https://longxiong.vip/img/og-image.png">
+
+<!-- PWA: 注册 Service Worker（离线阅读） -->
+<script src="/js/pwa-register.js?v=h84e8a4191694" defer integrity="sha384-Z/Y6YkaaUL5ZJeaMekuDqJsbk+VswOw2U4wk82I3lS0z0rPOzlQ4iXZdi+9zmjFP" crossorigin="anonymous"></script>
+<meta name="board-nav" content="off">
+<style id="fitness-css">
+/* 本页沿用的 5 个别名变量原先未定义，导致背景透明、滚动时内容穿透标签栏；映射到全站变量。
+   注意：文字色/卡片底色/边框色三个变量全站已定义，切勿在此重定义，
+   否则会与全站别名链形成循环引用，使浅色主题下解析为空、文字回退成纯黑（2026-11-29 回归）。 */
+:root{--gb:var(--border);--gbg:var(--bg);--gcard:var(--card);--gm:var(--text-secondary);--gt:var(--text)}
+.fit-wrap{max-width:900px;margin:0 auto}
+.fit-hero{text-align:center;padding:8px 0 20px}
+.fit-seal{width:64px;height:64px;color:var(--gold);margin:0 auto 12px;display:block}
+.fit-hero h1{font-size:2rem;letter-spacing:2px;margin:0 0 8px}
+.fit-hero .sub{color:var(--gm);font-size:.95rem;margin-bottom:18px}
+.fit-rules{background:var(--gcard);border:1px solid var(--gb);border-left:3px solid var(--gold);border-radius:6px;padding:14px 18px;margin:0 0 24px;font-size:.88rem;color:var(--gt);line-height:1.9}
+.fit-rules b{color:var(--gold)}
+.fit-tabs{display:flex;flex-wrap:nowrap;gap:10px;justify-content:flex-start;margin:0 0 24px;padding:12px 4px;border-bottom:1px solid var(--gb);position:sticky;top:56px;z-index:50;background:var(--bg);box-shadow:0 6px 14px rgba(0,0,0,.28);overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fit-tabs::-webkit-scrollbar{display:none}
+.fit-tab{flex:0 0 auto;font:inherit;cursor:pointer;padding:11px 22px;border:1px solid var(--gb);border-radius:24px;color:var(--gm);font-size:1.02rem;font-weight:600;letter-spacing:1px;text-decoration:none;background:var(--gcard);transition:.2s;white-space:nowrap}
+.fit-tab:hover{border-color:var(--gold);color:var(--gt)}
+.fit-tab.on{color:#15130c;border-color:var(--gold);background:linear-gradient(135deg,#e8cc86,#c9a84c);box-shadow:0 3px 14px rgba(201,168,76,.3);font-weight:700}
+.day{padding:8px 0 28px}
+.day-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.day-hd h2{font-size:1.35rem;color:var(--gold);margin:0;letter-spacing:1px}
+.day-hd .when{font-size:.9rem;color:var(--gm)}
+.day-desc{color:var(--gm);font-size:.9rem;margin:0 0 18px;line-height:1.7}
+.act-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.act{background:var(--gcard);border:1px solid var(--gb);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.act:hover{border-color:var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.act video{width:100%;display:block;background:#000;aspect-ratio:9/16;object-fit:cover}
+.act-body{padding:12px 14px}
+.act-name{font-size:1.02rem;font-weight:700;color:var(--gt);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.act-idx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-size:.72rem;flex:0 0 auto}
+.act-m{font-size:.82rem;color:var(--gold);font-weight:600;margin-bottom:6px}
+.act-t{font-size:.8rem;color:var(--gm);line-height:1.6;margin:0}
+/* 本地打卡：数据只存浏览器 localStorage，不上传。统计压成一行，日历默认折叠，避免喧宾夺主。 */
+.ci-box{background:var(--gcard);border:1px solid var(--gb);border-radius:10px;padding:14px 16px;margin:0 0 24px}
+.ci-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ci-hd h2{font-size:1.05rem;color:var(--gold);margin:0;letter-spacing:2px}
+.ci-hd h2::before{content:'◆';font-size:.6em;margin-right:8px;opacity:.75}
+.ci-note{font-size:.74rem;color:var(--gm)}
+.ci-line{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px;padding:8px 12px;background:var(--bg);border:1px solid var(--gb);border-radius:6px}
+.ci-s{font-size:.82rem;color:var(--gm)}
+.ci-s b{font-size:1.08rem;color:var(--gold);margin:0 2px}
+.ci-cal-toggle{margin-left:auto;font:inherit;cursor:pointer;border:0;background:transparent;color:var(--gold);font-size:.8rem;padding:4px 2px}
+.ci-cal-toggle:hover{text-decoration:underline}
+.ci-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ci-btn{font:inherit;cursor:pointer;border:1px solid var(--gold);border-radius:20px;padding:9px 18px;color:#15130c;background:linear-gradient(135deg,#e8cc86,#c9a84c);font-weight:700;font-size:.88rem;transition:.2s}
+.ci-btn:hover{filter:brightness(1.08)}
+.ci-btn.done{background:transparent;color:var(--gold)}
+.ci-mini{font:inherit;cursor:pointer;border:1px solid var(--gb);border-radius:16px;padding:7px 13px;color:var(--gm);background:transparent;font-size:.8rem;transition:.2s}
+.ci-mini:hover{border-color:var(--gold);color:var(--gold)}
+.ci-msg{font-size:.8rem;color:var(--gm);min-height:1em;margin-top:8px}
+.ci-cal[hidden]{display:none}
+.ci-cal{margin-top:12px;border-top:1px solid var(--gb);padding-top:12px;max-width:360px}
+.ci-cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ci-cal-hd b{font-size:.9rem;color:var(--gt)}
+.ci-cal-hd button{font:inherit;cursor:pointer;border:1px solid var(--gb);background:transparent;color:var(--gm);border-radius:6px;width:30px;height:30px;line-height:1}
+.ci-cal-hd button:hover{border-color:var(--gold);color:var(--gold)}
+.ci-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.ci-grid .ci-wd{text-align:center;font-size:.7rem;color:var(--gm);padding:2px 0}
+.ci-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--gb);border-radius:5px;font-size:.76rem;color:var(--gm)}
+.ci-cell.blank{border-color:transparent}
+.ci-cell.today{border-color:var(--gold)}
+.ci-cell.on{background:rgba(201,168,76,.16);border-color:var(--gold);color:var(--gold);font-weight:700}
+@media(max-width:600px){.fit-hero h1{font-size:1.6rem}.fit-tabs{gap:8px;padding:10px 2px}.fit-tab{padding:9px 14px;font-size:.92rem;letter-spacing:0}.act-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.act-body{padding:9px 10px}.act-name{font-size:.9rem}.act-t{font-size:.72rem}.ci-box{padding:12px}.ci-line{gap:10px}.ci-btn{padding:9px 16px}.ci-cal{max-width:100%}}
+</style>
+</head>
+<body data-no-secnav="true">
+
+<!-- 全站统一导航栏 -->
+<nav class="navbar" role="navigation" aria-label="主导航">
+  <div class="navbar-inner">
+    <a href="index.html" class="logo" aria-label="龙兄知识库首页">
+      <svg class="lx-seal lx-seal-sm" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">龙</text></svg>
+      <span>龙兄</span>
+    </a>
+    <a href="calendar.html" class="nav-clock-link" id="navClockLink" title="点击查看万年历" aria-label="点击查看万年历"><span id="navClock" class="nav-clock" title="当前时间"></span></a>
+    <a href="weather.html" class="nav-weather" id="navWeather" title="您所在城市的实时天气，点击查看" aria-label="实时天气">⛅ --°</a>
+    <ul class="nav-links">
+      <li><a href="zisha.html">风物志</a></li>
+      <li><a href="tesla.html">车与数码</a></li>
+      <li><a href="console.html">游戏影游</a></li>
+      <li><a href="tools.html">生活工具</a></li>
+      <li><a href="fitness.html" class="active">我的运动</a></li>
+      <li><a href="about.html">关于我</a></li>
+      <li><a href="ask.html">问龙兄</a></li>
+      <li class="nav-more-wrap">
+        <button type="button" class="nav-more-btn">更多 ▾</button>
+        <div class="nav-more-dropdown">
+          <span class="nav-more-hd">风物志</span>
+          <a href="bracelet.html">文玩手串</a>
+          <a href="zisha.html">紫砂艺术</a>
+          <span class="nav-more-hd">车与数码</span>
+          <a href="tesla.html">特斯拉</a>
+          <a href="apple.html">苹果</a>
+          <a href="ev-sales.html">新能源销量榜</a>
+          <a href="ev-charge.html">充电桩查询</a>
+          <a href="digital-compare.html">数码参数对比</a>
+          <span class="nav-more-hd">科技动态</span>
+          <a href="global.html">科技动态</a>
+          <span class="nav-more-hd">游戏影游</span>
+          <a href="console.html">主机图鉴</a>
+          <a href="games.html">玩过的游戏</a>
+          <a href="chinajoy.html">ChinaJoy 成长史</a>
+          <a href="marvel.html">漫威宇宙</a>
+          <span class="nav-more-hd">生活工具</span>
+          <a href="tools.html">工具箱</a>
+          <a href="clock.html">时钟</a>
+          <a href="screensaver.html">车机待机屏</a>
+          <a href="calendar.html">万年历</a>
+          <a href="tags.html">标签聚合</a>
+          <a href="bookmarks.html">我的收藏</a>
+          <span class="nav-more-hd">关于我</span>
+          <a href="notes.html">站长手记</a>
+          <a href="reading.html">读书笔记</a>
+          <a href="methodology.html">知识管理</a>
+          <a href="about.html">关于本站</a>
+          <a href="ask.html">问龙兄</a>
+          <span class="nav-more-hd">站务</span>
+          <a href="changelog.html">更新日志</a>
+          <a href="status-history.html">站点状态</a>
+          <a href="pitfalls.html">踩坑记</a>
+          <a href="rss.xml">RSS 订阅</a>
+          <span class="nav-more-hd">运动</span>
+          <a href="fitness.html" class="active">我的运动</a>
+          <span class="nav-more-hd">生活</span>
+          <a href="guanghui.html">光辉电力</a>
+          <a href="herbs.html">中药材</a>
+          <a href="health-tea.html">养生茶</a>
+          <a href="weather.html">天气</a>
+          <a href="sheyang-weather.html">射阳气象</a>
+          <a href="gaokao.html">高考</a>
+          <span class="nav-more-div"></span>
+          <a href="travel.html">家庭旅行</a>
+        </div>
+      </li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="searchBtn" aria-label="搜索" title="搜索">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" x2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="shareBtn" aria-label="分享" title="分享到微信">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+  <a href="index.html">首页</a>
+  <span class="nav-hd">风物志</span>
+  <a href="bracelet.html">文玩手串</a>
+  <a href="zisha.html">紫砂艺术</a>
+  <span class="nav-hd">车与数码</span>
+  <a href="tesla.html">特斯拉</a>
+  <a href="apple.html">苹果</a>
+  <a href="ev-sales.html">新能源销量榜</a>
+  <a href="ev-charge.html">充电桩查询</a>
+  <a href="digital-compare.html">数码参数对比</a>
+  <span class="nav-hd">科技动态</span>
+  <a href="global.html">科技动态</a>
+  <span class="nav-hd">游戏影游</span>
+  <a href="console.html">主机图鉴</a>
+  <a href="games.html">玩过的游戏</a>
+  <a href="chinajoy.html">ChinaJoy 成长史</a>
+  <a href="marvel.html">漫威宇宙</a>
+  <span class="nav-hd">生活工具</span>
+  <a href="tools.html">工具箱</a>
+  <a href="clock.html">时钟</a>
+  <a href="screensaver.html">车机待机屏</a>
+  <a href="calendar.html">万年历</a>
+  <a href="tags.html">标签聚合</a>
+  <a href="bookmarks.html">我的收藏</a>
+  <span class="nav-hd">关于我</span>
+  <a href="notes.html">站长手记</a>
+  <a href="reading.html">读书笔记</a>
+  <a href="methodology.html">知识管理</a>
+  <a href="about.html">关于本站</a>
+  <a href="ask.html">问龙兄</a>
+  <span class="nav-hd">站务</span>
+  <a href="changelog.html">更新日志</a>
+  <a href="status-history.html">站点状态</a>
+  <a href="pitfalls.html">踩坑记</a>
+  <a href="rss.xml">RSS 订阅</a>
+  <span class="nav-hd">运动</span>
+  <a href="fitness.html">我的运动</a>
+  <span class="nav-hd">生活</span>
+  <a href="guanghui.html">光辉电力</a>
+  <a href="herbs.html">中药材</a>
+  <a href="health-tea.html">养生茶</a>
+  <a href="weather.html">天气</a>
+  <a href="sheyang-weather.html">射阳气象</a>
+  <a href="gaokao.html">高考</a>
+  <span class="nav-hd-div"></span>
+  <a href="travel.html">家庭旅行</a>
+  </div>
+</nav>
+
+<main id="main-content" role="main">
+<div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">生活健康</span><span class="sep">›</span><span class="current">常用运动</span></div>
+<div class="container fit-wrap">
+<div class="fit-hero">
+<svg class="lx-seal fit-seal" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">动</text></svg>
+<h1>常用运动</h1>
+<div class="sub">增强抵抗力 · 一周计划 · 每个动作配真人示范</div>
+</div>
+<div class="fit-rules">
+<b>强度</b>：能说话、不能唱歌，微微出汗即可<br>
+<b>午睡</b>：中午照睡不占；运动放上班间隙<br>
+<b>睡眠</b>：睡不够那天只做拉伸，别硬撑<br>
+<b>生病</b>：感冒发烧停练，好了再慢慢恢复<br>
+<b>漏练</b>：漏一天就漏了，别周末补两天
+</div>
+<div class="ci-box" id="ciBox">
+<div class="ci-hd"><h2>本地打卡</h2><span class="ci-note">记录只存本机浏览器，不上传、不联网</span></div>
+<div class="ci-line">
+<span class="ci-s">连续 <b id="ciStreak">0</b> 天</span>
+<span class="ci-s">本月 <b id="ciMonth">0</b> 天</span>
+<span class="ci-s">累计 <b id="ciAll">0</b> 天</span>
+<button type="button" class="ci-cal-toggle" id="ciToggle" aria-expanded="false" aria-controls="ciCal">月度回顾 ›</button>
+</div>
+<div class="ci-actions">
+<button type="button" class="ci-btn" id="ciToday">今天练完了 · 打卡</button>
+<button type="button" class="ci-mini" id="ciExport">导出记录</button>
+<button type="button" class="ci-mini" id="ciClear">清空记录</button>
+</div>
+<div class="ci-msg" id="ciMsg" aria-live="polite">未开启脚本时打卡不可用，但不影响下方计划阅读。</div>
+<div class="ci-cal" id="ciCal" hidden>
+<div class="ci-cal-hd"><button type="button" id="ciPrev" aria-label="上个月">‹</button><b id="ciCalTitle"></b><button type="button" id="ciNext" aria-label="下个月">›</button></div>
+<div class="ci-grid" id="ciGrid"></div>
+</div>
+</div>
+<div class="fit-tabs" role="tablist">
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="0">周一</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="1">周二</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="2">周三</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="3">周四</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="4">周五</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="5">周六</button>
+<button type="button" class="fit-tab" role="tab" aria-selected="false" data-day="6">周日</button>
+</div>
+<section class="day" id="day0" data-day="0">
+<div class="day-hd"><h2>周一</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
+<p class="day-desc">工作日室内日：力量 + 有氧放上班间隙做，不换衣服；晚上接完娃做拉伸放松。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/01_深蹲.jpg" src="video/fitness/01_深蹲.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>深蹲</div><div class="act-m">15 次 × 2 组</div><p class="act-t">屁股往后坐，像坐椅子；膝盖别往里夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/02_靠墙俯卧撑.jpg" src="video/fitness/02_靠墙俯卧撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>靠墙俯卧撑</div><div class="act-m">12 次 × 2 组</div><p class="act-t">双手扶墙，身体绷直，胸口贴近墙再推回</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/03_臀桥.jpg" src="video/fitness/03_臀桥.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>臀桥</div><div class="act-m">15 次 × 2 组</div><p class="act-t">躺下屈膝，屁股顶到身体成一条直线</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/04_平板支撑.jpg" src="video/fitness/04_平板支撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>平板支撑</div><div class="act-m">30 秒 × 2 组</div><p class="act-t">前臂撑地，身体绷直，腰别塌</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/05_高抬腿.jpg" src="video/fitness/05_高抬腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">5</span>高抬腿</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">原地小跑，膝盖尽量抬到腰的高度</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/06_开合步.jpg" src="video/fitness/06_开合步.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">6</span>开合步</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">不跳：脚左右点地，手同时开合</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">7</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">8</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">9</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
+</div></section>
+<section class="day" id="day1" data-day="1">
+<div class="day-hd"><h2>周二</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
+<p class="day-desc">同周一节奏。力量四个 + 有氧两个一轮过，晚上拉伸。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/01_深蹲.jpg" src="video/fitness/01_深蹲.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>深蹲</div><div class="act-m">15 次 × 2 组</div><p class="act-t">屁股往后坐，像坐椅子；膝盖别往里夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/02_靠墙俯卧撑.jpg" src="video/fitness/02_靠墙俯卧撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>靠墙俯卧撑</div><div class="act-m">12 次 × 2 组</div><p class="act-t">双手扶墙，身体绷直，胸口贴近墙再推回</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/03_臀桥.jpg" src="video/fitness/03_臀桥.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>臀桥</div><div class="act-m">15 次 × 2 组</div><p class="act-t">躺下屈膝，屁股顶到身体成一条直线</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/04_平板支撑.jpg" src="video/fitness/04_平板支撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>平板支撑</div><div class="act-m">30 秒 × 2 组</div><p class="act-t">前臂撑地，身体绷直，腰别塌</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/05_高抬腿.jpg" src="video/fitness/05_高抬腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">5</span>高抬腿</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">原地小跑，膝盖尽量抬到腰的高度</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/06_开合步.jpg" src="video/fitness/06_开合步.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">6</span>开合步</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">不跳：脚左右点地，手同时开合</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">7</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">8</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">9</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
+</div></section>
+<section class="day" id="day2" data-day="2">
+<div class="day-hd"><h2>周三</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
+<p class="day-desc">同周一节奏。前两周按这个量，第三周起深蹲加到 20 次、平板加到 40 秒。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/01_深蹲.jpg" src="video/fitness/01_深蹲.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>深蹲</div><div class="act-m">15 次 × 2 组</div><p class="act-t">屁股往后坐，像坐椅子；膝盖别往里夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/02_靠墙俯卧撑.jpg" src="video/fitness/02_靠墙俯卧撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>靠墙俯卧撑</div><div class="act-m">12 次 × 2 组</div><p class="act-t">双手扶墙，身体绷直，胸口贴近墙再推回</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/03_臀桥.jpg" src="video/fitness/03_臀桥.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>臀桥</div><div class="act-m">15 次 × 2 组</div><p class="act-t">躺下屈膝，屁股顶到身体成一条直线</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/04_平板支撑.jpg" src="video/fitness/04_平板支撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>平板支撑</div><div class="act-m">30 秒 × 2 组</div><p class="act-t">前臂撑地，身体绷直，腰别塌</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/05_高抬腿.jpg" src="video/fitness/05_高抬腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">5</span>高抬腿</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">原地小跑，膝盖尽量抬到腰的高度</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/06_开合步.jpg" src="video/fitness/06_开合步.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">6</span>开合步</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">不跳：脚左右点地，手同时开合</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">7</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">8</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">9</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
+</div></section>
+<section class="day" id="day3" data-day="3">
+<div class="day-hd"><h2>周四</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
+<p class="day-desc">同周一节奏。时间紧就拆成上午 10 分钟力量 + 下午 15 分钟有氧。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/01_深蹲.jpg" src="video/fitness/01_深蹲.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>深蹲</div><div class="act-m">15 次 × 2 组</div><p class="act-t">屁股往后坐，像坐椅子；膝盖别往里夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/02_靠墙俯卧撑.jpg" src="video/fitness/02_靠墙俯卧撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>靠墙俯卧撑</div><div class="act-m">12 次 × 2 组</div><p class="act-t">双手扶墙，身体绷直，胸口贴近墙再推回</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/03_臀桥.jpg" src="video/fitness/03_臀桥.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>臀桥</div><div class="act-m">15 次 × 2 组</div><p class="act-t">躺下屈膝，屁股顶到身体成一条直线</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/04_平板支撑.jpg" src="video/fitness/04_平板支撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>平板支撑</div><div class="act-m">30 秒 × 2 组</div><p class="act-t">前臂撑地，身体绷直，腰别塌</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/05_高抬腿.jpg" src="video/fitness/05_高抬腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">5</span>高抬腿</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">原地小跑，膝盖尽量抬到腰的高度</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/06_开合步.jpg" src="video/fitness/06_开合步.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">6</span>开合步</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">不跳：脚左右点地，手同时开合</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">7</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">8</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">9</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
+</div></section>
+<section class="day" id="day4" data-day="4">
+<div class="day-hd"><h2>周五</h2><span class="when">上班间隙 25 分钟 + 晚上拉伸 10 分钟</span></div>
+<p class="day-desc">周五接娃较早（17:40 / 20:30），若晚上宽裕可把室内动作挪到傍晚，节奏不变。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/01_深蹲.jpg" src="video/fitness/01_深蹲.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>深蹲</div><div class="act-m">15 次 × 2 组</div><p class="act-t">屁股往后坐，像坐椅子；膝盖别往里夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/02_靠墙俯卧撑.jpg" src="video/fitness/02_靠墙俯卧撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>靠墙俯卧撑</div><div class="act-m">12 次 × 2 组</div><p class="act-t">双手扶墙，身体绷直，胸口贴近墙再推回</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/03_臀桥.jpg" src="video/fitness/03_臀桥.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>臀桥</div><div class="act-m">15 次 × 2 组</div><p class="act-t">躺下屈膝，屁股顶到身体成一条直线</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/04_平板支撑.jpg" src="video/fitness/04_平板支撑.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>平板支撑</div><div class="act-m">30 秒 × 2 组</div><p class="act-t">前臂撑地，身体绷直，腰别塌</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/05_高抬腿.jpg" src="video/fitness/05_高抬腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">5</span>高抬腿</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">原地小跑，膝盖尽量抬到腰的高度</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/06_开合步.jpg" src="video/fitness/06_开合步.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">6</span>开合步</div><div class="act-m">30 秒 × 4 组</div><p class="act-t">不跳：脚左右点地，手同时开合</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">7</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">8</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">9</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">10</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">11</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
+</div></section>
+<section class="day" id="day5" data-day="5">
+<div class="day-hd"><h2>周六</h2><span class="when">户外长骑 60–90 分钟</span></div>
+<p class="day-desc">整块时间给骑车。匀速，能说话不能唱歌。骑完拉小腿和大腿。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/12_骑车.jpg" src="video/fitness/12_骑车.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>骑车</div><div class="act-m">周末 60–90 分钟</div><p class="act-t">匀速骑，能说话不能唱歌；骑完拉拉小腿大腿</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+</div></section>
+<section class="day" id="day6" data-day="6">
+<div class="day-hd"><h2>周日</h2><span class="when">轻松骑 40 分钟 + 拉伸</span></div>
+<p class="day-desc">恢复日：把骑车放慢，当放松；再补一轮拉伸。骑完好好歇。</p>
+<div class="act-grid">
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/12_骑车.jpg" src="video/fitness/12_骑车.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">1</span>骑车</div><div class="act-m">周末 60–90 分钟</div><p class="act-t">匀速骑，能说话不能唱歌；骑完拉拉小腿大腿</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/07_转脖子.jpg" src="video/fitness/07_转脖子.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">2</span>转脖子</div><div class="act-m">左右各 5 圈</div><p class="act-t">肩膀不动，头缓慢绕环，别猛甩</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/08_扩胸.jpg" src="video/fitness/08_扩胸.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">3</span>扩胸</div><div class="act-m">15 次</div><p class="act-t">手臂打开向后扩，挺胸，肩胛骨往中间夹</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/09_压大腿前侧.jpg" src="video/fitness/09_压大腿前侧.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">4</span>压大腿前侧</div><div class="act-m">每侧 30 秒</div><p class="act-t">单脚站，另一脚往后拉，手抓脚踝贴屁股</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/10_拉小腿.jpg" src="video/fitness/10_拉小腿.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">5</span>拉小腿</div><div class="act-m">每侧 30 秒</div><p class="act-t">弓步，前腿屈、后腿伸直，后脚跟踩地</p></div></div>
+<div class="act"><video controls preload="none" playsinline webkit-playsinline x5-playsinline poster="video/fitness/poster/11_弯腰够脚尖.jpg" src="video/fitness/11_弯腰够脚尖.mp4"></video><div class="act-body"><div class="act-name"><span class="act-idx">6</span>弯腰够脚尖</div><div class="act-m">30 秒</div><p class="act-t">双腿微屈，慢慢弯腰够脚尖，别猛压</p></div></div>
+</div></section>
+</div>
+<div class="page-meta"><p class="ref-note">本页运动计划为个人日常记录，仅供参考。运动强度以自身感受为准；有基础疾病或身体不适请先咨询医生。</p><div class="update-time">内容更新于 2026-12-02</div></div>
+</main>
+
+<footer role="contentinfo">
+  <div class="footer-brand-row">
+    <svg class="lx-seal lx-seal-xs" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">龙</text></svg>
+    龙兄知识库 <span class="evolved">· 这个网站是活的</span>
+  </div>
+  <div class="footer-info-row">
+    © 2026 龙兄知识库 <span class="sep">·</span> 专注实用科普与生活百科
+  </div>
+  <div class="footer-license-row">
+    内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a> 许可
+    <span class="sep">·</span> 代码版权所有
+  </div>
+  <div class="footer-stats-row">
+    <span class="footer-stat">访问 <strong id="busuanzi_value_site_pv">-</strong> 次</span>
+    <span class="footer-stat">访客 <strong id="busuanzi_value_site_uv">-</strong> 人</span>
+  </div>
+  <div class="footer-links-row">
+    <a href="about.html">关于本站 / 免责声明</a> <span class="sep">·</span> <a href="categories/">全部栏目</a> <span class="sep">·</span> <a href="notes.html">站长手记</a> <span class="sep">·</span> <a href="tags.html">标签聚合</a> <span class="sep">·</span> <a href="rss.xml">RSS 订阅</a> <span class="sep">·</span> <a href="privacy.html">隐私政策</a>
+  </div>
+  <div class="footer-legal">
+    如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
+  </div>
+</footer>
+
+<script defer src="/js/board-nav.js?v=hf6a944b08ea5" integrity="sha384-kWoaWbTHnvHifbNDKrVuaBoj2mrQZ12W9FktG5+HHHpA61ePgiPkJCCGwPlTUaC1" crossorigin="anonymous"></script>
+<script defer src="js/app.js?v=h82ca3f57d65f" integrity="sha384-hBQUlS8xR0ZelK6nI45N0t0I2qXzjy3SH/72msRZeLgtrn439QR3h/DTtEFb3FWO" crossorigin="anonymous"></script>
+<script defer src="js/search.js?v=h8e3c278c6a14" integrity="sha384-9nFuQ4ypOvQu/p2F05VqsadrsNK33Ucl4gyDJEiLPMLrYMWvLEmuFuZ02oiFkZGH" crossorigin="anonymous"></script>
+<script defer src="js/share.js?v=h3396eb1dab42" integrity="sha384-XBEU8suxDx9r+wVHYjSd0v/ZMd07Q6hRj+e6RnwQV5GI9xOxiOHmkVF+ZyhnyFjD" crossorigin="anonymous"></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "龙兄知识库",
+      "url": "https://longxiong.vip",
+      "description": "AI · 文玩 · 游戏 · 养生 · 新能源 — 做一个有温度的知识站点"
+    },
+    {
+      "@type": "Article",
+      "author": { "@type": "Person", "name": "龙兄" },
+      "headline": "常用运动｜增强抵抗力计划｜龙兄知识库",
+      "url": "https://longxiong.vip/fitness.html",
+      "description": "增强抵抗力的日常运动计划与真人示范视频"
+    }
+  ]
+}
+</script>
+
+<script src="js/bookmark.js?v=h3bd5ed989b95" defer integrity="sha384-QQxQIBkjPZCWeJzw3AwFeVaHgSY7rY/bMhc6zHZ9vwk1ngeE8eID4m6ncTS56luu" crossorigin="anonymous"></script>
+<script src="js/auto-collapse.js?v=h441d0910854e" defer integrity="sha384-jO01OC1zXd0zWyszk8WNz3WBnIjv8BIcO5zdb/SNibX+yErCqhmSVOGV2xQ3sAXE" crossorigin="anonymous"></script>
+<script defer src="/js/obfuscate-email.js?v=h29dca9713d8d" integrity="sha384-dGFwDRdmrYrbe+bkuSLRzxiEq+YaMLvWCmLhnL+2Te+MgGB4VJJSIUJetnzQ0lOG" crossorigin="anonymous"></script>
+<script defer src="https://events.vercount.one/js"></script>
+
+<!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
+<script src="js/page-reveal.js?v=hec6f9ce23a19" defer integrity="sha384-vV14SV5RCiYQ4FW6Jze6Ezeg1eml6n2CgxQIiXoiFteKLBL190J6vtPYHw+KNJQP" crossorigin="anonymous"></script>
+<script src="js/site-live.js?v=h4e5156bbd8e2" defer integrity="sha384-L3WkNXnh9On65r6guRZwn87kxMTjTqJZH6sodviAkjtMC/FkPbofiE5eabTcgAGF" crossorigin="anonymous"></script>
+<script defer src="js/fitness-tabs.js?v=he887e2b271c8" integrity="sha384-8z8S7F3VAJQk2COR5nrS21m7FEw485D07WkPwO3Sp18Lt8K5eumnbXaluhTqu7r5" crossorigin="anonymous"></script>
+<script defer src="js/fitness-checkin.js?v=ha149806470aa" integrity="sha384-uanAcr/PxlhL+j+UIXR8KQFz3c7VFjkqrMjV4mluZW7eMr8j5EkCVGNNIoepaLJ2" crossorigin="anonymous"></script>
+</body>
+</html>

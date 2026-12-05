@@ -7,11 +7,12 @@
      ① head 里的 Content-Security-Policy 与全站逐字一致（复用脚本哈希白名单）。
         本页不写任何内联可执行脚本、不写内联 onclick —— 逻辑全部在 js/screensaver.js，
         否则会被安全策略挡下（页面正常但功能不动）。动态屏保画面由 Canvas 绘制，其余为同源图片/视频，无外部接口。
-     ② 六个标签（动态屏保 / 实拍视频 / 天气钟 / 极简钟 / 节日倒计时 / 照片轮播）与全屏待机，全在 js/screensaver.js。
+     ② 七个标签（动态屏保 / 实拍视频 / 天气钟 / 极简钟 / 节日倒计时 / 照片轮播 / 世界时钟）与全屏待机，全在 js/screensaver.js。
         实拍视频为 Pexels 免费授权素材，压缩后存 static/video/（H.264/1080p），同源加载，CSP default-src 'self' 已覆盖；
         照片轮播放 24 张 Pexels 免费授权风景照片，存 static/photo/（1920x1080），同源加载，Ken Burns 缓推+淡入淡出循环；
         天气读站内静态快照 data/weather-snapshot.json（非实时，页面标注更新时间）；
-        节日读 data/festivals.json（由 scripts/gen_festivals.py 同步生成，每日滚动）。
+        节日读 data/festivals.json（由 scripts/gen_festivals.py 同步生成，每日滚动）；
+        世界时钟用浏览器内置 Intl 时区数据库按 IANA 时区名本地换算（含夏令时），不联网、无外部接口。
      ③ 本页是 static/ 静态页，导航栏由 layouts/partials/navbar.html 单一数据源同步；
         改导航请改 partial 后跑 scripts/sync_navbar.py。
      ④ 缓存版本：screensaver.js 的 ?v= 由 scripts/bump_v_hash.py 在构建时改写为内容哈希，
@@ -221,6 +222,25 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .minimal-date{margin-top:16px;font-size:clamp(.95rem,2.2vw,1.5rem);color:#444}
 .minimal-brand{margin-top:24px;font-size:.72rem;color:#999;letter-spacing:.35em}
 
+/* 世界时钟（浏览器内置时区，本地计算不联网） */
+.world-wrap{width:min(96%,1040px)}
+.world-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 16px;margin-bottom:16px}
+.world-title{font-size:1.15rem;color:var(--gold);letter-spacing:.14em}
+.world-base{font-size:.74rem;color:var(--text-muted)}
+.world-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.world-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 10px 12px;text-align:center;min-width:0}
+.world-card.is-base{border-color:var(--gold);background:linear-gradient(180deg,rgba(201,168,76,.1),transparent)}
+.world-city{font-size:.9rem;color:var(--text);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.world-card.is-base .world-city{color:var(--gold);font-weight:700}
+.world-time{margin-top:6px;font-size:clamp(1.3rem,2.6vw,2rem);font-weight:300;line-height:1.05;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.02em;font-family:'Helvetica Neue',Arial,sans-serif}
+.world-date{margin-top:5px;font-size:.74rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.world-meta{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;font-size:.7rem;color:var(--text-muted)}
+.world-diff{color:var(--gold)}
+.world-day{color:var(--text-muted)}
+.world-night .world-time{color:var(--text-secondary)}
+.world-note{margin-top:14px;text-align:center;font-size:.72rem;color:var(--text-muted);line-height:1.6}
+@media(max-width:640px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.world-card{padding:12px 8px 10px}}
+
 /* 节日倒计时 */
 .cd-wrap{width:min(94%,760px)}
 .cd-hero{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 20px}
@@ -244,6 +264,8 @@ body.sv-standby .sv-page{height:100vh;padding:16px;justify-content:center;gap:0}
 body.sv-standby .sv-stage{flex:0 1 auto;max-width:none;min-height:0;width:100%}
 body.sv-standby .saver-box,body.sv-standby .video-box,body.sv-standby .photo-box{max-width:none;max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
 body.sv-standby .video-scenes,body.sv-standby .video-src,body.sv-standby .photo-box+.video-src{display:none!important}
+body.sv-standby .world-wrap{width:min(96vw,1500px)}
+body.sv-standby .world-note{display:none}
 body.sv-standby .minimal-card{max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
 body.sv-standby .sv-meta{margin-top:14px;flex-shrink:0;color:#f5f5f7}
 body.sv-standby .sv-sign{color:#bdbdbd}
@@ -408,6 +430,7 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
       <button type="button" class="sv-tab" data-tab="minimal" role="tab" aria-selected="false">极简钟</button>
       <button type="button" class="sv-tab" data-tab="countdown" role="tab" aria-selected="false">节日倒计时</button>
       <button type="button" class="sv-tab" data-tab="photo" role="tab" aria-selected="false">照片轮播</button>
+      <button type="button" class="sv-tab" data-tab="world" role="tab" aria-selected="false">世界时钟</button>
     </div>
     <div class="clock-styles" role="group" aria-label="选择壁纸时钟样式">
       <span class="clock-styles-label">时钟样式</span>
@@ -488,6 +511,17 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
         <div class="minimal-time" id="mTime">00:00:00</div>
         <div class="minimal-date" id="mDate">—</div>
         <div class="minimal-brand">LONGXIONG · TIME</div>
+      </div>
+    </section>
+
+    <section class="sv-panel" data-panel="world" aria-label="世界时钟" hidden>
+      <div class="world-wrap">
+        <div class="world-head">
+          <span class="world-title">世界时钟</span>
+          <span class="world-base">以北京为基准 · 本地计算，不联网</span>
+        </div>
+        <div class="world-grid" id="worldGrid"></div>
+        <p class="world-note">时差以北京为准，夏令时由浏览器自动换算；白天/夜间按当地 6:00–18:00 划分。</p>
       </div>
     </section>
 

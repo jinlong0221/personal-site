@@ -1,5 +1,9 @@
 [
   {
+    "date": "2026-12-05 14:28",
+    "content": "🌍 车机待机屏新增第七个标签「世界时钟」：龙兄要方便关注全球时区，三轮确认后新增。12 个常用城市网格（北京/东京/新德里/新加坡/迪拜/伦敦/巴黎/圣保罗/纽约/洛杉矶/悉尼/奥克兰），每卡显示当地时间+日期星期+与北京时差+白天/夜间，北京卡高亮标金。响应式网格桌面4列手机2列，待机可铺满。技术：浏览器内置 Intl 时区数据库按 IANA 时区名本地换算，longOffset 解析实时偏移（含夏令时），纯本地不联网无外部接口，符合页面规矩；tick 每秒更新、仅 world 标签激活时渲染省性能。改动：screensaver.html(标签/面板/CSS/须知)、screensaver.js(TABS+WORLD_CITIES+tzOffsetMinutes/renderWorld+tick)、changelog三副本。实测+守卫+审计+构建见后续。"
+  },
+  {
     "date": "2026-12-05 14:20",
     "content": "🎨 壁纸时钟样式多样化：龙兄要时钟样式多样化、选择多一点，三轮确认后给三个壁纸标签的顶部时钟做 4 种可切换风格——衬线大字(默认)/极简细体(无衬线细体+等宽数字)/描边镂空(字心透明白描边+阴影保可读)/典雅金框(金字+金线分隔+加深顶渐变)。切换入口：画面工具栏加一排时钟样式小按钮(衬线/细体/描边/金框)，点选立即生效并存 localStorage(lx_saver_clock)，下次打开记住；待机全屏时按钮随工具栏自动隐藏。实现：JS 用 body class(clock-serif/mini/outline/gold)控制，仅作用三个壁纸共用的 saver-time/saver-date，天气钟/极简钟等独立标签不受影响。改动：screensaver.html(CSS+按钮)、screensaver.js(CLOCK_KEY/CLOCKS/applyClockStyle+绑定+启动恢复)、changelog三副本。实测+守卫+审计+构建见后续。"
   },

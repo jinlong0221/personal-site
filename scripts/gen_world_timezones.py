@@ -13,6 +13,32 @@ from zoneinfo import ZoneInfo, available_timezones
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static" / "js" / "world-tz-data.js"
+ZONE_TAB = Path("/usr/share/zoneinfo/zone.tab")
+COUNTRY_JSON = ROOT / "scripts" / "world_country_names.json"
+
+
+def load_zone_country():
+    """tz -> 国家码（zone.tab 权威表，418 条），国家码->[中文名,英文名] 取自固化对照表。"""
+    tz2cc = {}
+    if ZONE_TAB.exists():
+        for line in ZONE_TAB.read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) >= 3:
+                tz2cc[cols[2]] = cols[0]
+    cc2name = {}
+    if COUNTRY_JSON.exists():
+        cc2name = json.loads(COUNTRY_JSON.read_text(encoding="utf-8"))
+    return tz2cc, cc2name
+
+
+# 洲的中英文别名，供搜索命中（如「亚洲」「Asia」「欧洲」「Europe」）
+CONTINENT_ALIAS = {
+    "asia": "亚洲 Asia", "europe": "欧洲 Europe", "africa": "非洲 Africa",
+    "namerica": "北美洲 North America 北美", "samerica": "南美洲 South America 南美",
+    "oceania": "大洋洲 Oceania 澳洲", "other": "其他 Other",
+}
 
 # 完整 IANA 名 -> 中文地名（优先匹配，覆盖主要城市/别名）
 CN = {
@@ -236,6 +262,39 @@ def main():
     priority = ["Asia/Shanghai", "Asia/Tokyo", "Europe/London", "America/New_York",
                 "America/Los_Angeles", "Australia/Sydney", "Pacific/Auckland",
                 "Europe/Paris", "Asia/Dubai", "Africa/Cairo", "America/Sao_Paulo"]
+    tz2cc, cc2name = load_zone_country()
+
+    def build_search(sub, cont, names):
+        """搜索专用字段：中文/英文国名 + 组内全部 IANA 时区名与城市名 + 洲名。不显示在卡片上。"""
+        terms = []
+        for t in sub:
+            terms.append(t)                       # 完整 IANA 名，如 Asia/Calcutta
+            terms.append(t.replace("_", " "))     # 下划线转空格
+            city = t.split("/")[-1]
+            terms.append(city.replace("_", " "))  # 城市段
+            # 城市段中文别名：Asia/Shanghai 显示名是「北京」，但「上海」也必须能搜到
+            seg_cn = CITY_CN.get(city)
+            if seg_cn:
+                terms.append(seg_cn)
+        terms.extend(names)                       # 中文/英文城市别名
+        for t in sub:
+            cc = tz2cc.get(t)
+            if not cc:
+                continue
+            pair = cc2name.get(cc)
+            if pair:
+                terms.append(pair[0])             # 中文国名，如 中国
+                terms.append(pair[1])             # 英文国名，如 China
+            terms.append(cc)                      # ISO 国家码，如 CN
+        terms.append(CONTINENT_ALIAS.get(cont, cont))
+        # 去重保序、小写交给前端比较
+        seen, out = set(), []
+        for x in terms:
+            if x and x not in seen:
+                seen.add(x)
+                out.append(x)
+        return " ".join(out)
+
     by_cont = {c: [] for c, _ in CONTINENTS}
     for sig, tzs in groups.items():
         # 先按每个时区自身的洲归类：跨洲同时间（北京/珀斯）不合并，避免亚洲卡里出现珀斯
@@ -260,6 +319,7 @@ def main():
                 "t": rep,
                 "c": len(sub),
                 "b": 1 if "Asia/Shanghai" in sub else 0,
+                "q": build_search(sub, cont, names),
             })
 
     for c in by_cont:

@@ -354,19 +354,33 @@
   function filterWorld() {
     var q = (worldSearch.value || '').trim().toLowerCase();
     var shown = 0;
+    // 短的纯英文查询（国家码如 US/CN）用词边界匹配，避免 Russia 里的 us 误命中；
+    // 中文地名和长词仍用子串匹配
+    var exactShort = /^[a-z0-9]{1,2}$/.test(q);
+    var re = null;
+    if (exactShort) {
+      try { re = new RegExp('(^|[^a-z0-9])' + q + '([^a-z0-9]|$)'); } catch (err) { re = null; }
+    }
     worldEls.forEach(function (e) {
-      var hay = (e.c.a + ' ' + e.c.n + ' ' + e.c.t).toLowerCase();
-      var ok = !q || hay.indexOf(q) >= 0;
+      var hay = (e.c.q || (e.c.a + ' ' + e.c.n + ' ' + e.c.t)).toLowerCase();
+      var ok = !q || (re ? re.test(hay) : hay.indexOf(q) >= 0);
       e.card.hidden = !ok;
       if (ok) shown++;
     });
-    // 隐藏无匹配结果的分组
+    // 隐藏无匹配结果的分组；搜到结果的组自动展开，避免「搜到了却看不见」
     var groups = worldGrid ? worldGrid.querySelectorAll('.world-group') : [];
     Array.prototype.forEach.call(groups, function (sec) {
       var any = false;
       var cards = sec.querySelectorAll('.world-card');
       for (var i = 0; i < cards.length; i++) { if (!cards[i].hidden) { any = true; break; } }
       sec.hidden = !any;
+      if (q && any && sec.classList.contains('is-collapsed')) {
+        var head = sec.querySelector('.world-group-head');
+        var grid = sec.querySelector('.world-grid');
+        if (grid) grid.hidden = false;
+        if (head) head.setAttribute('aria-expanded', 'true');
+        sec.classList.remove('is-collapsed');
+      }
     });
     if (worldStat) worldStat.textContent = q ? ('找到 ' + shown + ' 组') : (WORLD_DATA.totalZones + ' 时区 · ' + WORLD_DATA.totalGroups + ' 组');
   }

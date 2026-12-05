@@ -39,6 +39,50 @@ CONTINENT_ALIAS = {
     "namerica": "北美洲 North America 北美", "samerica": "南美洲 South America 南美",
     "oceania": "大洋洲 Oceania 澳洲", "other": "其他 Other",
 }
+# 15 个 IANA 别名城市不在 zone.tab 里，手工补国别码（与同组主时区一致）
+ALIAS_CC = {
+    "布宜诺斯艾利斯": "AR", "科尔多瓦": "AR", "门多萨": "AR", "蒙特利尔": "CA",
+    "加尔各答": "IN", "乔巴山": "MN", "重庆": "CN", "哈尔滨": "CN",
+    "伊斯坦布尔": "TR", "堪培拉": "AU", "维多利亚": "AU", "基辅": "UA",
+    "尼科西亚": "CY", "楚克": "FM", "雅浦": "FM",
+}
+
+
+def build_cities(tz2cc, cc2name):
+    """城市级明细：每个中文城市一条（名+国+时区+洲），供搜索时「搜谁只显示谁」。"""
+    cities = {}
+    for tz in sorted(available_timezones()):
+        if not tz.startswith(ALLOW) or tz.startswith(SKIP_PREFIX) or ":" in tz:
+            continue
+        names = []
+        if tz in CN:
+            names.append(CN[tz])
+        seg = tz.split("/")[-1]
+        seg_cn = CITY_CN.get(seg)
+        if seg_cn and seg_cn not in names:
+            names.append(seg_cn)
+        if not names:
+            continue
+        cc = tz2cc.get(tz)
+        if not cc:
+            for n in names:
+                if n in ALIAS_CC:
+                    cc = ALIAS_CC[n]
+                    break
+        pair = cc2name.get(cc) if cc else None
+        co, ce = (pair[0], pair[1]) if pair else ("", "")
+        cont = continent(tz)
+        for n in names:
+            key = (n, cc or tz)
+            if key in cities:
+                continue
+            terms = [n, seg.replace("_", " "), tz, tz.replace("_", " "),
+                     co, ce, cc or "", CONTINENT_ALIAS.get(cont, cont)]
+            cities[key] = {
+                "n": n, "co": co, "ce": ce, "cc": cc or "", "t": tz, "g": cont,
+                "q": " ".join(x for x in terms if x),
+            }
+    return sorted(cities.values(), key=lambda x: (x["n"], x["co"]))
 
 # 完整 IANA 名 -> 中文地名（优先匹配，覆盖主要城市/别名）
 CN = {
@@ -328,6 +372,7 @@ def main():
     data = {
         "groups": [{"id": cid, "name": cname, "items": by_cont[cid]}
                    for cid, cname in CONTINENTS if by_cont[cid]],
+        "cities": build_cities(tz2cc, cc2name),
         "totalZones": len(zones),
         "totalGroups": sum(len(v) for v in by_cont.values()),
     }
@@ -335,7 +380,7 @@ def main():
           "window.LX_WORLD_TZ = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
     OUT.write_text(js, encoding="utf-8")
     print("写入", OUT.relative_to(ROOT))
-    print("原始时区", data["totalZones"], "合并后卡片", data["totalGroups"])
+    print("原始时区", data["totalZones"], "合并后卡片", data["totalGroups"], "城市明细", len(data["cities"]))
     for cid, cname in CONTINENTS:
         if by_cont[cid]:
             print("  ", cname, len(by_cont[cid]))

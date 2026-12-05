@@ -239,6 +239,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .world-group.is-collapsed .world-group-arrow{transform:rotate(-90deg)}
 .world-group.is-collapsed .world-grid{display:none}
 .world-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.world-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-height:60vh;overflow-y:auto;padding-right:4px}
 .world-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 10px 12px;text-align:center;min-width:0}
 .world-card.is-base{border-color:var(--gold);background:linear-gradient(180deg,rgba(201,168,76,.1),transparent)}
 .world-city{font-size:.86rem;line-height:1.3;min-height:2.6em;color:var(--text);letter-spacing:.04em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-word}
@@ -250,7 +251,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .world-day{color:var(--text-muted)}
 .world-night .world-time{color:var(--text-secondary)}
 .world-note{margin-top:14px;text-align:center;font-size:.72rem;color:var(--text-muted);line-height:1.6}
-@media(max-width:640px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.world-card{padding:12px 8px 10px}}
+@media(max-width:640px){.world-grid,.world-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.world-card{padding:12px 8px 10px}}
 
 /* 节日倒计时 */
 .cd-wrap{width:min(94%,760px)}
@@ -276,7 +277,7 @@ body.sv-standby .sv-stage{flex:0 1 auto;max-width:none;min-height:0;width:100%}
 body.sv-standby .saver-box,body.sv-standby .video-box,body.sv-standby .photo-box{max-width:none;max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
 body.sv-standby .video-scenes,body.sv-standby .video-src,body.sv-standby .photo-box+.video-src{display:none!important}
 body.sv-standby .world-wrap{width:min(96vw,1500px)}
-body.sv-standby .world-groups{max-height:82vh}
+body.sv-standby .world-groups,body.sv-standby .world-results{max-height:82vh}
 body.sv-standby .world-note{display:none}
 body.sv-standby .minimal-card{max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
 body.sv-standby .sv-meta{margin-top:14px;flex-shrink:0;color:#f5f5f7}
@@ -537,7 +538,8 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
           <span class="world-stat" id="worldStat">—</span>
         </div>
         <div class="world-groups" id="worldGrid"></div>
-        <p class="world-note">收录 489 个 IANA 时区，全年时间相同的地区合并为一张卡，共 95 组；时差以北京为准，夏令时由浏览器自动换算；白天/夜间按当地 6:00–18:00 划分。</p>
+        <div class="world-results" id="worldResults" hidden></div>
+        <p class="world-note">收录 489 个 IANA 时区，全年时间相同的地区合并为一张卡，共 95 组；搜索时按城市单独显示。时差以北京为准，夏令时由浏览器自动换算；白天/夜间按当地 6:00–18:00 划分。</p>
       </div>
     </section>
 

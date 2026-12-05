@@ -271,9 +271,11 @@
 
   // ===== 世界时钟（489 时区 / 95 组，浏览器内置时区，本地计算不联网）=====
   var worldGrid = $('worldGrid');
+  var worldResults = $('worldResults');
   var worldSearch = $('worldSearch');
   var worldStat = $('worldStat');
-  var worldEls = []; // 缓存每张卡的 DOM 引用与格式化器，避免每秒重建
+  var worldEls = []; // 合并卡 DOM 引用
+  var cityEls = []; // 搜索命中的城市卡 DOM 引用
   var worldCollapsed = {}; // 按洲折叠状态
   var formatterCache = {};
   function getFmt(tz, kind) {
@@ -351,43 +353,80 @@
     if (worldStat) worldStat.textContent = WORLD_DATA.totalZones + ' 时区 · ' + WORLD_DATA.totalGroups + ' 组';
     if (worldSearch) worldSearch.addEventListener('input', filterWorld);
   }
+  // 短纯英文查询（US/CN）用词边界匹配，避免 Russia 里的 us 误命中；中文地名与长词用子串
+  function matchQuery(q, hay) {
+    hay = (hay || '').toLowerCase();
+    if (/^[a-z0-9]{1,2}$/.test(q)) {
+      try { return new RegExp('(^|[^a-z0-9])' + q + '([^a-z0-9]|$)').test(hay); }
+      catch (e) { return hay.indexOf(q) >= 0; }
+    }
+    return hay.indexOf(q) >= 0;
+  }
+  function buildCityCard(city) {
+    var card = document.createElement('div');
+    card.className = 'world-card';
+    var place = document.createElement('div'); place.className = 'world-city';
+    place.textContent = city.n + (city.co ? ' · ' + city.co : '');
+    place.title = city.n + (city.ce ? ' · ' + city.ce : '') + '（' + city.t + '）';
+    var time = document.createElement('div'); time.className = 'world-time'; time.textContent = '--:--:--';
+    var date = document.createElement('div'); date.className = 'world-date'; date.textContent = '—';
+    var meta = document.createElement('div'); meta.className = 'world-meta';
+    var diff = document.createElement('span'); diff.className = 'world-diff'; diff.textContent = '—';
+    var day = document.createElement('span'); day.className = 'world-day'; day.textContent = '—';
+    meta.appendChild(diff); meta.appendChild(day);
+    card.appendChild(place); card.appendChild(time); card.appendChild(date); card.appendChild(meta);
+    return { c: city, card: card, time: time, date: date, diff: diff, day: day };
+  }
   function filterWorld() {
     var q = (worldSearch.value || '').trim().toLowerCase();
-    var shown = 0;
-    // 短的纯英文查询（国家码如 US/CN）用词边界匹配，避免 Russia 里的 us 误命中；
-    // 中文地名和长词仍用子串匹配
-    var exactShort = /^[a-z0-9]{1,2}$/.test(q);
-    var re = null;
-    if (exactShort) {
-      try { re = new RegExp('(^|[^a-z0-9])' + q + '([^a-z0-9]|$)'); } catch (err) { re = null; }
+    if (!q) {
+      // 无搜索：显示合并卡，隐藏城市结果
+      if (worldGrid) worldGrid.hidden = false;
+      if (worldResults) { worldResults.hidden = true; worldResults.innerHTML = ''; }
+      cityEls = [];
+      if (worldEls.length && !worldEls[0].card.hidden) renderWorld();
+      if (worldStat) worldStat.textContent = WORLD_DATA.totalZones + ' 时区 · ' + WORLD_DATA.totalGroups + ' 组';
+      return;
     }
-    worldEls.forEach(function (e) {
-      var hay = (e.c.q || (e.c.a + ' ' + e.c.n + ' ' + e.c.t)).toLowerCase();
-      var ok = !q || (re ? re.test(hay) : hay.indexOf(q) >= 0);
-      e.card.hidden = !ok;
-      if (ok) shown++;
+    // 有搜索：显示匹配城市的单卡，彻底隐藏合并卡
+    if (worldGrid) worldGrid.hidden = true;
+    if (!worldResults) return;
+    worldResults.innerHTML = '';
+    cityEls = [];
+    var hits = (WORLD_DATA.cities || []).filter(function (c) { return matchQuery(q, c.q); });
+    hits.forEach(function (c) {
+      var e = buildCityCard(c);
+      worldResults.appendChild(e.card);
+      cityEls.push(e);
     });
-    // 隐藏无匹配结果的分组；搜到结果的组自动展开，避免「搜到了却看不见」
-    var groups = worldGrid ? worldGrid.querySelectorAll('.world-group') : [];
-    Array.prototype.forEach.call(groups, function (sec) {
-      var any = false;
-      var cards = sec.querySelectorAll('.world-card');
-      for (var i = 0; i < cards.length; i++) { if (!cards[i].hidden) { any = true; break; } }
-      sec.hidden = !any;
-      if (q && any && sec.classList.contains('is-collapsed')) {
-        var head = sec.querySelector('.world-group-head');
-        var grid = sec.querySelector('.world-grid');
-        if (grid) grid.hidden = false;
-        if (head) head.setAttribute('aria-expanded', 'true');
-        sec.classList.remove('is-collapsed');
-      }
-    });
-    if (worldStat) worldStat.textContent = q ? ('找到 ' + shown + ' 组') : (WORLD_DATA.totalZones + ' 时区 · ' + WORLD_DATA.totalGroups + ' 组');
+    worldResults.hidden = false;
+    if (worldStat) worldStat.textContent = '找到 ' + hits.length + ' 个城市';
+    renderWorld();
   }
   function renderWorld() {
-    if (!worldEls.length) return;
     var now = new Date();
     var baseOff = tzOffsetMinutes('Asia/Shanghai', now);
+    // 搜索命中的城市卡：搜谁只显示谁
+    cityEls.forEach(function (e) {
+      var c = e.c;
+      var tf = getFmt(c.t, 'time'), df = getFmt(c.t, 'date'), hf = getFmt(c.t, 'hour');
+      var timeStr = '—', dateStr = '—', hour = 0;
+      try {
+        if (tf) timeStr = tf.format(now);
+        if (df) dateStr = df.format(now);
+        if (hf) {
+          var hParts = hf.formatToParts(now);
+          for (var i = 0; i < hParts.length; i++) { if (hParts[i].type === 'hour') { hour = parseInt(hParts[i].value, 10); break; } }
+        }
+      } catch (err) { timeStr = '—'; dateStr = '—'; }
+      e.time.textContent = timeStr;
+      e.date.textContent = dateStr;
+      e.diff.textContent = fmtDiff(tzOffsetMinutes(c.t, now) - baseOff);
+      var isDay = hour >= 6 && hour < 18;
+      e.day.textContent = isDay ? '白天' : '夜间';
+      e.card.classList.toggle('world-night', !isDay);
+    });
+    // 无搜索时的合并卡
     worldEls.forEach(function (e) {
       if (e.card.hidden) return; // 搜索过滤掉的卡片不计算，降低开销
       var c = e.c;

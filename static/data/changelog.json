@@ -1,5 +1,9 @@
 [
   {
+    "date": "2026-12-05 16:57",
+    "content": "🔎 世界时钟搜索改为「搜谁只显示谁」：龙兄觉得搜东京却出一整张合并卡（东京·帝力·平壤等8地）不合理，三轮确认后定为搜索时按城市单独显示。生成脚本新增 213 个中文城市明细（城市名+国家中英文+时区+洲，15 个 IANA 别名城市补国别码），写进 world-tz-data.js 的 cities 数组（82KB）；前端搜索命中城市时切换到城市卡模式，每城一张卡显示「城市 · 国家」+当地时间/日期/北京时差/昼夜，搜国家名（中国/美国）列出该国所有城市、搜洲名列出该洲所有城市，清空搜索恢复 7 组 95 张合并卡。复用格式化器缓存，实时时钟正常。改动：gen_world_timezones.py、world-tz-data.js、screensaver.html(城市结果容器+样式)、screensaver.js(buildCityCard/matchQuery/filterWorld/renderWorld)、changelog三副本。实测东京/北京/上海/伦敦/纽约/巴黎/加尔各答单卡正确，中国/美国/欧洲/亚洲/Africa/CN/US 范围搜索正确，清空恢复合并卡，深浅主题正常。"
+  },
+  {
     "date": "2026-12-05 15:29",
     "content": "🔎 修复世界时钟搜索搜不到地区：龙兄反馈搜不到地区，排查确认旧逻辑只匹配卡片显示名+代表时区名，缺国家名/同组别名/洲名（中国/美国/上海/Kolkata/亚洲全落空）。三轮确认后修：生成脚本读 zone.tab（418 条时区→国家码）+固化 247 国码中英文对照（scripts/world_country_names.json），给每张卡加搜索专用字段 q（中文/英文国名+ISO国码+同组全部 IANA 名与城市别名+洲名中英文），不显示在卡片上；城市段中文别名补齐（Asia/Shanghai 显示北京但上海也能搜到）；前端 filterWorld 改读 q，搜到结果的折叠组自动展开，短纯英文查询（US/CN）用词边界匹配避免 Russia 含 us 误命中（US 36→8 组）。卡片外观零变化。改动：gen_world_timezones.py、world_country_names.json、world-tz-data.js、screensaver.js、changelog三副本。实测：中国/美国/日本/英国/上海/Kolkata/亚洲/欧洲/香港/纽约/东京全部命中，构建+守卫+审计见后续。"
   },

@@ -1,6 +1,8 @@
 /* =============================================================
- * 车机待机屏：实拍视频 / 动态屏保 / 天气钟 / 极简钟 / 节日倒计时
+ * 车机待机屏：动态屏保 / 实拍视频 / 天气钟 / 极简钟 / 节日倒计时 / 照片轮播
  * - 实拍视频为 Pexels 免费授权素材，压缩后本地存 static/video/（同源，无外部接口）。
+ * - 照片轮播为 24 张 Pexels 免费授权风景照片，存 static/photo/（同源，无外部接口），
+ *   CSS Ken Burns 缓推 + 双层 img 淡入淡出，5 秒一张循环。
  * - 动态屏保画面全部由 Canvas 绘制，无外部图片、无外部接口。
  * - 天气读 data/weather-snapshot.json（站内静态快照，非实时）。
  * - 节日读 data/festivals.json（gen_festivals.py 同步生成的滚动清单）。
@@ -13,7 +15,18 @@
   var TAB_KEY = 'lx_saver_tab';
   var SCENE_KEY = 'lx_saver_scene';
   var VIDEO_KEY = 'lx_saver_video_v2';
-  var TABS = ['saver', 'video', 'weather', 'minimal', 'countdown'];
+  var TABS = ['saver', 'video', 'weather', 'minimal', 'countdown', 'photo'];
+  // 24 张 Pexels 免费授权风景照片（1920x1080，同源），Ken Burns 轮播
+  var PHOTOS = [
+    'photo/aurora-1.jpg','photo/aurora-2.jpg','photo/aurora-3.jpg','photo/aurora-4.jpg',
+    'photo/aurora-5.jpg','photo/aurora-6.jpg','photo/aurora-7.jpg',
+    'photo/grass-1.jpg','photo/grass-2.jpg','photo/grass-3.jpg','photo/grass-4.jpg',
+    'photo/snow-1.jpg','photo/snow-3.jpg',
+    'photo/star-1.jpg','photo/star-2.jpg','photo/star-3.jpg','photo/star-4.jpg',
+    'photo/wave-1.jpg','photo/wave-2.jpg','photo/wave-3.jpg','photo/wave-4.jpg',
+    'photo/wave-5.jpg','photo/wave-6.jpg','photo/wave-7.jpg'
+  ];
+  var PHOTO_MS = 5000; // 每张停留 5 秒
   var SCENES = ['star', 'aurora', 'ink', 'particle'];
   var VIDEOS = {
     'grassland': 'video/grassland.mp4',
@@ -52,8 +65,13 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (!skipPersist) { try { localStorage.setItem(TAB_KEY, tab); } catch (e) {} }
-    if (tab === 'saver') { pauseVideo(); resizeCanvas(); startLoop(); }
-    else { stopLoop(); if (tab === 'video') playVideo(); else pauseVideo(); }
+    if (tab === 'saver') { pauseVideo(); pausePhotos(); resizeCanvas(); startLoop(); }
+    else {
+      stopLoop();
+      if (tab === 'video') { pausePhotos(); playVideo(); }
+      else if (tab === 'photo') { pauseVideo(); startPhotos(); }
+      else { pauseVideo(); pausePhotos(); }
+    }
   }
   tabs.forEach(function (t) {
     t.addEventListener('click', function () { applyTab(t.dataset.tab); });
@@ -164,6 +182,86 @@
     });
   }
 
+  // ===== 照片轮播（Pexels 免费授权风景照片，Ken Burns 缓推 + 淡入淡出） =====
+  var photoBox = $('photoBox');
+  var slideA = $('photoSlideA');
+  var slideB = $('photoSlideB');
+  var photoIdx = 0;        // 当前显示的是 PHOTOS 中第几张
+  var topIsA = true;       // 当前顶层是 A 还是 B
+  var photoTimer = null;
+  var photoPaused = false;
+  var photoResumeAt = 0;   // 暂停时剩余毫秒
+  var photoStartedAt = 0;  // 本轮开始时刻，用于算剩余时间
+
+  function setPhotoImg(el, src, alt) {
+    if (!el) return;
+    el.classList.remove('kb-in', 'fade-in', 'fade-out');
+    el.src = src;
+    if (alt !== undefined) el.alt = alt;
+  }
+  function showNextPhoto() {
+    if (PHOTOS.length < 2) return;
+    var nextIdx = (photoIdx + 1) % PHOTOS.length;
+    var incoming = topIsA ? slideB : slideA;
+    var outgoing = topIsA ? slideA : slideB;
+    if (!incoming || !outgoing) return;
+    setPhotoImg(incoming, PHOTOS[nextIdx], '风景照片 ' + (nextIdx + 1));
+    // incoming 必须先成为当前层（opacity:1），再跑推近+淡入动画
+    incoming.classList.add('is-current');
+    // 强制重排，保证动画类重新触发
+    void incoming.offsetWidth;
+    incoming.classList.add('kb-in', 'fade-in');
+    outgoing.classList.remove('is-current', 'kb-in', 'fade-in');
+    outgoing.classList.add('fade-out');
+    // 淡出动画结束后清掉 fade-out 类，避免下次复用时残留
+    setTimeout(function () { outgoing.classList.remove('fade-out'); }, 1300);
+    photoIdx = nextIdx;
+    topIsA = !topIsA;
+  }
+  function schedulePhoto(ms) {
+    clearTimeout(photoTimer);
+    if (photoPaused) return;
+    photoStartedAt = Date.now();
+    photoTimer = setTimeout(function () {
+      if (activeTab !== 'photo' || photoPaused) return;
+      showNextPhoto();
+      schedulePhoto(PHOTO_MS);
+    }, ms);
+  }
+  function startPhotos() {
+    if (!photoBox || !slideA || !slideB) return;
+    if (!slideA.src || slideA.getAttribute('src') === '') setPhotoImg(slideA, PHOTOS[0], '风景照片 1');
+    if (photoPaused) { // 从暂停恢复：按剩余时间继续
+      photoPaused = false;
+      photoBox.classList.remove('is-paused');
+      schedulePhoto(photoResumeAt || PHOTO_MS);
+      return;
+    }
+    if (photoTimer) return; // 已在跑
+    slideA.classList.add('kb-in');
+    schedulePhoto(PHOTO_MS);
+  }
+  function pausePhotos() {
+    if (photoTimer) {
+      photoResumeAt = Math.max(200, PHOTO_MS - (Date.now() - photoStartedAt));
+      clearTimeout(photoTimer);
+      photoTimer = null;
+      if (activeTab === 'photo') {
+        photoPaused = true;
+        if (photoBox) photoBox.classList.add('is-paused');
+      }
+    }
+  }
+  if (photoBox) {
+    photoBox.addEventListener('click', function () {
+      if (photoPaused) startPhotos();
+      else pausePhotos();
+    });
+    photoBox.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); photoBox.click(); }
+    });
+  }
+
   // ===== 时间（各画面共用） =====
   function tick() {
     var now = new Date();
@@ -177,6 +275,8 @@
     setText('mDate', ymd + '　' + WEEK[now.getDay()]);
     setText('vtTime', hh + ':' + mm + ':' + ss);
     setText('vtDate', ymd + '　' + WEEK[now.getDay()]);
+    setText('ptTime', hh + ':' + mm + ':' + ss);
+    setText('ptDate', ymd + '　' + WEEK[now.getDay()]);
     if (festivals) renderCountdown();
   }
 

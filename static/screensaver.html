@@ -6,10 +6,10 @@
 <!-- 本页维护须知
      ① head 里的 Content-Security-Policy 与全站逐字一致（复用脚本哈希白名单）。
         本页不写任何内联可执行脚本、不写内联 onclick —— 逻辑全部在 js/screensaver.js，
-        否则会被安全策略挡下（页面正常但功能不动）。四种画面全部用 Canvas 代码绘制，
-        不加载图片、不调用外部接口。
-     ② 五个标签（实拍视频 / 动态屏保 / 天气钟 / 极简钟 / 节日倒计时）与全屏待机，全在 js/screensaver.js。
-        实拍视频为 Pexels 免费授权素材，压缩后存 static/video/（H.264/720p），同源加载，CSP default-src 'self' 已覆盖；
+        否则会被安全策略挡下（页面正常但功能不动）。动态屏保画面由 Canvas 绘制，其余为同源图片/视频，无外部接口。
+     ② 六个标签（动态屏保 / 实拍视频 / 天气钟 / 极简钟 / 节日倒计时 / 照片轮播）与全屏待机，全在 js/screensaver.js。
+        实拍视频为 Pexels 免费授权素材，压缩后存 static/video/（H.264/1080p），同源加载，CSP default-src 'self' 已覆盖；
+        照片轮播放 24 张 Pexels 免费授权风景照片，存 static/photo/（1920x1080），同源加载，Ken Burns 缓推+淡入淡出循环；
         天气读站内静态快照 data/weather-snapshot.json（非实时，页面标注更新时间）；
         节日读 data/festivals.json（由 scripts/gen_festivals.py 同步生成，每日滚动）。
      ③ 本页是 static/ 静态页，导航栏由 layouts/partials/navbar.html 单一数据源同步；
@@ -174,6 +174,20 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .video-scene:hover,.video-scene.active{color:var(--gold);border-color:var(--gold)}
 .video-src{margin-top:10px;text-align:center;font-size:.72rem;color:var(--text-muted);line-height:1.6}
 
+/* 照片轮播（Pexels 真实照片 + Ken Burns 缓推 + 淡入淡出） */
+.photo-box{position:relative;width:100%;max-width:940px;aspect-ratio:16/9;max-height:62vh;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#000;cursor:pointer}
+.photo-box::after{content:'';position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none;z-index:3}
+.photo-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1;will-change:transform,opacity}
+.photo-slide.is-current{opacity:1;z-index:2}
+.photo-slide.kb-in{animation:kbZoom 5.8s ease-out forwards}
+.photo-slide.fade-in{animation:kbFade 1.2s ease-in-out forwards}
+.photo-slide.fade-out{animation:kbFadeOut 1.2s ease-in-out forwards}
+@keyframes kbZoom{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.13) translate(-1.2%,-.8%)}}
+@keyframes kbFade{from{opacity:0}to{opacity:1}}
+@keyframes kbFadeOut{from{opacity:1}to{opacity:0}}
+.photo-box.is-paused .photo-slide{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.photo-slide.kb-in,.photo-slide.fade-in,.photo-slide.fade-out{animation:none!important}}
+
 /* 天气钟 */
 .weather-card{width:min(92%,560px);background:var(--card);border:1px solid var(--border);border-radius:18px;padding:30px 26px;text-align:center}
 .wx-time{font-size:clamp(3rem,9vw,6rem);font-weight:200;line-height:1;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.02em}
@@ -210,8 +224,8 @@ body.sv-standby{background:#000!important;overflow:hidden}
 body.sv-standby .navbar,body.sv-standby footer,body.sv-standby .sv-head,body.sv-standby .sv-toolbar,body.sv-standby .breadcrumb,body.sv-standby .page-meta,body.sv-standby .saver-scenes,body.sv-standby .sv-meta{display:none!important}
 body.sv-standby .sv-page{height:100vh;padding:16px;justify-content:center;gap:0}
 body.sv-standby .sv-stage{flex:0 1 auto;max-width:none;min-height:0;width:100%}
-body.sv-standby .saver-box,body.sv-standby .video-box{max-width:none;max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
-body.sv-standby .video-scenes,body.sv-standby .video-src{display:none!important}
+body.sv-standby .saver-box,body.sv-standby .video-box,body.sv-standby .photo-box{max-width:none;max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
+body.sv-standby .video-scenes,body.sv-standby .video-src,body.sv-standby .photo-box+.video-src{display:none!important}
 body.sv-standby .minimal-card{max-height:none;aspect-ratio:auto;width:min(96vw,160vh);height:min(88vh,90vw)}
 body.sv-standby .sv-meta{margin-top:14px;flex-shrink:0;color:#f5f5f7}
 body.sv-standby .sv-sign{color:#bdbdbd}
@@ -375,6 +389,7 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
       <button type="button" class="sv-tab" data-tab="weather" role="tab" aria-selected="false">天气钟</button>
       <button type="button" class="sv-tab" data-tab="minimal" role="tab" aria-selected="false">极简钟</button>
       <button type="button" class="sv-tab" data-tab="countdown" role="tab" aria-selected="false">节日倒计时</button>
+      <button type="button" class="sv-tab" data-tab="photo" role="tab" aria-selected="false">照片轮播</button>
     </div>
     <button type="button" class="sv-fs" id="fsBtn">全屏待机</button>
   </div>
@@ -418,6 +433,16 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
         <button type="button" class="video-scene" data-video="dog-pomeranian">金毛</button>
       </div>
       <p class="video-src" id="videoSrcNote">实拍自然风景与猫狗来自 Pexels（免费授权，可商用/可修改/无需署名），画面经压缩本地存放。点画面可暂停/播放。</p>
+    </section>
+
+    <section class="sv-panel" data-panel="photo" aria-label="照片轮播屏保" hidden>
+      <div class="photo-box" id="photoBox" role="button" tabindex="0" aria-label="照片轮播画面，点按暂停或播放" title="点按暂停/播放">
+        <img class="photo-slide is-current" id="photoSlideA" src="photo/aurora-1.jpg" alt="极光风景照片">
+        <img class="photo-slide" id="photoSlideB" src="" alt="">
+        <div class="saver-time" id="ptTime">00:00:00</div>
+        <div class="saver-date" id="ptDate">—</div>
+      </div>
+      <p class="video-src">24 张真实风景照片来自 Pexels（免费授权），缓慢推近并淡入淡出循环播放，每张 5 秒。点画面可暂停/播放。</p>
     </section>
 
     <section class="sv-panel" data-panel="weather" aria-label="天气时钟" hidden>

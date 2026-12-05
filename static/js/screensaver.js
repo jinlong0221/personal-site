@@ -18,22 +18,10 @@
   var CLOCK_KEY = 'lx_saver_clock';
   var CLOCKS = ['serif', 'mini', 'outline', 'gold']; // 壁纸顶部时钟四种风格
   var TABS = ['saver', 'video', 'weather', 'minimal', 'countdown', 'photo', 'world'];
-  // 世界时钟：12 个常用城市，IANA 时区名由浏览器内置数据库解析（含夏令时），纯本地计算不联网
-  // 与北京的时差全部由 tzOffsetMinutes 实时换算，不写死静态值（夏令时会自动变）
-  var WORLD_CITIES = [
-    { name: '北京', tz: 'Asia/Shanghai', base: true },
-    { name: '东京', tz: 'Asia/Tokyo' },
-    { name: '新德里', tz: 'Asia/Kolkata' },
-    { name: '新加坡', tz: 'Asia/Singapore' },
-    { name: '迪拜', tz: 'Asia/Dubai' },
-    { name: '伦敦', tz: 'Europe/London' },
-    { name: '巴黎', tz: 'Europe/Paris' },
-    { name: '圣保罗', tz: 'America/Sao_Paulo' },
-    { name: '纽约', tz: 'America/New_York' },
-    { name: '洛杉矶', tz: 'America/Los_Angeles' },
-    { name: '悉尼', tz: 'Australia/Sydney' },
-    { name: '奥克兰', tz: 'Pacific/Auckland' }
-  ];
+  // 世界时钟：489 个 IANA 时区按「全年时间完全相同」合并为 95 组，按洲折叠。
+  // 数据由 scripts/gen_world_timezones.py 生成，外链 js/world-tz-data.js 提供，
+  // 浏览器内置时区库解析（含夏令时），纯本地计算不联网。
+  var WORLD_DATA = window.LX_WORLD_TZ || { groups: [], totalZones: 0, totalGroups: 0 };
   // 24 张 Pexels 免费授权风景照片（1920x1080，同源），Ken Burns 轮播
   var PHOTOS = [
     'photo/aurora-1.jpg','photo/aurora-2.jpg','photo/aurora-3.jpg','photo/aurora-4.jpg',
@@ -281,13 +269,31 @@
     });
   }
 
-  // ===== 世界时钟（浏览器内置时区，本地计算不联网）=====
+  // ===== 世界时钟（489 时区 / 95 组，浏览器内置时区，本地计算不联网）=====
   var worldGrid = $('worldGrid');
-  var worldEls = []; // 缓存每城的 DOM 引用，避免每秒重建
+  var worldSearch = $('worldSearch');
+  var worldStat = $('worldStat');
+  var worldEls = []; // 缓存每张卡的 DOM 引用与格式化器，避免每秒重建
+  var worldCollapsed = {}; // 按洲折叠状态
+  var formatterCache = {};
+  function getFmt(tz, kind) {
+    var key = tz + '|' + kind;
+    if (formatterCache[key]) return formatterCache[key];
+    var opts;
+    if (kind === 'time') opts = { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
+    else if (kind === 'date') opts = { timeZone: tz, month: 'long', day: 'numeric', weekday: 'short' };
+    else if (kind === 'hour') opts = { timeZone: tz, hour: '2-digit', hourCycle: 'h23' };
+    else opts = { timeZone: tz, timeZoneName: 'longOffset' };
+    try { formatterCache[key] = new Intl.DateTimeFormat(kind === 'offset' ? 'en-US' : 'zh-CN', opts); }
+    catch (e) { formatterCache[key] = null; }
+    return formatterCache[key];
+  }
   function tzOffsetMinutes(tz, date) {
     // 用 longOffset（如 GMT+08:00）解析该时区此刻相对 UTC 的偏移分钟
     try {
-      var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' }).formatToParts(date);
+      var f = getFmt(tz, 'offset');
+      if (!f) return 0;
+      var parts = f.formatToParts(date);
       var name = '';
       for (var i = 0; i < parts.length; i++) { if (parts[i].type === 'timeZoneName') { name = parts[i].value; break; } }
       var m = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(name);
@@ -305,38 +311,86 @@
   function buildWorldCards() {
     if (!worldGrid || worldEls.length) return;
     worldGrid.innerHTML = '';
-    WORLD_CITIES.forEach(function (c, idx) {
-      var card = document.createElement('div');
-      card.className = 'world-card' + (c.base ? ' is-base' : '');
-      var city = document.createElement('div'); city.className = 'world-city'; city.textContent = c.name;
-      var time = document.createElement('div'); time.className = 'world-time'; time.textContent = '--:--:--';
-      var date = document.createElement('div'); date.className = 'world-date'; date.textContent = '—';
-      var meta = document.createElement('div'); meta.className = 'world-meta';
-      var diff = document.createElement('span'); diff.className = 'world-diff'; diff.textContent = '—';
-      var day = document.createElement('span'); day.className = 'world-day'; day.textContent = '—';
-      meta.appendChild(diff); meta.appendChild(day);
-      card.appendChild(city); card.appendChild(time); card.appendChild(date); card.appendChild(meta);
-      worldGrid.appendChild(card);
-      worldEls.push({ city: c, card: card, time: time, date: date, diff: diff, day: day });
+    (WORLD_DATA.groups || []).forEach(function (g, gi) {
+      var sec = document.createElement('section');
+      sec.className = 'world-group';
+      var head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'world-group-head';
+      head.setAttribute('aria-expanded', 'true');
+      var arrow = document.createElement('span'); arrow.className = 'world-group-arrow'; arrow.textContent = '▾';
+      var label = document.createElement('span'); label.className = 'world-group-label';
+      label.textContent = g.name + '（' + g.items.length + '）';
+      head.appendChild(arrow); head.appendChild(label);
+      var grid = document.createElement('div'); grid.className = 'world-grid';
+      head.addEventListener('click', function () {
+        var c = !worldCollapsed[g.id];
+        worldCollapsed[g.id] = c;
+        grid.hidden = c;
+        head.setAttribute('aria-expanded', c ? 'false' : 'true');
+        sec.classList.toggle('is-collapsed', c);
+      });
+      g.items.forEach(function (c) {
+        var card = document.createElement('div');
+        card.className = 'world-card' + (c.b ? ' is-base' : '');
+        var city = document.createElement('div'); city.className = 'world-city';
+        city.textContent = c.n + (c.c > 4 ? ' 等' + c.c + '地' : '');
+        city.title = c.a + '（' + c.t + '）';
+        var time = document.createElement('div'); time.className = 'world-time'; time.textContent = '--:--:--';
+        var date = document.createElement('div'); date.className = 'world-date'; date.textContent = '—';
+        var meta = document.createElement('div'); meta.className = 'world-meta';
+        var diff = document.createElement('span'); diff.className = 'world-diff'; diff.textContent = '—';
+        var day = document.createElement('span'); day.className = 'world-day'; day.textContent = '—';
+        meta.appendChild(diff); meta.appendChild(day);
+        card.appendChild(city); card.appendChild(time); card.appendChild(date); card.appendChild(meta);
+        grid.appendChild(card);
+        worldEls.push({ c: c, group: g.id, card: card, time: time, date: date, diff: diff, day: day });
+      });
+      sec.appendChild(head); sec.appendChild(grid); worldGrid.appendChild(sec);
     });
+    if (worldStat) worldStat.textContent = WORLD_DATA.totalZones + ' 时区 · ' + WORLD_DATA.totalGroups + ' 组';
+    if (worldSearch) worldSearch.addEventListener('input', filterWorld);
+  }
+  function filterWorld() {
+    var q = (worldSearch.value || '').trim().toLowerCase();
+    var shown = 0;
+    worldEls.forEach(function (e) {
+      var hay = (e.c.a + ' ' + e.c.n + ' ' + e.c.t).toLowerCase();
+      var ok = !q || hay.indexOf(q) >= 0;
+      e.card.hidden = !ok;
+      if (ok) shown++;
+    });
+    // 隐藏无匹配结果的分组
+    var groups = worldGrid ? worldGrid.querySelectorAll('.world-group') : [];
+    Array.prototype.forEach.call(groups, function (sec) {
+      var any = false;
+      var cards = sec.querySelectorAll('.world-card');
+      for (var i = 0; i < cards.length; i++) { if (!cards[i].hidden) { any = true; break; } }
+      sec.hidden = !any;
+    });
+    if (worldStat) worldStat.textContent = q ? ('找到 ' + shown + ' 组') : (WORLD_DATA.totalZones + ' 时区 · ' + WORLD_DATA.totalGroups + ' 组');
   }
   function renderWorld() {
     if (!worldEls.length) return;
     var now = new Date();
     var baseOff = tzOffsetMinutes('Asia/Shanghai', now);
     worldEls.forEach(function (e) {
-      var c = e.city;
-      var timeStr = '', dateStr = '', hour = 0;
+      if (e.card.hidden) return; // 搜索过滤掉的卡片不计算，降低开销
+      var c = e.c;
+      var tf = getFmt(c.t, 'time'), df = getFmt(c.t, 'date'), hf = getFmt(c.t, 'hour');
+      var timeStr = '—', dateStr = '—', hour = 0;
       try {
-        timeStr = new Intl.DateTimeFormat('zh-CN', { timeZone: c.tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
-        dateStr = new Intl.DateTimeFormat('zh-CN', { timeZone: c.tz, month: 'long', day: 'numeric', weekday: 'short' }).format(now);
-        var hParts = new Intl.DateTimeFormat('en-US', { timeZone: c.tz, hour: '2-digit', hourCycle: 'h23' }).formatToParts(now);
-        for (var i = 0; i < hParts.length; i++) { if (hParts[i].type === 'hour') { hour = parseInt(hParts[i].value, 10); break; } }
+        if (tf) timeStr = tf.format(now);
+        if (df) dateStr = df.format(now);
+        if (hf) {
+          var hParts = hf.formatToParts(now);
+          for (var i = 0; i < hParts.length; i++) { if (hParts[i].type === 'hour') { hour = parseInt(hParts[i].value, 10); break; } }
+        }
       } catch (err) { timeStr = '—'; dateStr = '—'; }
       e.time.textContent = timeStr;
       e.date.textContent = dateStr;
-      var off = tzOffsetMinutes(c.tz, now);
-      e.diff.textContent = c.base ? '基准' : fmtDiff(off - baseOff);
+      var off = tzOffsetMinutes(c.t, now);
+      e.diff.textContent = c.b ? '基准' : fmtDiff(off - baseOff);
       var isDay = hour >= 6 && hour < 18;
       e.day.textContent = isDay ? '白天' : '夜间';
       e.card.classList.toggle('world-night', !isDay);

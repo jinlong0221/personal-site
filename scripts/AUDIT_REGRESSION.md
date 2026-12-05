@@ -348,6 +348,11 @@ python3 scripts/audit_visual.py --dir public --url <页面>   # 它会同时跑 
   · **残留风险**：多自动任务并发 push 的根本协调问题未变（sync 在 CI 改检出副本不回写仓库）；若频繁复发，需让各 automation 的 push 前统一调用 sync_v_param.py 或改为串行队列。
   · **诊断坑**：无 `gh` CLI；`actions/jobs/<id>/logs` 需管理员权限（403），改用 `actions/runs/<id>/jobs` 拿失败 step 名 + `commits/<sha>/check-runs` 拿结论，足以定位。
 
+- 2026-12-05：**世界时钟扩全球 489 时区时修掉两个生成/展示坑**（三轮确认后扩全量，非事故，登记防复发）。
+  · **跨洲误合并**：第一版按「全年偏移签名」全局合并，北京和珀斯（同为 UTC+8 无夏令时）、伦敦和雷克雅未克（冬时同为 UTC+0）被挤进同一张卡，亚洲组里冒出澳洲城市。修法：`scripts/gen_world_timezones.py` 改为**先按每个 IANA 时区自身的洲归类、洲内再按签名合并**，跨洲同时间分开列；合并签名用**每 7 天采样全年偏移**（月采样会漏掉月中周日凌晨的夏令时切换）。
+  · **地名截断吞掉「等 N 地」**：卡片城市名原 `white-space:nowrap; text-overflow:ellipsis` 一行截断，20+ 地名的组看不到组数标记。修法：改 `-webkit-line-clamp:2` 两行显示 + `word-break:break-word`，中文地名在生成时排前、`title` 保留全名列表供悬停。
+  · **教训**：数据驱动的聚合卡片，「按什么维度分组」要按每条记录的固有属性（洲），不能按聚合后的代表项；长列表卡必须给行数上限且把计数标记放在可视行数内。
+
 ## 五、给审计者的开工顺序（照做即可，别跳步）
 
 1. `bash scripts/audit_regression.sh` —— 自动项一把梭（A + B 全跑）。

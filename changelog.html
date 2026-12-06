@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- 安全加固①：内容安全策略（meta CSP；GitHub Pages 自定义域名无法下发响应头时的等效方案） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://hm.baidu.com https://events.vercount.one 'sha256-/DikL6yz7FYGu2kXzg4aHWw3/kO9X1AcIj6Vwsgu5tQ=' 'sha256-3UQrjKUfCrANKdrvbVG6EaLjhKBYxYcqJQ2uChGU8k0=' 'sha256-8xc/UWnSexMfznWXgJyxFw/O0lDey6VVfsGLOL6RDXw=' 'sha256-9LDlDfthM1sI6CfLSl5sHrc1GaqzlaCKQgcajmkm7+8=' 'sha256-BWj6map7R7qhKs1IZICDDBVcWrSaRQdsWHqvm+41iI4=' 'sha256-I0anH5XKl3QXbZPpmxobNWTOpEF2SfQrX7DzxkPvMxY=' 'sha256-JGZ5CCLsk51gDkaMyiqOS67+pFsamh9K8bscYd5vFG0=' 'sha256-KfDcq+rc62govxXDCXKSiBzY84b6t8UDc8ZgUgYcGNU=' 'sha256-M27vlAoqPtHj30x/q+xQvfBsC1e/oz7+zMMFL650hBo=' 'sha256-MZnUWpJEOEC2FMnFvypDIRpkQf5coyt+QMt9ufwViGw=' 'sha256-OtAU+26S7kxRO0LZNbXLolX8p/oWqcBT2fDGJIBP1bM=' 'sha256-P5Bo3Txg5t+xJHGXw9jOWsicxfpKfk/O4zShSXxhb6Q=' 'sha256-Ppa9I5drkgH0c2DerQ4yRwMKky/x+vARXUdpihljofQ=' 'sha256-R44Ze4fIJguAAxsHxCBN9fqHPuqnFPwAt6xRdOoLy3M=' 'sha256-ULxiW7hUsC9AZab5HMOvt70dIS+NkOdnNVkXGf6drdE=' 'sha256-WbyrH5iIs65CDEpk0WowLCIrJ5r3zLBkdiwx6JS2FwE=' 'sha256-WkU3nPWBtzer2N6WhvIIOUIS89AIYmd+bOyOT/tupQs=' 'sha256-WnSnLe/ypbLnKkJ2s+5ZbfAL4ucNmACLg3bVvdARmdA=' 'sha256-aykidqSFLbyOrkQWlaZGykHZ4jL9FjoAOcNEAkjV3Rk=' 'sha256-bH7/KuSy+oVYK0rf9ytDcHKWZmLCDC+KIA6Asbi13wQ=' 'sha256-cz9oMr2xvCPbpLBhnADgUiZuGXwZPwEs9IfJk4olNFA=' 'sha256-dhPB9UhOXpiaXomT3i7W+OCXnklCEXB1jQvAO7si8BU=' 'sha256-eLd9YE/1mD5364cMssZznFn/blGXyLNr9NunVD0zJ8g=' 'sha256-eQQzZqRkKiVvsb4TiE23ydtNwdD5w6HRK5xLVKFvKqo=' 'sha256-es95DyF9p7tgWfUGHU9dihlXMpricT9x6lriy7z7XpA=' 'sha256-fgbxeMXNwTIwmyU4rwm0ICp0F3wZNiqQTjnDtjUYjdU=' 'sha256-gcRLUPLnj2tX2XTx/Jf06k8eD4R+mISRLcQqsYs7zAk=' 'sha256-iXMLOGmGHQSkGaT73snBiefUokitqqZtWGoe9TZwyuA=' 'sha256-jolQ6nJtUHJfxtaOE9J7497X1UqnDXh/3DMTvyDBoVQ=' 'sha256-kUmXjSNBiOTjJm+P3jKwiyxvq36DbYDPDszHDltH5DM=' 'sha256-l1amj+P4qPBj8F11XnFvvmpZ8RTuQhnmxP5W6mSg6Io=' 'sha256-p+Zj+zsbhNmLYrM5AJyqRx+ROtr8hQmtLIhQ8eD45+4=' 'sha256-pg++50rO/0h3D/5bio4+1wda/QpYNUhsKFqmTHZyJEQ=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-ydyMH0q10qHX5RxEQ/Ln0U7p7PAq5Ke4r/qgz5/CrHE=' 'sha256-yuBKcxGLFLC6v3AYilzgGXs8dVCyZ2DiGm9SeT/ynQ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com https://avatars.githubusercontent.com https://*.githubusercontent.com https://hm.baidu.com; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.github.com https://events.vercount.one; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<!-- 安全加固②：Referrer 策略（同源泄露完整路径，跨域仅泄露源） -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 安全加固③：防 iframe 点击劫持。meta CSP 无 frame-ancestors，用脚本兜底 -->
+<script>
+(function(){
+  if(window.self !== window.top){
+    try{ window.top.location.href = window.self.location.href; }
+    catch(e){
+      document.documentElement.style.visibility='hidden';
+      document.addEventListener('DOMContentLoaded',function(){ document.documentElement.style.display='none'; });
+    }
+  }
+})();
+</script>
+
+<title>更新日志｜龙兄知识库</title>
+<meta name="keywords" content="更新日志,龙兄知识库">
+
+<meta name="description" content="更新日志：龙兄知识库说明页，介绍站点内容、栏目分类与更新动态，方便读者快速了解本站并检索实用科普与生活百科内容。内容持续更新，欢迎对照实操、少踩坑。">
+
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}else{var m=window.matchMedia;if(m&&m('(prefers-color-scheme: light)').matches){document.documentElement.setAttribute('data-theme','light')}else if(m&&m('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark')}else{var h=new Date().getHours();document.documentElement.setAttribute('data-theme',(h>=6&&h<18)?'light':'dark')}}}catch(e){}})();</script>
+<!-- 预加载关键资源 -->
+<link rel="preload" href="js/app.js" as="script">
+<link rel="preconnect" href="https://hm.baidu.com">
+<link rel="dns-prefetch" href="https://hm.baidu.com"><style id="critical-css">/* CRITICAL CSS - Above the fold */
+:root{--bg:#0f0f0f;--bg-secondary:#1a1a1a;--card:#1a1a1a;--card-hover:#222;--border:#2a2a2a;--border-light:#333;--text:#e0e0e0;--text-secondary:#a0a0a0;--text-muted:#868686;--gold:#c9a84c;--gold-light:#e0c97a;--blue-light:#4da6e8;--orange:#ff8c00;--nav-bg:rgba(10,10,10,.96);--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);--radius:8px;--radius-sm:4px;--max-width:1200px;--nav-height:56px;--transition:.25s ease;--bubble-bg:#3d2e1e;--bubble-text:#eee;--border-light-new:#333;--text-muted-new:#888;--bg-section:#1a1a2e}
+[data-theme="light"]{--bg:#f5f5f0;--bg-secondary:#eeeeea;--card:#fff;--card-hover:#f9f9f7;--border:#e0ddd5;--border-light:#d5d2ca;--text:#1a1a1a;--text-secondary:#444;--text-muted:#6A6A6A;--gold:#a68a3c;--gold-light:#c9a84c;--nav-bg:rgba(255,255,255,.96);--shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);--bubble-bg:#FFF8F0;--bubble-text:#222;--border-light-new:#d5d2ca;--text-muted-new:#999;--bg-section:#f8f9fa}
+[data-theme="dark"]{--orange:#FFB380;--card:#1e1e1e;--card-hover:#2a2a2a;--border:#3a3a3a;--text:#e0e0e0;--text-secondary:#c0c0c0;--gold:#d4af37;--gold-light:#e0c97a;--nav-bg:rgba(10,10,10,.96);--bubble-bg:#3d2e1e;--bubble-text:#eee;--bg-section:#1a1a2e}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+html{font-size:16px;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;min-height:100vh;-webkit-font-smoothing:antialiased;padding-top:var(--nav-height);overflow-x:clip;transition:background var(--transition),color var(--transition);text-rendering:optimizeLegibility}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:-1}
+[data-theme="light"] body::before{background-image:linear-gradient(rgba(212,175,55,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px);opacity:.3}
+a{color:var(--blue-light);text-decoration:none;transition:color var(--transition)}
+a:hover{color:var(--gold)}
+img{max-width:100%;height:auto}
+h1,h2,h3,h4,h5,h6{font-weight:700;line-height:1.28;color:var(--text);letter-spacing:.02em}
+.container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:var(--nav-height);transition:background var(--transition),border-color var(--transition)}
+.navbar-inner{max-width:var(--max-width);margin:0 auto;padding:0 20px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.navbar .logo{font-weight:900;font-size:1.4rem;color:var(--gold);text-decoration:none;white-space:nowrap;letter-spacing:1px}
+.nav-weather{font-size:.9rem;font-weight:600;color:var(--text);white-space:nowrap;margin-left:8px;padding:2px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border);transition:background var(--transition);user-select:none}
+.nav-links{display:flex;gap:12px;list-style:none;flex-wrap:nowrap}
+.nav-links a{color:var(--text-secondary);font-size:.88rem;padding:6px 2px;white-space:nowrap;border-bottom:2px solid transparent;transition:color var(--transition),border-color var(--transition)}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-more-wrap{position:relative}
+.nav-more-dropdown{display:none;position:absolute;top:calc(100% + 4px);right:0;min-width:130px;background:var(--nav-bg);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);z-index:300;padding:6px 0}
+.nav-more-wrap.open .nav-more-dropdown{display:block}
+.nav-more-dropdown a{display:block;padding:8px 14px;color:var(--text-secondary);font-size:.82rem;white-space:nowrap;border-bottom:none!important}
+.nav-actions{display:flex;align-items:center;gap:4px}
+.icon-btn{background:none;border:none;cursor:pointer;padding:8px;color:var(--text);display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--radius-sm);transition:background var(--transition)}
+.icon-btn:hover{background:var(--card)}
+[data-theme="light"] .icon-sun{display:none}
+[data-theme="light"] .icon-moon{display:inline}
+[data-theme="dark"] .icon-sun{display:inline}
+[data-theme="dark"] .icon-moon{display:none}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px;min-width:44px;min-height:44px;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:1px}
+.mobile-nav{display:none;position:fixed;top:var(--nav-height);left:0;right:0;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:199;padding:12px 20px;flex-direction:column;gap:4px}
+.mobile-nav.open{display:flex}
+.mobile-nav a{display:block;color:var(--text-secondary);font-size:1rem;padding:12px 16px;border-radius:var(--radius-sm);min-height:44px;white-space:nowrap}
+.news-ticker{background:var(--card);border-bottom:1px solid var(--border);max-width:1200px;margin:0 auto 24px;display:flex;align-items:center;height:44px;overflow:hidden;flex-shrink:0}
+.news-ticker .ticker-label{flex:0 0 auto;padding:0 16px;font-size:.8rem;font-weight:700;color:var(--gold);white-space:nowrap;border-right:1px solid var(--border);height:100%;display:flex;align-items:center;background:rgba(201,168,76,.08)}
+.news-ticker .ticker-window{flex:1;overflow:hidden;height:100%;position:relative}
+.news-ticker .ticker-inner{display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:tickerScroll 15s linear infinite}
+.news-ticker .ticker-item{flex:0 0 auto;padding:0 28px 0 0;font-size:.82rem;color:var(--text-secondary);text-decoration:none;white-space:nowrap;height:44px}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.hero{position:relative;height:60vh;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;margin:16px 0 40px;z-index:1}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);background-size:200% 200%;animation:gradientMove 8s ease infinite;z-index:0}
+.hero-bg{position:absolute;inset:0;z-index:1}
+.hero-content{position:relative;z-index:1;color:#fff}
+
+.hero-subtitle{font-size:1.1rem;color:rgba(255,255,255,.8);margin-bottom:24px}
+.hero-btn{display:inline-block;padding:12px 32px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;text-decoration:none;font-size:1rem;backdrop-filter:blur(4px);transition:background .3s}
+.hero-btn:hover{background:rgba(255,255,255,.3)}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.fusion{padding:32px 0;margin:0 -20px;background:var(--bg-section)}
+.fusion-long{display:flex;justify-content:center;margin-bottom:24px}
+.fusion-long .long-bubble{background:var(--bubble-bg);border:1px solid var(--border-light-new);border-radius:16px;padding:16px 20px;max-width:480px;width:100%;color:var(--bubble-text)}
+.fusion-long .bubble-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fusion-long .bubble-name{font-weight:700;font-size:.95rem;color:var(--orange)}
+.fusion-long .bubble-time{font-size:.8rem;color:var(--text-muted-new)}
+.fusion-long .bubble-body{font-size:1rem;line-height:1.6;margin-bottom:8px;color:var(--bubble-text)}
+.fusion-long .bubble-footer{text-align:right}
+.fusion-long .bubble-date{font-size:.8rem;color:var(--text-muted-new)}
+.fusion-long .bubble-sep{margin:0 6px;color:var(--text-muted-new);opacity:.5}
+.fusion-long .contact-link{font-size:.8rem;color:var(--gold);text-decoration:none}
+footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-size:.78rem;border-top:1px solid var(--border);margin-top:48px;background:linear-gradient(to bottom,var(--bg-secondary),var(--bg))}
+.footer-brand-row{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:8px;letter-spacing:1px}
+.footer-info-row{font-size:.78rem;color:var(--text-muted);margin-bottom:12px;line-height:2}
+.footer-stats-row{display:flex;justify-content:center;gap:24px;margin-bottom:16px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.footer-links-row{margin-bottom:12px}
+.footer-links-row a{color:var(--text-muted);font-size:.78rem}
+.footer-legal{font-size:.72rem;color:var(--text-muted);line-height:1.8}
+.skip-link{position:absolute;top:-100px;left:0;background:var(--gold);color:#000;padding:8px 16px;z-index:9999;border-radius:0 0 4px 0;font-size:.85rem;font-weight:700}
+.skip-link:focus{top:0}
+@media(max-width:768px){.nav-links{display:none}.hamburger{display:flex}.nav-weather{font-size:.7rem;padding:1px 4px;margin:0}.navbar .logo{font-size:1.05rem}.icon-btn{min-width:36px;min-height:36px;padding:4px}.container{padding:0 16px}footer{padding:24px 16px}.hero{height:50vh}}
+@media(max-width:480px){html{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+<link rel="stylesheet" href="css/style.css?v=h5fac004e90fc" integrity="sha384-f+TFDG+GC4EBV6n+P/H3wzYAEnKyXkufl+rGrzogm6CEE1T8nc+st5+Z97IONMwN" crossorigin="anonymous">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?04913e92799dc86649938ea8f5eb4b78";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+<script defer src="https://events.vercount.one/js"></script>
+
+<link rel="canonical" href="https://longxiong.vip/changelog.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="更新日志｜龙兄知识库">
+<meta property="og:description" content="更新日志：龙兄知识库说明页，介绍站点内容、栏目分类与更新动态，方便读者快速了解本站并检索实用科普与生活百科内容。内容持续更新，欢迎对照实操、少踩坑。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://longxiong.vip/changelog.html">
+<meta property="og:image" content="https://longxiong.vip/img/og-image.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="更新日志｜龙兄知识库">
+<meta name="twitter:description" content="龙兄知识库从 2026-06-21 建站至今的完整更新记录：新板块上线、缺陷修复、视觉重构、文案订正，以及台风监测这类自动化运维留痕，逐条按天可查。">
+<meta name="twitter:image" content="https://longxiong.vip/img/og-image.png">
+
+<!-- PWA: 注册 Service Worker（离线阅读） -->
+<script src="/js/pwa-register.js?v=h84e8a4191694" defer integrity="sha384-Z/Y6YkaaUL5ZJeaMekuDqJsbk+VswOw2U4wk82I3lS0z0rPOzlQ4iXZdi+9zmjFP" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="主导航">
+  <div class="navbar-inner">
+    <a href="index.html" class="logo" aria-label="龙兄知识库首页">
+      <svg class="lx-seal lx-seal-sm" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">龙</text></svg>
+      <span>龙兄</span>
+    </a>
+    <a href="calendar.html" class="nav-clock-link" id="navClockLink" title="点击查看万年历" aria-label="点击查看万年历"><span id="navClock" class="nav-clock" title="当前时间"></span></a>
+    <a href="weather.html" class="nav-weather" id="navWeather" title="您所在城市的实时天气，点击查看" aria-label="实时天气">⛅ --°</a>
+    <ul class="nav-links">
+      <li><a href="zisha.html">风物志</a></li>
+      <li><a href="tesla.html">车与数码</a></li>
+      <li><a href="console.html">游戏影游</a></li>
+      <li><a href="tools.html">生活工具</a></li>
+      <li><a href="fitness.html">我的运动</a></li>
+      <li><a href="about.html">关于我</a></li>
+      <li><a href="ask.html">问龙兄</a></li>
+      <li class="nav-more-wrap">
+        <button type="button" class="nav-more-btn">更多 ▾</button>
+        <div class="nav-more-dropdown">
+          <span class="nav-more-hd">风物志</span>
+          <a href="bracelet.html">文玩手串</a>
+          <a href="zisha.html">紫砂艺术</a>
+          <span class="nav-more-hd">车与数码</span>
+          <a href="tesla.html">特斯拉</a>
+          <a href="apple.html">苹果</a>
+          <a href="ev-sales.html">新能源销量榜</a>
+          <a href="ev-charge.html">充电桩查询</a>
+          <a href="digital-compare.html">数码参数对比</a>
+          <span class="nav-more-hd">科技动态</span>
+          <a href="global.html">科技动态</a>
+          <span class="nav-more-hd">游戏影游</span>
+          <a href="console.html">主机图鉴</a>
+          <a href="games.html">玩过的游戏</a>
+          <a href="chinajoy.html">ChinaJoy 成长史</a>
+          <a href="marvel.html">漫威宇宙</a>
+          <span class="nav-more-hd">生活工具</span>
+          <a href="tools.html">工具箱</a>
+          <a href="clock.html">时钟</a>
+          <a href="screensaver.html">车机待机屏</a>
+          <a href="calendar.html">万年历</a>
+          <a href="tags.html">标签聚合</a>
+          <a href="bookmarks.html">我的收藏</a>
+          <span class="nav-more-hd">关于我</span>
+          <a href="notes.html">站长手记</a>
+          <a href="reading.html">读书笔记</a>
+          <a href="methodology.html">知识管理</a>
+          <a href="about.html">关于本站</a>
+          <a href="ask.html">问龙兄</a>
+          <span class="nav-more-hd">站务</span>
+          <a href="changelog.html" class="active">更新日志</a>
+          <a href="status-history.html">站点状态</a>
+          <a href="pitfalls.html">踩坑记</a>
+          <a href="rss.xml">RSS 订阅</a>
+          <span class="nav-more-hd">运动</span>
+          <a href="fitness.html">我的运动</a>
+          <span class="nav-more-hd">生活</span>
+          <a href="guanghui.html">光辉电力</a>
+          <a href="herbs.html">中药材</a>
+          <a href="health-tea.html">养生茶</a>
+          <a href="weather.html">天气</a>
+          <a href="sheyang-weather.html">射阳气象</a>
+          <a href="gaokao.html">高考</a>
+          <span class="nav-more-div"></span>
+          <a href="travel.html">家庭旅行</a>
+        </div>
+      </li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="searchBtn" aria-label="搜索" title="搜索">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" x2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="shareBtn" aria-label="分享" title="分享到微信">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+  <a href="index.html">首页</a>
+  <span class="nav-hd">风物志</span>
+  <a href="bracelet.html">文玩手串</a>
+  <a href="zisha.html">紫砂艺术</a>
+  <span class="nav-hd">车与数码</span>
+  <a href="tesla.html">特斯拉</a>
+  <a href="apple.html">苹果</a>
+  <a href="ev-sales.html">新能源销量榜</a>
+  <a href="ev-charge.html">充电桩查询</a>
+  <a href="digital-compare.html">数码参数对比</a>
+  <span class="nav-hd">科技动态</span>
+  <a href="global.html">科技动态</a>
+  <span class="nav-hd">游戏影游</span>
+  <a href="console.html">主机图鉴</a>
+  <a href="games.html">玩过的游戏</a>
+  <a href="chinajoy.html">ChinaJoy 成长史</a>
+  <a href="marvel.html">漫威宇宙</a>
+  <span class="nav-hd">生活工具</span>
+  <a href="tools.html">工具箱</a>
+  <a href="clock.html">时钟</a>
+  <a href="screensaver.html">车机待机屏</a>
+  <a href="calendar.html">万年历</a>
+  <a href="tags.html">标签聚合</a>
+  <a href="bookmarks.html">我的收藏</a>
+  <span class="nav-hd">关于我</span>
+  <a href="notes.html">站长手记</a>
+  <a href="reading.html">读书笔记</a>
+  <a href="methodology.html">知识管理</a>
+  <a href="about.html">关于本站</a>
+  <a href="ask.html">问龙兄</a>
+  <span class="nav-hd">站务</span>
+  <a href="changelog.html">更新日志</a>
+  <a href="status-history.html">站点状态</a>
+  <a href="pitfalls.html">踩坑记</a>
+  <a href="rss.xml">RSS 订阅</a>
+  <span class="nav-hd">运动</span>
+  <a href="fitness.html">我的运动</a>
+  <span class="nav-hd">生活</span>
+  <a href="guanghui.html">光辉电力</a>
+  <a href="herbs.html">中药材</a>
+  <a href="health-tea.html">养生茶</a>
+  <a href="weather.html">天气</a>
+  <a href="sheyang-weather.html">射阳气象</a>
+  <a href="gaokao.html">高考</a>
+  <span class="nav-hd-div"></span>
+  <a href="travel.html">家庭旅行</a>
+  </div>
+</nav>
+
+<main class="container" id="main-content" role="main">
+  <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">关于我</span><span class="sep">›</span><span class="current">更新日志</span></div>
+
+  <div class="page-header">
+    <h1>更新日志</h1>
+<p class="subtitle">记录龙兄知识库的每次进化轨迹</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       本页正文由 scripts/build_changelog_feed.py 生成，数据来自：
+         · data/changelog-curated.json  建站早期的逐日摘要 + 版本里程碑（人工策展）
+         · data/changelog.json          2026-06 至今的逐条记录（自动任务持续追加）
+       下面两个标记区之间的内容是脚本注入的静态回退：无 JS / 爬虫 / 首屏
+       都能读到真内容。js/changelog.js 到位后会用全量 feed 覆盖「更新轨迹」，
+       升级为按天分组 + 主线/运维分档的交互版本。
+       改正文请改数据文件后重跑脚本，不要手改标记区内部。
+       ═══════════════════════════════════════════════════════════════════════ -->
+
+  <div class="cl-summary" id="clSummary">
+    <p class="cl-sum-lead">正在统计更新记录…</p>
+  </div>
+
+  <section class="section">
+    <h2>版本里程碑</h2>
+    <p class="section-subtitle">建站以来的重大改动，按时间倒序。版本编号为本页回溯整理，用作分段标记，不是当时对外发布的版本号</p>
+    <div id="clMilestones">
+        <!--CL:MILESTONES:START-->
+        <div class="cl-ms-ghead"><h3 class="cl-ms-group">v6 持续演进</h3><span class="cl-ms-gver">v6.2 – v6.7</span></div>
+          <div class="cl-ms-track">
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">📝</span><h4>更新日志分类修复<span class="cl-ms-ver">v6.7</span></h4></div><div class="cl-ms-meta">2026-10-27</div><p>修了一个会让真改动看不见的展示 bug：旧规则只要正文里出现「台风」二字，就把天气页拆分、恢复板块这类站点真改动误判成自动化运维、塞进折叠区藏起来。现改为按条目开头的动作词（修复/新增/上线/恢复…）优先判主线，台风监测只认 🌀 开头的自动化专属记录。同时把早班/晚班巡检等 21 条漏网的自动化留痕正确归位，更新轨迹主线从 383 条补到 420 条——你看到的大事件不会再被埋掉。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🛡️</span><h4>隐私合规升级<span class="cl-ms-ver">v6.6</span></h4></div><div class="cl-ms-meta">2026-10-26</div><p>按《个人信息保护法》（PIPL）新增隐私政策页，写明白百度统计、VerCount 收集了哪些数据、用途、留存时长与撤回方式；全站页脚统一挂上「隐私政策」入口。顺手清掉「最权威/顶级」这类广告法极限词（事实性专有名词保留），并补了 ICP 备案操作指南。同轮把页脚长期显示横杠的访问计数，从频繁 502 的不蒜子迁到更稳的 VerCount，数字恢复正常。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">📱</span><h4>折叠屏与移动端全面适配<span class="cl-ms-ver">v6.5</span></h4></div><div class="cl-ms-meta">2026-10-25</div><p>适配苹果新折叠屏 iPhone Duo（外屏 5.4 吋 / 内屏 7.6 吋）：新增 600–767px 展开态双列布局，首页卡片墙、动态卡、紫砂作品网格等在大屏上自动变双列；三种视口 × 15 个代表页实测零横向溢出。同时修掉顶栏在中屏整行消失、logo「兄」字被截断等问题，导航改为单一数据源（改一处全站同步）。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🗑️</span><h4>下线「AI 提示词库」板块<span class="cl-ms-ver">v6.4</span></h4></div><div class="cl-ms-meta">2026-10-25</div><p>按龙兄要求，永久下线「AI 提示词库」板块（落地页 + 5 篇示例共 6 页）。导航移除「付费内容」分组，170 个静态页导航重新生成，页面与索引随构建清除，无死链。历史更新日志中该板块的上线记录保留原样——日志只增不改。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🌦️</span><h4>天气板块整合<span class="cl-ms-ver">v6.3</span></h4></div><div class="cl-ms-meta">2026-10-25</div><p>把射阳天气、新坍农田气象、台风监测、二十四节气物候四个独立页面，合并成一个统一的「天气」聚合页（weather.html），顶部菜单由一个入口直达，四块内容用锚点导航切换。旧四个页面改成自动跳转壳，老书签和外链依然能跳过去，全站无死链。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🧭</span><h4>首页板块墙重构<span class="cl-ms-ver">v6.2</span></h4></div><div class="cl-ms-meta">2026-10-25</div><p>首页栏目按「风物志 / 科技动态 / 游戏影游 / 生活 / 站务与关于」五大维度重新归类，告别原来「车与数码 / 生活工具 / 关于我」这种混搭命名。补上了此前没上墙的六个板块（科技动态、光辉电力、中药材、养生茶、天气、高考），全站栏目在首页一站可达。</p></article>
+          </div>
+          <div class="cl-ms-ghead"><h3 class="cl-ms-group">工具与架构收口</h3><span class="cl-ms-gver">v5.0 – v6.1</span></div>
+          <div class="cl-ms-track">
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🧹</span><h4>全站骨架与标题体系收口<span class="cl-ms-ver">v6.1</span></h4></div><div class="cl-ms-meta">2026-09-17</div><p>176 个静态页 + 7 个 Hugo 模板页的骨架一次性统一：面包屑、H1、页尾信息块、页脚、CC 许可行此前各写各的，现抽出 <code>scripts/sync_chrome.py</code> 作唯一真相源，正文引号同时归一为「」共 899 处；同一页标题在四处各写一份、185 页里 176 页互相打架，另抽 <code>scripts/sync_titles.py</code> 收口。同轮把「逐页回读部署产物」固化成 <code>scripts/audit_live_artifact.py</code>——更新日志页长期「源码里没有一个字的正文」的审计盲区就此关闭。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🧭</span><h4>全站信息架构整理<span class="cl-ms-ver">v6.0</span></h4></div><div class="cl-ms-meta">2026-09-16</div><p>板块分组归一为 6 大主题类目：风物志 / 车与数码 / 游戏影游 / 射阳本地 / 生活工具 / 关于我——此前分组互相混着维度（「车与机」「乡与家」把车、机、乡、家混放）。顶栏改为 6 类目直达 + 分组下拉，悬浮栏目目录与 <code>/categories/</code> 总览页同步同一套分组；首页重排为「报头 → 轮播 → 今日更新 → 六大目录」。URL 一律未动。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🎨</span><h4>顶栏改版（龙兄定案）<span class="cl-ms-ver">v5.4</span></h4></div><div class="cl-ms-meta">2026-09-09</div><p>顶部站名只显示「龙兄」两字（红章龙 + 龙兄），时间与天气全宽段保留显示。撤掉此前「窄屏就把时钟、天气藏起来」的权宜做法，小屏空间改由收窄按钮与间距腾出。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🗄️</span><h4>沉香、中药材板块转为隐藏<span class="cl-ms-ver">v5.3</span></h4></div><div class="cl-ms-meta">2026-09-09</div><p>沉香鉴别与中药材两个板块转为隐藏（原文完整备份，可随时恢复），为随后的信息架构整理腾出分组空间；全站对这两个板块的文字引用一并清理。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🌏</span><h4>新增国内直连发布通道<span class="cl-ms-ver">v5.2</span></h4></div><div class="cl-ms-meta">2026-09-02</div><p>新增腾讯云 COS 同步发布通道：构建完成后把产物同步一份到国内可直连的对象存储，解决 GitHub Pages 在国内时常打不开的问题。同轮给发布脚本加了配置自检。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🚗</span><h4>新能源车销量榜板块上线<span class="cl-ms-ver">v5.1</span></h4></div><div class="cl-ms-meta">2026-09-02</div><p>新页 <code>ev-sales.html</code>，直连乘联分会官方数据接口、逐月自动滚动：厂商销量 TOP10（批发 / 零售双榜切换）、渗透率近 12 个月走势、纯电与插混结构对比、自主·合资·豪华·进口阵营份额、乘用车厂商总销量榜。9 月 4 日再补「车型级销量」（零售 / 批发双 Tab）——车型级数字仅 18 款抽样中 12 款与乘联会闭合，如实标注仅供横向比较、不等同官方口径；车企自报数字一律不用。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🔌</span><h4>充电桩查询工具板块上线<span class="cl-ms-ver">v5.0</span></h4></div><div class="cl-ms-meta">2026-08-31</div><p>新页 <code>ev-charge.html</code>：打开即定位，显示所在地区全部充电站，支持按距离或价格排序、一键导航、一键查实时价。检索走高德 + 腾讯双通道，并入盐城 9 区县 244 个公共充电站的核实价格库（来源无敌电动网，含综合电费与停车费口径）。界面为国风黑金版「大地图 + 底部卡片栏」联动版式，移动端实测可一滑到底。</p></article>
+          </div>
+          <div class="cl-ms-ghead"><h3 class="cl-ms-group">板块扩张与内容建设</h3><span class="cl-ms-gver">v4.0 – v4.9</span></div>
+          <div class="cl-ms-track">
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">📖</span><h4>板块深度解读第一轮<span class="cl-ms-ver">v4.9</span></h4></div><div class="cl-ms-meta">2026-08-30</div><p>板块深度解读第一轮：主机图鉴 75 页「选购与避坑」、紫砂「深度解读」+「养壶记录时间线」、游戏库 11 页「值不值得玩」。板块从「列表 + 详情」升级为「带判断的解读」。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🕸️</span><h4>174 页互串「相关阅读」<span class="cl-ms-ver">v4.8</span></h4></div><div class="cl-ms-meta">2026-08-29</div><p>全站 174 个页面互相串上「相关阅读」，把原本彼此孤立的详情页连成网——此前只有板块页找得到内容，单个主机页 / 紫砂页 / 游戏页之间没有任何横向通路。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🛡️</span><h4>全站安全加固<span class="cl-ms-ver">v4.7</span></h4></div><div class="cl-ms-meta">2026-08-27</div><p>全站安全加固：浏览器安全策略收口——181 个静态页的内联事件处理器改事件委托、移除脚本策略里的 <code>unsafe-inline</code>；静态资源逐个做 SRI 验签；旅行加密相册的密钥派生升级为内存硬 KDF（Argon2id）。此后带未登记内联脚本的新页会被浏览器直接挡掉。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🗂️</span><h4>全站自动折叠<span class="cl-ms-ver">v4.6</span></h4></div><div class="cl-ms-meta">2026-08-18</div><p>升级 <code>auto-collapse.js</code>：在原先「首页、子页显式挂折叠」的基础上新增全站自动探测——任意带标题、直接子项多于两条的内容网格 / 列表 / 板块默认折叠，并挂上带条数的「展开 / 收起」按钮。此前逐页手动挂折叠，新页总会漏；此后长页自动收口。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🏛️</span><h4>首页重排四大板块 + 关于本站改版<span class="cl-ms-ver">v4.5</span></h4></div><div class="cl-ms-meta">2026-08-16</div><p>首页把全部栏目重排为四大板块（香与器 / 车与机 / 乡与家 / 站点工具），板块间以渐变分割线区分；「关于本站」重写为建站初衷、站长介绍、数据可信、合作与联系四节。同轮上线三项纯前端功能：本地收藏（<code>/bookmarks.html</code>，localStorage 存储）、全站悬浮栏目目录、RSS 订阅。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🍎</span><h4>苹果新品板块上线<span class="cl-ms-ver">v4.4</span></h4></div><div class="cl-ms-meta">2026-08-15</div><p>新增 <code>apple.html</code>，跟进苹果发布会、在售机型与价格变动。板块创建当天就挂进每日 08:00 的自动更新清单，不靠人工想起来才刷。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">📓</span><h4>私人微博空间底座<span class="cl-ms-ver">v4.3</span></h4></div><div class="cl-ms-meta">2026-08-14</div><p>首页时间线 + 碎碎念板块上线，把随手记与动态流并到一处。8 月 16 日再收口：撤掉独立的 <code>microblog.html</code>，动态完整归入首页时间线（含碎碎念 / 原创 / 动态 / 台风筛选），全站约 180 个页脚导航一并刷新，无死链。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🚙</span><h4>独立 FSD 板块上线<span class="cl-ms-ver">v4.2</span></h4></div><div class="cl-ms-meta">2026-08-09</div><p>新页 <code>tesla/fsd.html</code>（国内称「特斯拉辅助驾驶 TAD」）：梳理中国落地进展——V14.3 覆盖 40+ 城市、6.4 万元买断 / 999 元订阅、上海临港数据中心合规、四部门联合终审；以及北美 Robotaxi 五城运营与无监督 FSD 全球动态。同轮给正文本就长的页面补上页内目录。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">📰</span><h4>首页改版：A+C 文人刊物风格<span class="cl-ms-ver">v4.1</span></h4></div><div class="cl-ms-meta">2026-08-06</div><p>首页从「Metro 瓷砖导航」换成文人刊物版面：SVG 刊头 + 单排 Ticker，全站视觉随之升级，是本站视觉路线的一次定型。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🎮</span><h4>ChinaJoy 与家庭旅行板块上线 + 主机页重构 + 导航统一<span class="cl-ms-ver">v4.0</span></h4></div><div class="cl-ms-meta">2026-08-05</div><p>新增 ChinaJoy 成长史板块（历届档案 + 真实 CC 现场照），同日另上线「足迹·家庭旅行」加密相册板块（仅家人可见）；游戏主机页重构为「吸顶筛选栏 + 搜索 + 分批次加载」，全站导航栏去掉 emoji 并抽出共享规范模板——此后新页的导航都从同一模板生成，不再逐页手抄。同一天还修掉万年历农历闰月误差（非闰年多出约 29 天）、73 个子目录页资源路径，并开启 Hugo 构建压缩。</p></article>
+          </div>
+          <div class="cl-ms-ghead"><h3 class="cl-ms-group">迁到 Hugo 静态站</h3><span class="cl-ms-gver">v3.1 – v3.2</span></div>
+          <div class="cl-ms-track">
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">⚙️</span><h4>全站 JS 加载架构重构<span class="cl-ms-ver">v3.2</span></h4></div><div class="cl-ms-meta">2026-07-18</div><p><code>head.html</code> 改为全局加载 10 个脚本，清掉各页自行挂 <code>per-page</code> 标签的做法——同一段脚本不再在几十个页面里各写一份，改一次全站生效。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🏗️</span><h4>引入 Hugo 静态站架构<span class="cl-ms-ver">v3.1</span></h4></div><div class="cl-ms-meta">2026-07-17</div><p>网站从手写静态 HTML 引入 Hugo：可模板化的页面改由模板渲染，构建与部署交给 GitHub Actions。另把 Pagefind 搜索索引静态化——206 个索引文件改在本地生成后提交进仓库，不再依赖 CI 现场生成，搜索不再时好时坏。</p></article>
+          </div>
+          <div class="cl-ms-ghead"><h3 class="cl-ms-group">建站与首轮重构</h3><span class="cl-ms-gver">v1.0 – v3.0</span></div>
+          <div class="cl-ms-track">
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🔧</span><h4>全面 SEO 优化<span class="cl-ms-ver">v3.0</span></h4></div><div class="cl-ms-meta">2026-07-06</div><p>全站 149 个页面补全 Open Graph / Twitter Card / canonical URL / JSON-LD 结构化数据。新建 robots.txt、生成 og-image 分享图、创建 SVG favicon。修复搜索功能（Pagefind 重建索引）。清理主机图鉴 8 个重复条目。接入 Google Analytics 4。创建 sitemap 自动生成脚本。.htaccess 添加 www 重定向和 HTTPS 强制跳转。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🚗</span><h4>特斯拉板块全面重构<span class="cl-ms-ver">v2.3</span></h4></div><div class="cl-ms-meta">2026-06-22</div><p>特斯拉板块重大更新：全面重写所有车型页面（Model 3/Y/S/X/Cybertruck），新增6个产品页面（Model Y L/Semi/Roadster/Cybercab/Powerwall/Megapack），共11个特斯拉相关页面。车型数据全面更新：Model Y修正为3个版本，Model Y L独立为六座旗舰车型，Model S/X标注停产状态并添加停产公告。新增「最新动态」版块（3-5条新闻），首页全面改版为关键数据栏+新闻列表+分类卡片网格。app.js面包屑和search-index.json同步更新，导航栏包含全部特斯拉产品线。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🍵</span><h4>新增中药养生茶板块<span class="cl-ms-ver">v2.2</span></h4></div><div class="cl-ms-meta">2026-06-22</div><p>新增「中药养生茶配方」板块，包含20+种常用药食同源食材、30+经典配方（养肝明目/安神助眠/健脾祛湿/清热润肺/补气养血/降压降脂/排毒养颜/解酒护肝8大类）、四季养生方案和体质辨识指南。全站导航和搜索索引同步更新。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🔧</span><h4>全站8项修复<span class="cl-ms-ver">v2.1</span></h4></div><div class="cl-ms-meta">2026-06-22</div><p>CDN优化：fonts.font.im→fonts.googleapis.cn国内镜像，3个子页面字体加载加速。搜索：新增清空按钮+无结果提示+全文高亮+XSS过滤。夜间模式：localStorage持久+双套配色+防闪白。交互：全站复制按钮+移动端44px触控区+汉堡菜单全适配。排版：天气侧边栏+AI内容优先+手机端加宽留白。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🚀</span><h4>全站重大重构<span class="cl-ms-ver">v2.0</span></h4></div><div class="cl-ms-meta">2026-06-22</div><p>全面整改：卡片式布局替换平铺、四大分类导航（AI学习/兴趣干货/生活实用/在线小工具）、访客留言板、CSS从34KB瘦身至23KB、删除9个冗余单页、SEO关键词统一、XSS防护加固。</p></article>
+          <article class="cl-ms"><div class="cl-ms-hd"><span class="cl-ms-ico" aria-hidden="true">🎉</span><h4>网站创建<span class="cl-ms-ver">v1.0</span></h4></div><div class="cl-ms-meta">2026-06-21</div><p>龙兄知识库正式上线！GitHub Pages 部署，Metro 风格，黑金国风科技色系。首批包含沉香鉴别、中药材、文玩手串、特斯拉动态、射阳天气等板块。</p></article>
+          </div>
+        <!--CL:MILESTONES:END-->
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>更新轨迹</h2>
+    <h3 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">更新记录</h3>
+    <p class="cl-note">每一次提交的足迹：新板块、修复、重构与文案订正记在明面上，
+      台风监测、新闻巡检这类自动化留痕按天折叠，不占版面。</p>
+    <div id="weeklyChangelog" class="cl-feed">
+        <!--CL:RECENT:START-->
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-06">2026 年 12 月 6 日 · 周日</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 4 条（逐字稿披露H200对华25%许可费谈判、黄仁勋投资筛选机制与Groq 200亿美元授权、特斯拉美国Model Y L/Cybertruck调价、马斯克父亲罗马疑似小中风住院）+ updated 回写 2026-12-06</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-chip">台风 ×4</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00晚班巡检13板：8板前置当日新稿（特斯拉股东大会冯骥之问/全民高收入+Optimus2027Q4量产、中药材12-06市场快讯浙贝母涨水蛭落、游戏主机索尼官方翻新PS5 Slim预购、漫威崭新之日加长版彩蛋指向超越宇宙、FSD国行首批实测翻车21次接管、养生茶海南东方村BA中医康养市集本草茶饮、射阳16:01海区大风黄警、ChinaJoy彭博社TGA前瞻），文玩手串/紫砂/苹果守稳；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新：射阳县气象台16:01发布海区大风黄警（7日早晨到8日海区8到9级阵风、9日减弱至7到8级），盐城市台15:55同类黄警、滨海/响水/大丰跟进，陆上无本级预警；中央18时《海洋天气公报》换段（黄海中部6～7级阵8、南北部5～6级阵7）；合德18:00阴13.3℃/能见度约9220米；西太无台。综合陆地低、海区中高，整体〔中低〕。</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-05">2026 年 12 月 5 日 · 周六</time><span class="cl-day-n">10 项改动</span></h4><div class="cl-item"><span class="cl-time">20:10</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 5 条（马斯克 3：特斯拉FSD中国版12-04正式OTA推送6.4万L2、SpaceX约1000颗星链受控坠落、FEC披露2026周期政治捐款约5.15亿创纪录；黄仁勋 2：英伟达十年首推迟10-Q承认内控重大缺陷+董事会调查、众院公布闭门听证逐字稿138次不记得/122次不知道）+ updated 回写 2026-12-05</p></div></div>
+            <div class="cl-item"><span class="cl-time">16:57</span><div class="cl-main"><p class="cl-head">🔎 世界时钟搜索改为「搜谁只显示谁」：龙兄觉得搜东京却出一整张合并卡（东京·帝力·平壤等8地）不合理，三轮确认后定为搜索时按城市单独显示。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">生成脚本新增 213 个中文城市明细（城市名+国家中英文+时区+洲，15 个 IANA 别名城市补国别码），写进 world-tz-data.js 的 cities 数组（82KB）；前端搜索命中城市时切换到城市卡模式，每城一张卡显示「城市 · 国家」+当地时间/日期/北京时差/昼夜，搜国家名（中国/美国）列出该国所有城市、搜洲名列出该洲所有城市，清空搜索恢复 7 组 95 张合并卡。复用格式化器缓存，实时时钟正常。改动：gen_world_timezones.py、world-tz-data.js、screensaver.html(城市结果容器+样式)、screensaver.js(buildCityCard/matchQuery/filterWorld/renderWorld)、changelog三副本。实测东京/北京/上海/伦敦/纽约/巴黎/加尔各答单卡正确，中国/美国/欧洲/亚洲/Africa/CN/US 范围搜索正确，清空恢复合并卡，深浅主题正常。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">15:29</span><div class="cl-main"><p class="cl-head">🔎 修复世界时钟搜索搜不到地区：龙兄反馈搜不到地区，排查确认旧逻辑只匹配卡片显示名+代表时区名，缺国家名/同组别名/洲名（中国/美国/上海/Kolkata/亚洲全落空）。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后修：生成脚本读 zone.tab（418 条时区→国家码）+固化 247 国码中英文对照（scripts/world_country_names.json），给每张卡加搜索专用字段 q（中文/英文国名+ISO国码+同组全部 IANA 名与城市别名+洲名中英文），不显示在卡片上；城市段中文别名补齐（Asia/Shanghai 显示北京但上海也能搜到）；前端 filterWorld 改读 q，搜到结果的折叠组自动展开，短纯英文查询（US/CN）用词边界匹配避免 Russia 含 us 误命中（US 36→8 组）。卡片外观零变化。改动：gen_world_timezones.py、world_country_names.json、world-tz-data.js、screensaver.js、changelog三副本。实测：中国/美国/日本/英国/上海/Kolkata/亚洲/欧洲/香港/纽约/东京全部命中，构建+守卫+审计见后续。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">15:04</span><div class="cl-main"><p class="cl-head">🌍 世界时钟从 12 城扩到全球 489 个 IANA 时区：龙兄要「全世界各地」，三轮确认选定全列+同时间合并+按洲折叠+搜索。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">用 Python zoneinfo 按周采样全年偏移生成 95 组（北京/上海/香港等时间相同地区合并为一卡并列地名），分亚洲/欧洲/非洲/北美/南美/大洋洲/其他七组，组标题可点折叠；顶部搜索框支持中文/英文城市名和 IANA 名，匹配结果实时计数。卡片继续显示当地时间/日期星期/北京时差/昼夜，北京卡高亮；格式化器缓存+隐藏卡不计算，性能可控。新增 scripts/gen_world_timezones.py 生成脚本与 static/js/world-tz-data.js（12KB），页面外链加载、纯本地不联网。实测+守卫+审计+构建见后续。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">14:28</span><div class="cl-main"><p class="cl-head">🌍 车机待机屏新增第七个标签「世界时钟」：龙兄要方便关注全球时区，三轮确认后新增。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">12 个常用城市网格（北京/东京/新德里/新加坡/迪拜/伦敦/巴黎/圣保罗/纽约/洛杉矶/悉尼/奥克兰），每卡显示当地时间+日期星期+与北京时差+白天/夜间，北京卡高亮标金。响应式网格桌面4列手机2列，待机可铺满。技术：浏览器内置 Intl 时区数据库按 IANA 时区名本地换算，longOffset 解析实时偏移（含夏令时），纯本地不联网无外部接口，符合页面规矩；tick 每秒更新、仅 world 标签激活时渲染省性能。改动：screensaver.html(标签/面板/CSS/须知)、screensaver.js(TABS+WORLD_CITIES+tzOffsetMinutes/renderWorld+tick)、changelog三副本。实测+守卫+审计+构建见后续。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">14:20</span><div class="cl-main"><p class="cl-head">🎨 壁纸时钟样式多样化：龙兄要时钟样式多样化、选择多一点，三轮确认后给三个壁纸标签的顶部时钟做 4 种可切换风格——衬线大字(默认)/极简细体(无衬线细体+等宽数字)/描边镂空(字心透明白描边+阴影保可读)/典雅金框(金字+金线分隔+加深顶渐变)。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">切换入口：画面工具栏加一排时钟样式小按钮(衬线/细体/描边/金框)，点选立即生效并存 localStorage(lx_saver_clock)，下次打开记住；待机全屏时按钮随工具栏自动隐藏。实现：JS 用 body class(clock-serif/mini/outline/gold)控制，仅作用三个壁纸共用的 saver-time/saver-date，天气钟/极简钟等独立标签不受影响。改动：screensaver.html(CSS+按钮)、screensaver.js(CLOCK_KEY/CLOCKS/applyClockStyle+绑定+启动恢复)、changelog三副本。实测+守卫+审计+构建见后续。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">14:15</span><div class="cl-main"><p class="cl-head">⏰ 车机待机屏三个壁纸标签的时钟从左下角改到顶部居中：龙兄觉得左下角不合理，三轮确认后定为顶部居中衬线大字+顶部渐变。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">动态屏保/实拍视频/照片轮播三个标签共用时钟样式，改一处全生效：saver-time 字号 clamp(2rem,5vw,3.4rem)、日期 .88rem、居中贴顶；三条 box::after 遮罩从底部渐变挪到顶部渐变(180px)；时钟 z-index 提到4压在遮罩之上保证清晰又融入画面。日期沿用年月日+星期。只改 screensaver.html CSS，不动 JS/视频/照片/标签结构。实测+守卫+审计+构建见后续。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">14:05</span><div class="cl-main"><p class="cl-head">🖼️ 车机待机屏新增第六个标签「照片轮播」：龙兄提出让若干照片快速循环让画面动起来，三轮确认后定为苹果屏保式 Ken Burns 缓推（非快速闪切）。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">24 张 Pexels 免费授权真实风景照片（极光7/草原4/雪山2/星空4/海浪7），全部抽帧核实横屏冷色不刺眼、裁成1920x1080，共5.6MB存 static/photo/。CSS 双层 img 淡入淡出 + 缓慢推近平移，每张5秒循环，叠加时钟，点画面暂停/播放。新增标签不影响现有5个玩法，?standby=1 仍进视频不动。改动：screensaver.html(标签/面板/CSS/维护须知/版本戳)、screensaver.js(TABS+PHOTOS轮播状态机+tick时钟)、24张照片、changelog三副本。实测+守卫+审计+构建见后续。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">13:40</span><div class="cl-main"><p class="cl-head">🐕 纠正方向：车机待机屏「边牧」视频换成浅奶油金金毛：龙兄发照片明确要的是照片里那种浅奶油金/浅杏色（脸白、耳背浅杏），不是之前红金色边牧。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">核实发现关键矛盾——真边牧没有这种浅奶油色，边牧的「金色」实为红白边牧（红棕/深棕，即上次换的8731189），照片里那只狗耳朵半垂、脸圆吻短也不是边牧而是金毛/田园串。三轮确认后从20个金毛候选逐个抽帧核实，选定Pexels 31952416（浅奶油金、脸偏白、正脸吐舌微笑、横屏4K、背景虚化不刺眼、眉心小斑点无碍）。沿用1920x1080/3000kbps/25秒乒乓循环/H.264压制，成品8.4MB。只换static/video/dog-pomeranian.mp4内容（文件名/JS key不动），按钮文字「边牧」→「金毛」，JS版本戳→20261205。成品抽帧确认颜色准确、倒放无花屏。守卫全过、审计回归PASS、hugo build成功。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">07:17</span><div class="cl-main"><p class="cl-head">🐕 纠正：车机待机屏「边牧」视频换成真金边：龙兄质疑原边牧不是金边，抽帧核实确认原素材（Pexels 19568446）实为深棕+白红白边牧，上次贴「金棕」标签属判断失误（连旧候选28587405也不是金边、</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">同样是红白侧躺）。 三轮确认后，从 Pexels 搜 golden/red border collie 逐个抽帧核实共14个候选，选定8731189（真红金色+白边牧正对镜头吐舌微笑、横屏4K、背景灰白沙滩不刺眼、左下角黑狗保留原样）。仍按1920x1080/3000kbps/25秒乒乓循环/H.264压制，成品8.4MB（原7.7MB）。只换 static/video/dog-pomeranian.mp4 文件内容，文件名/JS key/按钮「边牧」全不变。成品抽帧确认金边毛色准确、正倒放段无花屏。守卫全过、审计回归PASS、hugo build成功。</div></details></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-chip">台风 ×5</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:05 晚班巡检 13 板（逐板带 12-05 晚间时点复搜＋≥2源交叉，5 板实更＋8 板守稳＋台风票房复核）：FSD（中华网/什么值得买/ITBEAR 12-05交叉，国内V14.3.8首批连夜实测：控车丝滑窄路精准、待转区/可变车道/红圆灯右转本地交规水土不服、夜间悬空障碍漏识别、收费站需接管）、游戏主机（腾讯/中关村在线12-05＋任天堂官方社媒，银河战士绝境嗜生2027-01-28独占Switch2、120Hz/20.…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新：射阳县气象台15:44发布强对流黄色预警（点名合德镇及沿岸海区，今天下午到夜里8-10级雷暴大风+短时强降水+局地冰雹）、盐城市台15:38同类黄警含射阳，本级在效预警0→1；合德20:00阵雨17.2℃/湿度99%/能见度约2540米；中央18时四预警（强对流蓝警换段至5日20时—6日20时江苏中南部）+18时海洋公报黄海南部5～6阵7下调兼轻雾；西太无台，综合风险上调至中。</p><p class="cl-ops-more">另有 4 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-04">2026 年 12 月 4 日 · 周五</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 3 条（黄仁勋参院听证逾3小时/特斯拉股东大会薪酬与董事连任/OpenAI恢复Grok Build供模）：均多源核验，updated 回写 2026-12-04。</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-chip">台风 ×1</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00 晚班巡检 13 板（逐板带 12-04 晚间时点复搜+交叉验证）：FSD 新增特斯拉中国大陆 OTA 开通稿（12-04 晚官方分批推送、辅助驾驶对应 FSD V14、EAP 下架仅留 6.4 万套件、限 AI4 硬件、属 L2）、中药材新增康美 12-04 数据周报（周指数 1439.6 周跌 0.10%、涨 10 跌 26、徐长卿马鞭草反弹）、漫威新增加长版片尾彩蛋四人组稿（多源、细节待官方确认）；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测 18:01 晚班续报：合德镇17:45阴15.9℃/湿度89%/能见度约11960米，较14:15回落转阴、湿度回升；交通运输部20时近海黄海南部5～6级浪2米、12-24时6～7级浪2.5米(forecast)；中央18时海洋公报4日20时至5日20时黄海中部和南部6～7级阵8偏南风(较06时上调、含射阳外海forecast)；全量预警839条江苏/盐城/射阳0条在效；…</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-03">2026 年 12 月 3 日 · 周四</time><span class="cl-day-n">8 项改动</span></h4><div class="cl-item"><span class="cl-time">20:04</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 4 条（黄仁勋GTC现身致歉/AI4.5项目取消/Terafab延误拟由英特尔代工/Robotaxi里程破千万英里）：均双源核验，updated 已是 12-03 保持不变。</p></div></div>
+            <div class="cl-item"><span class="cl-time">19:25</span><div class="cl-main"><p class="cl-head">🔗 车机待机屏新增网址直达待机：三轮确认后执行。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">龙兄确认副驾/后排用手机/平板看屏保（特斯拉车机封闭系统网页无法直接推送），做「网址直达」入口——screensaver.html?standby=1 打开即进实拍视频待机画面，沿用上次记忆的视频片段，不写回标签记忆以免污染日常选择；右上角「退出待机」回正常页。因手机浏览器不给自动真全屏，用铺满黑底样式代替（复用标准sv-standby样式）。改动：screensaver.js 加 enterUrlStandby/exitUrlStandby + applyTab 增加 skipPersist 参数 + 启动解析 standby 参数；screensaver.html 维护须知补第⑤条、JS 版本戳 20261202→20261203。未动视频/CSP/导航栏。node语法检查通过；浏览器实测待机直达/退出/记忆场景/移动端与守卫、审计回归、Hugo构建见本条后续验证。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">19:14</span><div class="cl-main"><p class="cl-head">🐕 车机待机屏替换两段狗视频：龙兄反馈原「狗狗」「博美」不咋地、只认可猫咪，三轮确认后替换为「萨摩」（Pexels 4411461，白萨摩凑镜头吐舌花草地）与「边牧」（Pexels 19568446，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">金棕边牧正对镜头吐舌）。 均真实实拍横屏抽帧核实、避开暖色刺眼素材；沿用1920x1080/3000kbps/25秒乒乓循环，萨摩8.54MB/边牧7.67MB替换原黑狗8.2MB/博美8.4MB，总量基本不变。只换2个视频文件+2个按钮文字，其余13段/页面/CSP未动。浏览器实测：萨摩与边牧均1920x1080/25秒/readyState4播放中、画面清晰、移动端390px 15按钮无横向滚动；守卫全过、审计回归PASS 23 FAIL 0。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">18:49</span><div class="cl-main"><p class="cl-head">🐱 车机待机屏新增猫狗趣味画面+全部视频延长至25秒：三轮确认后执行。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">Pexels真实实拍新增3段（橘猫舔黑猫/黑狗舔舌/博美吐舌），逐帧核实横屏冷调无AI生成；因无真正「舔屏幕」素材，改用贴近镜头舔舌的趣味画面。全部15段（原12风景星空+3猫狗）统一1920x1080/3000kbps，并用正放+倒放乒乓循环无缝衔接至25秒（短源自动补循环，一次编码避免画质损失；银河竖屏源修正为横屏模糊填充）。总体积约50MB→144MB。浏览器实测：15按钮/默认草原/猫狗切换25秒1080p正常播放/深色浅色/移动端390px三行无横向滚动。守卫全过、审计回归PASS 23 FAIL 0。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">18:28</span><div class="cl-main"><p class="cl-head">🔍 车机待机屏实拍视频画质升级：龙兄反馈不够高清，根因是720p+700~900kbps固定码率压得太狠。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后，用原始素材将12段全部重压为1920x1080 H.264 / 3000kbps封顶 / 最长15秒（恒定质量模式实测海浪会飙到50MB/段，故改固定码率）。银河竖屏源沿用模糊填充成横屏，源不足15秒的保持原长。总体积约50MB（旧约15MB）。画质对比实测：浪花泡沫纹理、海水细节明显更丰富；浏览器实测默认草原与海浪切换均1920x1080、readyState4播放正常。页面/JS/CSP未动。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">18:16</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏实拍视频扩充：新增8段真实风景（草原×2、海浪×2、雪山×2、城市夜景×2），共12个场景。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">三轮确认后执行；Pexels免费授权实拍，逐段抽帧核实内容、剔除纯色废片与刺眼暖光画面；ffmpeg压至1280x720 H.264无音轨，限20秒/900kbps（首轮CRF模式达49MB，改固定码率后降至约11.5MB）。默认画面改为大草原，localStorage键升v2确保生效，原4段星空完整保留。浏览器实测：默认草原/12按钮/海浪与城市切换readyState4正常播放/深浅主题/移动端390px三行按钮无横向滚动均正常；守卫全过、审计回归PASS；未改CSP。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">16:14</span><div class="cl-main"><p class="cl-head">🎬 车机待机屏升级：新增「实拍视频」标签，用 Pexels 免费授权的真实延时摄影（星空/银河/云移/星轨）替换纯代码质感不足的问题。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">4段素材逐帧核实内容、ffmpeg压至1280x720 H.264无音轨共3.1MB，本地存 static/video/ 离线可放。视频元素循环播放+时钟叠加+点按暂停+场景切换+播放失败兜底；原四款Canvas画面完整保留。浏览器实测：标签切换/视频播放readyState4/场景切换/浅色深色主题/移动端390px无横向滚动均正常。未改CSP（default-src 'self' 已覆盖同源视频）。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">10:20</span><div class="cl-main"><p class="cl-head">📢 科技动态·马斯克发言更新（三轮确认后执行）：global.json 新增2条——①11-27 星舰箭体堆叠全自动化、耗时压到5分钟内，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">带可溯源英文原话「This will be fully automated and sped up to be &lt;5 mins」（Teslarati 引 X 帖 11-27；IT之家/新浪财经/腾讯新闻 12-03 中文多源）；②12-03 两则发言（回黄仁勋GTC太空算力视频「又密又猛」、Tablet专访谈外星人「1.1万颗卫星从未避让」），未查到可逐字溯源英文原话，仅中文摘要并注明。 日期按原话/发言发生日分开标，updated→2026-12-03，总条目140→142；未改页面样式。</div></details></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×3</span><span class="cl-chip">台风 ×6</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00 晚班逐板巡检（13 板全查）：特斯拉/中药材/文玩手串（星月菩提单一品种）/紫砂/游戏主机/漫威/FSD/台风/养生茶/射阳/ChinaJoy/票房/苹果均已带 12-03 日期复搜。真实新增 3 条当日稿：FSD（每经＋财联社＋央视财经：AI4.5 被曝因内存带宽瓶颈叫停、FSD V15 在华未推送，待官方确认）；…</p><p class="cl-ops-more">另有 2 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新（20:10 晚班续报）：合德镇20:00阴12.1℃、能见度约15840米（14:00约15740米），傍晚至夜间未再起雾；中央气象台18时大雾黄警落区改为江苏西南部、不含盐城/射阳，20:09全量核查469条在效预警无江苏/盐城/射阳条目。…</p><p class="cl-ops-more">另有 5 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-02">2026 年 12 月 2 日 · 周三</time><span class="cl-day-n">6 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 3 条（黄仁勋近12小时国会闭门听证、SpaceX Colossus 2接入TVA电网、英伟达联手SpaceX发布轨道超算Kyber Galaxy），updated 回写 2026-12-02。</p></div></div>
+            <div class="cl-item"><span class="cl-time">15:57</span><div class="cl-main"><p class="cl-head">修复车机待机屏动态屏保左下角时间日期文字重叠：日期行高继承全站 1.8 导致行盒高于预留间距，改为 1.2 并上移时间，三种屏宽重叠量从 12px 归零。</p></div></div>
+            <div class="cl-item"><span class="cl-time">14:58</span><div class="cl-main"><p class="cl-head">新增「车机待机屏」：动态屏保（星空/极光/水墨/粒子）、天气钟、极简钟、节日倒计时四种待机画面，支持一键全屏与鼠标唤醒退出；天气读站内快照、节日清单每日滚动，已在导航栏「更多 → 生活工具」加入口。</p></div></div>
+            <div class="cl-item"><span class="cl-time">14:39</span><div class="cl-main"><p class="cl-head">🕐 时钟待机模式修复：右上角新增「退出待机」按钮（动鼠标浮现、停 5 秒淡出），日期与农历已显示在时钟正下方、完整可见。</p></div></div>
+            <div class="cl-item"><span class="cl-time">13:51</span><div class="cl-main"><p class="cl-head">🕐 时钟「翻页钟」升级为真实 split-flap 翻页：每个数字拆四层，上片先翻落、下片再翻入（0.6 秒），带立体阴影；新增合成「咔哒」翻页声（需先点一下页面，浏览器才允许出声）。</p></div></div>
+            <div class="cl-item"><span class="cl-time">11:50</span><div class="cl-main"><p class="cl-head">🕐 新增「时钟」板块（clock.html）：指针表盘、大数字、翻页钟、国风钟四种样式一键切换，带日期星期与农历干支节气，支持一键全屏当电脑待机画面；纯本地运行不联网。入口：更多→生活工具。</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-chip">台风 ×5</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 晚班全板巡检：13 板逐板复搜并交叉验证，6 板新增当日稿（中药材康美日指数1440.79/药通涨价品种、漫威Sienna Spiro献唱复联5原声12-04发行、FSD马斯克称V15后续版本希望本周末发布待确认、养生茶中医院奶茶店行业深度稿、射阳17:51县级大雾黄警+省市中央同步、苹果iPhone18起售价6499元传闻待确认）；特斯拉/文玩手串/紫砂/游戏主机/ChinaJoy 5 板守稳不造假；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">台风监测高频刷新：合德镇19:15雾、能见度约160米（14:15约14580米，夜间再起雾）；射阳县17:51新发大雾黄警，盐城17:46/省18:28/中央18时黄警覆盖射阳/江苏沿海，09:21海区橙警延续；18时海洋公报点名江苏沿海&lt;1km大雾、黄海大部5～6级阵7；交通部20时近海黄海南部12-24时5～6级（forecast）；西太无台风，综合低。</p><p class="cl-ops-more">另有 4 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-01">2026 年 12 月 1 日 · 周二</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:00</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 5 条（马斯克 3＋黄仁勋 2）：Grok Build 品牌整合、星港超算供电、新西兰航空星链、英伟达合规重组、国会问询缩编；updated 回写 2026-12-01</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">台风 ×4</span><span class="cl-chip">巡检 ×4</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 21:42 台风板块兜底修复：晚班21:10复核版误把监测续报长文写进 hero 状态徽标（statusShort 超6字），且 statusLevel 误填「低」非 warn/danger/info；已改为「21时复核」5字 + info，气象内容（18时公报、射阳外海未列1日20时大风区、如皋大雾橙警、综合低）一字未动。多源复核：西太无台风、海洋公报仍为18时最新；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00 晚班巡检（13 板全过）：养生茶（遵义市中医院第十届膏方节·现场熬煮四季养生茶饮）、射阳（B-7357 直升机往返 380 公里海上救人）、紫砂（无锡工艺石间清竹壶等斩获博鳌国际赛事两项金奖）、漫威（复联5 新电视预告三队联手对抗杜姆）各前置 1 条 12-01 当日稿；特斯拉/中药材/文玩手串（星月菩提守稳·零禁词）/游戏主机/FSD/ChinaJoy/苹果 7 板早午班已覆盖当日、守稳不造假；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-30">2026 年 11 月 30 日 · 周一</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 2 条（马斯克/SpaceX否认伊朗用星链打击美军并讽华邮(CCTV/新华社/新华网)；特朗普29日再挺黄仁勋并预告两款超越Blackwell新芯片(财联社/新浪/21财经)）+ updated 回写 2026-11-30；合并WSJ稿属11-12/11-24条目延伸未录、FSD点到即走上轮已判不录。护栏全PASS。</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×3</span><span class="cl-chip">台风 ×1</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00 晚班三班巡检（13 板全执行）：新增 5 条 11-30 当日稿——特斯拉（SpaceX-特斯拉接近达成全换股合并协议、估值3.4万亿、20%溢价门槛待确认，环球网/财联社/界面三源）、中药材（康美周总指数1442.21跌0.15%+产地蝉蜕上调，康美/药通/安国三源）、养生茶（佛山正本三清气泡茶量产30万瓶、药食同源产学研，南方+/三水教育局两源）、ChinaJoy（《影之刃零》上线满月梁其伟致谢、Steam好评95%…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p><p class="cl-ops-more">另有 2 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风监测晚班续报：中央气象台11-30 18时《海洋天气公报》与交通运输部17:07刊发的20时近海预报显示，射阳外海所在黄海南部30日20时至12月1日20时未列入6级以上大风时段、浪高1.0-1.5米（forecast待官方确认）；4-7天展望12月3日夜间至7日白天黄海大部6-8级阵9属远期forecast待确认。江苏预警0个、射阳18时晴14.9℃、西太无台风，综合维持〔低〕；statusShort改「18时公报」5字合规。…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-29">2026 年 11 月 29 日 · 周日</time><span class="cl-day-n">7 项改动</span></h4><div class="cl-item"><span class="cl-time">20:00</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 4 条（谷歌加租SpaceX算力、挪威基金反对薪酬、AI5或延至2028量产、黄仁勋或缺席GTC）+ updated 回写 2026-11-29</p></div></div>
+            <div class="cl-item"><span class="cl-time">14:42</span><div class="cl-main"><p class="cl-head">🏃 精简「本地打卡」界面：三项统计压成一行、月度日历改为点开才展开，打卡区高度从 1066px 降到约 220px，不再挤占运动计划；配色统一国风黑金。打卡、导出、清空功能不变。</p></div></div>
+            <div class="cl-item"><span class="cl-time">14:30</span><div class="cl-main"><p class="cl-head">🏃 「常用运动」补齐三件事：① 周末骑车真人示范视频到位（去水印），12 个动作视频全齐；② 新增本地打卡：每天点一下，含连续天数/月度日历/导出记录，数据只存本机浏览器不上传；③ 新增微信分享轻量版 fitness-share.html，发群里视频按需加载不刷新。</p></div></div>
+            <div class="cl-item"><span class="cl-time">14:07</span><div class="cl-main"><p class="cl-head">🏃 审计「常用运动」顶部功能栏：修复浅色主题下文字变纯黑的问题（上一轮补变量别名时造成循环引用），标题与动作名恢复国风深棕；新增 CSS 变量环守卫，接入提交前检查与 CI，杜绝复发。</p></div></div>
+            <div class="cl-item"><span class="cl-time">13:51</span><div class="cl-main"><p class="cl-head">🏃 修好「常用运动」星期标签：滚动时标签栏改成不透明底，不再和下面的内容叠在一起；手机上 7 天标签可在同一行左右滑动；去掉底部重复的悬浮胶囊。</p></div></div>
+            <div class="cl-item"><span class="cl-time">13:40</span><div class="cl-main"><p class="cl-head">🏃 「常用运动」页面改版：星期标签从锚点跳转改为点击切换，只显示当天动作、页面大幅缩短；标签放大并加金色高亮，打开时按当天星期自动选中。新增独立切换脚本，不影响其他板块。</p></div></div>
+            <div class="cl-item"><span class="cl-time">12:50</span><div class="cl-main"><p class="cl-head">🏃 新增「我的运动」私人板块（fitness.html）：增强抵抗力一周计划上线，工作日上班间隙力量+有氧、晚上拉伸、周末骑车，每个动作配真人示范视频（点开才加载）。导航栏主入口+更多下拉+移动端抽屉三处已同步，11 条视频与封面已随站发布。</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">台风 ×4</span><span class="cl-chip">巡检 ×5</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风监测字段兜底修复：statusShort 由11字「21时无新预警·综合低」改为4字「收尾监测」，符合徽标≤6字铁律；气象判定不变（18时海洋公报+大风蓝警解除、射阳外海5-6级阵7 forecast、西太无台、综合低）。</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 补漏巡检：补紫砂板当日新稿（悉尼茶博会紫砂茶器亮相）。</p><p class="cl-ops-more">另有 4 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-28">2026 年 11 月 28 日 · 周六</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><span class="cl-time">20:02</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 3 条（SpaceX关注Anterix 900MHz频谱、特斯拉申报收购EMAG资产、英伟达×Paradromics脑机接口合作）+ updated 回写 2026-11-28</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×5</span><span class="cl-chip">台风 ×2</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 21:00 晚班巡检 13 板：特斯拉（Roadster 飞车技术解析）、中药材（11-28 产地快讯）、游戏主机（GTA6 首周第三方估算）、漫威（沙丘3导演谈撞档）、FSD（V15 视觉底座研报拆解）5 板新增当日稿；紫砂/养生茶/射阳/ChinaJoy/苹果/文玩手串 6 板守稳不造假；台风与漫威票房晚班复核；天气快照刷新成功（射阳晴9℃）。</p><p class="cl-ops-more">另有 4 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风监测晚班续报：中央气象台18时新时次海洋公报将射阳外海(黄海南部)风力由06时阵9-10下调为6-7级阵8(forecast待官方确认)、18时大风蓝警续发+山东海上大风黄警；县级海区黄警与寒潮蓝警在效；射阳晚间晴好、西太无台风，综合〔中低〕；修复statusShort字数违规(7字→6字)。</p><p class="cl-ops-more">另有 1 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-27">2026 年 11 月 27 日 · 周五</time><span class="cl-day-n">3 项改动</span></h4><div class="cl-item"><span class="cl-time">20:05</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 3 条（马斯克承诺每年向全美儿童再赠一股SpaceX、墨西哥就星舰领空寻求与美会谈、特朗普感恩节记者会再挺黄仁勋）+ updated 回写 2026-11-27</p></div></div>
+            <div class="cl-item"><span class="cl-time">13:10</span><div class="cl-main"><p class="cl-head">【台风实时监测 13:10 高频续报】射阳台风实时监测更新 typhoon.json：① 补记射阳县级双预警——射阳县气象台11-27 09:53发布海区大风黄色预警（28日上午到晚上射阳海区8-9级阵风，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">中央气象台预警页10:03刊发）、09:59发布寒潮蓝色预警（27-29日大部分镇区48小时降8℃左右、29晨-1到0℃，预警页10:04刊发/腾讯新闻转载）；板载此前『县台海区大风黄警时效已过·待官方确认』据实更正为在效。 ② 盐城市气象台09:25海区黄警/09:34寒潮蓝警、江苏省气象台09:45寒潮蓝警同向印证；中央气象台06时大风蓝警与06时海洋公报仍为最新时次，28日08时-29日08时黄海大部7-8级阵风9-10级(射阳外海在列·forecast待官方确认)。③ 西太无台风（深圳台风网13:05），射阳13时阴16.9℃、陆上非预警级。statusShort→海区黄警在效6字、statusLevel warn、综合〔中低〕不变、riskLabel 24字，track 41点与全部历史数组仅前置不动。仅台风板块更新，其他板块未动。</div></details></div></div>
+            <div class="cl-item"><span class="cl-time">10:08</span><div class="cl-main"><p class="cl-head">【台风实时监测 10:08 高频续报】射阳台风实时监测更新 typhoon.json：① 盐城市气象台11-27 09:34新发寒潮蓝色预警（射阳在列，27-29日48小时降8℃左右、29晨-1到0℃，</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">为11-25解除后新一轮冷空气重新发布），本地由「无生效预警」更新为「寒潮蓝警在效」（蓝色最低级、综合仍〔中低〕）；② 中央气象台06时大风蓝警+06时海洋公报仍为最新时次，28日08时-29日08时黄海大部7-8级阵风9-10级(射阳外海在列·forecast待官方确认)；③ 西太无台风，射阳10时雾12℃。 statusShort「寒潮蓝警在效」6字、statusLevel warn，track 41点与历史数组仅前置不动。仅台风板块更新，其他板块未动。</div></details></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">台风 ×3</span><span class="cl-chip">巡检 ×5</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风监测22:18复核：西太无台风（编号止2632查帕卡·33号未编出）、中央气象台18时海洋公报与大风蓝警仍为最新时次（27夜黄海中部南部7-8级阵9-10·28夜下调6-7级阵8）、射阳县台09:53海区大风黄警与09:59寒潮蓝警在效无升级解除——气象无改变判断的新信息。修复statusShort由10字「21时复核·无新公报」回归为5字「双预警在效」（≤6字铁律·同类回归第7次），updated→22:18；…</p><p class="cl-ops-more">另有 2 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 自动更新 2026-11-27 晚班 21:00：逐板复搜13板（带当日日期+交叉验证），新增3条当日稿——紫砂（伽师紫砂产业援疆年产值破3000万）、游戏主机（Switch2低温无法开机疑SoC焊锡不良·待官方确认）、特斯拉FSD（马斯克称V15『超人视觉』·待官方确认）；台风21:05复核（18时公报仍最新·西太无台风·综合中低）、票房21:05复核（$2.52B年度冠军·单行不追加）；…</p><p class="cl-ops-more">另有 4 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div></div></details>
+          </section>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-11-26">2026 年 11 月 26 日 · 周四</time><span class="cl-day-n">1 项改动</span></h4><div class="cl-item"><div class="cl-main"><p class="cl-head">🌍 海外动态追更 5 条（马斯克：FCC批准百万颗算力卫星、Neuralink关键性试验获批、向全美儿童赠两股SpaceX股票；黄仁勋：标普AA评级列入负面观察、英伟达暂停向东南亚四国发货）+ updated 回写 2026-11-26</p></div></div>
+            <details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×4</span><span class="cl-chip">台风 ×1</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 14:00午班补跑（实际22:00·全13板带11-26日期复搜+≥2源交叉）：晚班21:00后新增3条——FSD前置欧盟全境审批会议改至12月15日·意大利第12国放行·15国65%门槛（腾讯11-26两稿+36氪/路透社，待官方确认）；游戏主机前置PS5 Pro官方翻新849美元上架秒罄（IT之家/PChome/News18多源）+泰拉瑞亚1.4.6跨平台联机第一阶段（微信游戏速递/游侠/逗游）；…</p><p class="cl-ops-more">另有 3 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新（21:38）：中央气象台18时大风蓝警续发+18时海洋公报，27日20时-28日20时黄海大部7-8级阵9-10（射阳外海在列·forecast待官方确认）；盐城11-26通报27日下午起冷空气、48小时降8℃、28日海区7-9级阵风、29晨0℃；深圳台风网18:52西太无台风；射阳综合〔中低〕。</p></div></div></details>
+          </section>
+        <!--CL:RECENT:END-->
+    </div>
+    <p class="cl-feed-foot">以上是最近一批改动。全部记录（含自动化运维明细）存档在站点的
+      <code>data/changelog.json</code>，共 <strong id="update-count">1826</strong> 条。</p>
+  </section>
+
+  <!-- 信息来源 -->
+  <div class="page-meta">
+    <div class="source"><a id="sources" class="src-anchor"></a>信息来源：本站 Git 提交记录与各板块数据文件</div>
+    <p class="ref-note">本页内容为站点自身的改动台账，逐条来自实际提交，不是对外部事件的转述；记录中若提到外部数据（价格、销量、天气），均以当时提交里标注的原始来源为准。</p>
+    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-06</span><span id="clLastStamp" class="cl-upd-stamp"> 21:05</span></div>
+  </div>
+</main>
+
+<footer role="contentinfo">
+  <div class="footer-brand-row">
+    <svg class="lx-seal lx-seal-xs" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="50" fill="currentColor" text-anchor="middle" dominant-baseline="middle">龙</text></svg>
+    龙兄知识库 <span class="evolved">· 这个网站是活的</span>
+  </div>
+  <div class="footer-info-row">
+    © 2026 龙兄知识库 <span class="sep">·</span> 专注实用科普与生活百科
+  </div>
+  <div class="footer-license-row">
+    内容采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a> 许可
+    <span class="sep">·</span> 代码版权所有
+  </div>
+  <div class="footer-stats-row">
+    <span class="footer-stat">访问 <strong id="busuanzi_value_site_pv">-</strong> 次</span>
+    <span class="footer-stat">访客 <strong id="busuanzi_value_site_uv">-</strong> 人</span>
+  </div>
+  <div class="footer-links-row">
+    <a href="about.html">关于本站 / 免责声明</a> <span class="sep">·</span> <a href="categories/">全部栏目</a> <span class="sep">·</span> <a href="notes.html">站长手记</a> <span class="sep">·</span> <a href="tags.html">标签聚合</a> <span class="sep">·</span> <a href="rss.xml">RSS 订阅</a> <span class="sep">·</span> <a href="privacy.html">隐私政策</a>
+  </div>
+  <div class="footer-legal">
+    如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
+  </div>
+</footer>
+<script defer src="js/search.js?v=h8e3c278c6a14" integrity="sha384-9nFuQ4ypOvQu/p2F05VqsadrsNK33Ucl4gyDJEiLPMLrYMWvLEmuFuZ02oiFkZGH" crossorigin="anonymous"></script>
+<script defer src="js/app.js?v=h82ca3f57d65f" integrity="sha384-hBQUlS8xR0ZelK6nI45N0t0I2qXzjy3SH/72msRZeLgtrn439QR3h/DTtEFb3FWO" crossorigin="anonymous"></script>
+    <script defer src="js/share.js?v=h3396eb1dab42" integrity="sha384-XBEU8suxDx9r+wVHYjSd0v/ZMd07Q6hRj+e6RnwQV5GI9xOxiOHmkVF+ZyhnyFjD" crossorigin="anonymous"></script>
+    <script defer src="js/changelog.js" integrity="sha384-0rsBtM9DOKMqxkT68B9u13Imi0NpM9w00TOA5d68zg94Im4OJxG8B2uqHtOhZihc" crossorigin="anonymous"></script>
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "龙兄知识库",
+      "url": "https://longxiong.vip",
+      "description": "AI · 文玩 · 游戏 · 养生 · 新能源 — 做一个有温度的知识站点"
+    },
+    {
+      "@type": "Article",
+      "author": { "@type": "Person", "name": "龙兄" },
+      "dateModified": "2026-12-06",
+      "headline": "更新日志｜龙兄知识库",
+      "url": "https://longxiong.vip/changelog.html",
+      "description": "龙兄知识库更新日志，记录每次迭代与进化"
+    }
+  ]
+}
+</script>
+
+<script src="js/bookmark.js?v=h3bd5ed989b95" defer integrity="sha384-QQxQIBkjPZCWeJzw3AwFeVaHgSY7rY/bMhc6zHZ9vwk1ngeE8eID4m6ncTS56luu" crossorigin="anonymous"></script>
+<script src="js/auto-collapse.js?v=h441d0910854e" defer integrity="sha384-jO01OC1zXd0zWyszk8WNz3WBnIjv8BIcO5zdb/SNibX+yErCqhmSVOGV2xQ3sAXE" crossorigin="anonymous"></script>
+<script defer src="/js/obfuscate-email.js?v=h29dca9713d8d" integrity="sha384-dGFwDRdmrYrbe+bkuSLRzxiEq+YaMLvWCmLhnL+2Te+MgGB4VJJSIUJetnzQ0lOG" crossorigin="anonymous"></script>
+
+<!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
+<script src="js/page-reveal.js?v=hec6f9ce23a19" defer integrity="sha384-vV14SV5RCiYQ4FW6Jze6Ezeg1eml6n2CgxQIiXoiFteKLBL190J6vtPYHw+KNJQP" crossorigin="anonymous"></script>
+<script src="js/site-live.js?v=h4e5156bbd8e2" defer integrity="sha384-L3WkNXnh9On65r6guRZwn87kxMTjTqJZH6sodviAkjtMC/FkPbofiE5eabTcgAGF" crossorigin="anonymous"></script>
+</body>
+</html>

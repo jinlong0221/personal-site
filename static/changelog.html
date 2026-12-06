@@ -352,7 +352,7 @@ var _hmt = _hmt || [];
       台风监测、新闻巡检这类自动化留痕按天折叠，不占版面。</p>
     <div id="weeklyChangelog" class="cl-feed">
         <!--CL:RECENT:START-->
-        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-06">2026 年 12 月 6 日 · 周日</time></h4><details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">巡检 ×1</span><span class="cl-chip">台风 ×1</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 早班巡检13板：特斯拉（美国调价Model Y L+2000美元/Cybertruck定金涨四倍＋股东大会赛博餐厅投超充站）、中药材（中网61品种黄连红花走畅＋康美周评气温波动小单实销）、紫砂（第96期从容之量专场12-06开拍35款无底价）、游戏主机（马车世界1.9.1修五项回放问题）、漫威（复联5预售2天破亿/首日创进口片影史第一/北美破亿刷新最快纪录）、FSD（AI4上FSD效率提升约十倍/V15参数十倍于V14/AI5明年Q…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p></div><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测刷新：射阳县气象台12-05 15:44强对流黄警与盐城市台15:38同类黄警均已退效（全量1281条在效预警筛查射阳本级0条）；盐城市气象台12-06 01:45新发暴雨蓝警，落区仅亭湖/经开区/盐都/盐南/大丰部分镇街及沿岸海区，明确不含射阳，盐都02:03、大丰02:05跟进。…</p></div></div></details>
+        <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-06">2026 年 12 月 6 日 · 周日</time></h4><details class="cl-ops"><summary><span class="cl-ops-t">自动化运维</span><span class="cl-chip">台风 ×2</span><span class="cl-chip">巡检 ×1</span><span class="cl-ops-hint">展开明细</span></summary><div class="cl-ops-body"><div class="cl-ops-grp"><div class="cl-ops-name">台风</div><p class="cl-ops-row">🌀 台风实时监测08:42高频刷新：中央气象台08时天气公报（06时四预警换段：江苏中南部强对流8～10级、江淮降温10～14℃、黄海南部大雾，射阳落区/幅度待确认forecast）与06时海洋公报（黄海南部轻雾至大雾、未列该海域大风等级，较夜间版下调forecast）；江苏中部5～6级风（forecast）。射阳本级预警0条，邻区东台/如东/连云港预警不覆盖射阳；…</p><p class="cl-ops-more">另有 1 条同类记录，完整明细见站点数据文件 data/changelog.json。</p></div><div class="cl-ops-grp"><div class="cl-ops-name">巡检</div><p class="cl-ops-row">🤖 早班巡检13板：特斯拉（美国调价Model Y L+2000美元/Cybertruck定金涨四倍＋股东大会赛博餐厅投超充站）、中药材（中网61品种黄连红花走畅＋康美周评气温波动小单实销）、紫砂（第96期从容之量专场12-06开拍35款无底价）、游戏主机（马车世界1.9.1修五项回放问题）、漫威（复联5预售2天破亿/首日创进口片影史第一/北美破亿刷新最快纪录）、FSD（AI4上FSD效率提升约十倍/V15参数十倍于V14/AI5明年Q…</p><p class="cl-ops-more">…（该条完整记录见数据文件）</p></div></div></details>
           </section>
         <section class="cl-day"><h4 class="cl-day-hd"><time datetime="2026-12-05">2026 年 12 月 5 日 · 周六</time><span class="cl-day-n">10 项改动</span></h4><div class="cl-item"><span class="cl-time">20:10</span><div class="cl-main"><p class="cl-head">🌍 海外动态追更 5 条（马斯克 3：特斯拉FSD中国版12-04正式OTA推送6.4万L2、SpaceX约1000颗星链受控坠落、FEC披露2026周期政治捐款约5.15亿创纪录；黄仁勋 2：英伟达十年首推迟10-Q承认内控重大缺陷+董事会调查、众院公布闭门听证逐字稿138次不记得/122次不知道）+ updated 回写 2026-12-05</p></div></div>
             <div class="cl-item"><span class="cl-time">16:57</span><div class="cl-main"><p class="cl-head">🔎 世界时钟搜索改为「搜谁只显示谁」：龙兄觉得搜东京却出一整张合并卡（东京·帝力·平壤等8地）不合理，三轮确认后定为搜索时按城市单独显示。</p><details class="cl-detail"><summary>展开全文</summary><div class="cl-body">生成脚本新增 213 个中文城市明细（城市名+国家中英文+时区+洲，15 个 IANA 别名城市补国别码），写进 world-tz-data.js 的 cities 数组（82KB）；前端搜索命中城市时切换到城市卡模式，每城一张卡显示「城市 · 国家」+当地时间/日期/北京时差/昼夜，搜国家名（中国/美国）列出该国所有城市、搜洲名列出该洲所有城市，清空搜索恢复 7 组 95 张合并卡。复用格式化器缓存，实时时钟正常。改动：gen_world_timezones.py、world-tz-data.js、screensaver.html(城市结果容器+样式)、screensaver.js(buildCityCard/matchQuery/filterWorld/renderWorld)、changelog三副本。实测东京/北京/上海/伦敦/纽约/巴黎/加尔各答单卡正确，中国/美国/欧洲/亚洲/Africa/CN/US 范围搜索正确，清空恢复合并卡，深浅主题正常。</div></details></div></div>
@@ -419,14 +419,14 @@ var _hmt = _hmt || [];
         <!--CL:RECENT:END-->
     </div>
     <p class="cl-feed-foot">以上是最近一批改动。全部记录（含自动化运维明细）存档在站点的
-      <code>data/changelog.json</code>，共 <strong id="update-count">1819</strong> 条。</p>
+      <code>data/changelog.json</code>，共 <strong id="update-count">1820</strong> 条。</p>
   </section>
 
   <!-- 信息来源 -->
   <div class="page-meta">
     <div class="source"><a id="sources" class="src-anchor"></a>信息来源：本站 Git 提交记录与各板块数据文件</div>
     <p class="ref-note">本页内容为站点自身的改动台账，逐条来自实际提交，不是对外部事件的转述；记录中若提到外部数据（价格、销量、天气），均以当时提交里标注的原始来源为准。</p>
-    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-06</span><span id="clLastStamp" class="cl-upd-stamp"> 08:10</span></div>
+    <div class="update-time">最后更新：<span id="changelogUpdated">2026-12-06</span><span id="clLastStamp" class="cl-upd-stamp"> 08:42</span></div>
   </div>
 </main>
 

@@ -45,6 +45,7 @@
 - **暗底强调色去饱和原则（2026-11-17 学）**：高饱和品牌色（亮蓝/亮红）在深底上会产生「光学振动」（边缘溢色、长时间阅读疲劳）。规范做法是把强调色饱和度降 20–30%、明度提到 HSL 60–75% 区间；本站金 `#C9A84C`（HSL ~44°/55%/54%）恰在舒适区，是国风黑金主调先天适配暗色的原因。**与「暖色刺眼红线」互证**：金只作强调、去饱和使用即不刺眼，堆高饱和暖色渐变才会翻车。
 - **WCAG 2.2 焦点外观 2.4.13（Focus Appearance，2026-11-17 学）**：新 Success Criterion 规定键盘焦点环须满足「≥2 CSS px 周长实线轮廓 + 焦点前后同像素 ≥3:1 对比 + 建议 2px offset 避免与同色按钮融合」；2.4.11（Focus Not Obscured）要求焦点元素滚动后不得被 sticky 导航完全遮挡——可给根元素设 `scroll-padding-top:var(--nav-height)`。本站 `:focus-visible{outline:2px solid var(--gold);outline-offset:2px}` 已满足尺寸/offset，⚠️ **待核项**：金焦点环落在金色按钮上时前后对比可能不足 3:1（同色融合），后续巡检若发现金底按钮应改用 `--cinnabar` 或加双层描边。此条无需本轮改动，仅作知识储备与未来判定依据。
 - **感知均匀色彩空间 OKLCH（2026-12-01 学）**：CSS Color 4 `oklch(L C H)` 的 `L` 是**感知亮度**（人眼实际感受），`C` 彩度、`H` 色相；相比 HSL 的数学量，OKLCH 同 `L` 值不同色相**看起来一样亮**，而 HSL 里「黄比蓝亮得多」。规范做法：做明暗主题调色板时固定 `L` 阶梯（表面 L≈15/20/28，正文 L≈90/80/70），只换 `H` 即得感知一致的配色，避免 HSL「黄亮蓝暗」失衡。本站 09-01 用 HSV hue 保持、只压明度校准昼白语义色，是同一目标的近似解；未来若系统化重构调色板，OKLCH 是更可靠工具。**与暖色红线互证**：判断某色在深底是否刺眼，须看「感知亮度 L + 彩度 C」组合——高 L + 高 C 暖色才刺眼，低彩度金（本站 `#C9A84C`≈`oklch(0.72 0.11 82)`）不刺眼。此条为知识储备，本站暂不改动。
+- **容器查询 `@container` / 组件级响应式（2026-12-08 学，MDN）**：媒体查询看**视口宽度**，容器查询看**元素所在容器的宽度**——同一组件放进窄侧栏或宽主区可各自适配，无需为每处摆放重复写 `@media` 断点。语法：先给父容器建查询上下文 `container-type:inline-size`（可选 `container-name:sidebar`，简写 `container:sidebar / inline-size`），再用 `@container (width > 700px){…}` 或 `@container sidebar (…)` 命中命名容器；容器查询长度单位 `cqw/cqh/cqi/cqb/cqmin/cqmax`（1% 容器对应尺寸），无可用容器时回退 `sv*`。**对本站的适用性**：`.lx-card`/`.lx-epick`/`.artist-card` 跨页复用于首页网格、子页卡片墙等不同宽度容器，容器查询可让同一套组件「窄容器自动堆叠、宽容器横排」，减少各页重复断点，是保持卡片跨页一致性的进阶工具。**⚠️ 关键坑**：`container-type:inline-size/size` 会给元素施加 layout/style/size containment，被约束元素**不能靠内容撑高**（intrinsic sizing 失效）→ 绝不可直接给需要内容撑高的 `.lx-card` 本身设 `container-type`，应设在其外层包装元素上；`inline-size` 只约束行向、比 `size` 安全。浏览器支持：主流现代浏览器自 2023 起全线支持，不支持时可回退 grid/flex + `@media`。此条为知识储备，本站当前用视口断点已稳定，暂不改动。
 
 ## 六、本站踩过的视觉坑（复盘池）
 
@@ -71,6 +72,7 @@
   > `git revert <该提交>`。
 - **闭包作用域 ReferenceError 会中断整段初始化（2026-09-08 发现，P0 严重）**：`js/hero.js` 在 `init()` 里引用仅定义于嵌套函数 `setup(slides, updated)` 形参的 `updated`，`"use strict"` 下抛 `ReferenceError: updated is not defined` → `init` 中断、首页头图轮播静默失效（09-07 引入「更新于」功能起约 1 天，用户无感但属功能层视觉缺失）。⚠️ **教训**：① 用到变量前必须确认它在当前作用域已声明，外层函数不可引用内层函数形参；② 无头探针的 `pageerror` 监听器是抓这类"功能层视觉缺失"的关键——一个被抛出的脚本错误会让依赖它的整块 UI（轮播/标签）不渲染，肉眼难察但属 P0；③ 修复优先级：把逻辑移入变量确有定义的作用域，而非在外层补 `var updated`（那会拿到 `undefined` 而非接口值）。
 - **同语义链接色须统一 var()、勿硬编码 hex（2026-09-15 发现，一致性）**：全站"联系邮箱链接"颜色约定为 `--email-green`（#42B883 / 昼白 #1A6E44），404.html 与 apple.html 均遵守；但 about.html 联系邮箱曾硬编码 `#1565C0` 蓝，属"同语义不同色"漂移。⚠️ **教训**：站内既有"语义色约定"（邮箱=绿、强调=金）应一律 `var()` 化、复制既有片段时务必对齐约定。**同轮把 404.html 龙形 SVG 渐变 100% 停靠点 `#e0c97a`→`var(--gold-light)`**，与 0% 停靠点 `var(--gold)` 同为调色板变量——提醒：**SVG 内联 `style="stop-color:..."` 也要走 var()**，不要裸 hex（裸 hex 在调色板演进/主题切换时会脱节）。
+- **同一 scoped token 的双主题值易被误判为两个漂移色（2026-12-08 复盘）**：console 板 head critical-css 定义 `--orange`，dark 主题值 `#ffb380`、light 主题值 `#ff8c00`，深扫时两者各以 170+ 页高频出现，看似两处「全局暖色漂移」，实为同一个板级 token 在明暗主题下的两个值。⚠️ **教训**：命中高频暖色 hex 时先查是否为 `scoped token 的 :root/[data-theme=light] 双定义`（相邻上下文是否同一个 `--xxx` 变量），再判漂移；这与「scoped 板级 token 定义 ≠ 全局漂移」是同一法则的延伸。
 - **板块主题色（多色磁贴）与全局金主调的边界（2026-09-15 明确）**：`chinajoy.html` 用内联 `--hall:#4f46e5/#c2410c/#0f766e/#7e22ce` 四色磁贴标签，属该板块自有的"展会分馆"多色体系；`console-*.html` 产品图框 `background:#fff` 为中性白底框（非暖、非装饰）；`console-gc/n64` 降级提示 `color:#666/#888` 为中性灰字。三者均**非大面积高饱和暖色**（探针 warm=0 佐证），与"国风黑金主调"不冲突——沿用"板块主题色已知接受、勿盲改"准则维持。判定红线仍是：整屏/通栏 + 高饱和暖色 = P0；小尺寸语义编码色 / 板块内功能性多色 = 接受。
 
 - **全站立体化 + App 感动效系统（2026-09-20 引入，托尼必知）**：本轮（commit `98c0db60`）给全站卡片加了多层光影 / 16px 圆角 / 跟手 3D 倾斜（`--tilt-x`/`--tilt-y` 由 JS 写入 transform）/ 按压回弹 / 跨页转场。视觉增益明显，但动效类改动极易引入「肉眼难察」的回归，托尼巡检要重点盯：① 3D 倾斜/透视（`perspective` + `rotateX/rotateY` + `translateZ`）会不会把卡片撑出祖先容器造成横向溢出（探针 `over` 指标能抓）；② `:hover` 上的 `transform/filter` 若在触屏也触发「放大而非按压」属体验错配（见下 D3）；③ 跨页淡入若用 `animation:… both/backwards` 且 `from{opacity:.001}` 写在 `@supports/@media` 条件块里，条件命中但动画没跑时元素会**永久停在透明起始帧**（历史「首页 hero 透明空洞」同因）。
@@ -398,4 +400,23 @@
 - 已知接受项沿用 11-24 清单，另补 `#ff8c00` console scoped `--orange` token（head 模板共享导致多页命中，非全局漂移，见第六节）。
 - **已知误报（探针结构性，不计 P0/P1）**：① `a` 内联文本链接；② `input` label 关联 checkbox；③ `button.lx-hero-dot`(含 is-active) `::after` 透明命中区；④ `/join.html` `nav.join-mobile-nav` 离屏抽屉；⑤ `a#navClockLink`/`input#convLeap` 小控件；⑥ `a.obf-email`/`a.「obf-email」`/`a.lx-private-link` 内联链接。只看四类硬指标 + 导航遮挡。
 - 探针用 **`lx-probe2.mjs`**；6 视口 **2628** 组合基线沿用（本轮新值，覆盖 2604）。
+- `style.css?v=` 全站统一 **`20261122`**，下次仅在该值变更时跟进；根 `css/` 不再重建（09-24 起作废）。
+
+## 二十六、本周（2026-12-08）巡检结论速记
+
+- **规模**：`hugo --gc --cleanDestinationDir` 重建（fooocus v0.163.3 extended，可用未回退），`public/` 共 **221 个 HTML**（较 12-01 的 219 新增 2 页）；探针 **6 视口 × 2 主题 = 2652 组合**（实测 combos=2652 / pages=221，约 18.1 分钟），puppeteer-core + chrome-headless-shell mac-149。本地沿用「cp public→/tmp/lx-test + 通用正则去 CSP meta + URL 重写 + http.server 8399」（本轮 CSP 去 219 处、URL 重写 2714 处、0 残留；node 用 `which node` 实测路径；端口 8399 上轮孤儿进程 PID 22322 先 kill 回收）。
+- **四类硬指标 + 导航遮挡（首轮即达标，零返修 P0/P1）**：docOverflow>1=0、祖先感知 over=0、大面积高饱和暖色 warm=0、JS 报错=0、goto 错误=0、fixed-nav 遮挡=0 → **P0=P1=0** ✅。
+- **2640 findings = 既定 tinyTap 假阳性基线**：`a`(34174 内联文本链接 WCAG 2.5.8 豁免)+`a.obf-email`(2718)+`input`(180 label 关联 checkbox)+`button.lx-hero-dot`(48)+`a#navClockLink.nav-clock-link`(13)+`input#convLeap`(12)+`button.lx-hero-dot.is-active`(12)+`a.lx-private-link`(12)+`a.「obf-email」`(12)。无新增真实小命中区；判定铁律不变：只看四类硬指标 + 导航遮挡。
+- **隐藏彩虹色静态深扫**：`static/*.html`(211) 内联 366 个唯一 hex；高频暖色 `#c9a84c`(181 页，金主调)、`#ff8c00`/`#ffb380`(console head scoped `--orange`，dark 值 `#ffb380`)、`#e0c97a`/`#d4af37`/`#a68a3c`(console scoped 金) 等均属既定板级 token 或金主调——本轮回溯确认 `#ffb380` 是 console dark 主题 `--orange` 定义（与 `#ff8c00` 同 token 的双主题值，非全局漂移）。大面积暖色扫描 0 佐证非刺眼 → **连续 15 周无新增全局漂移色**。
+- **配色/卡片/机制复验全绿**：`--accent-color` 等 7 核心 token `:root`+light 双定义；`.lx-card`(24)/`.lx-epick`(3)/`.artist-card`(2) 跨页一致；`.js .reveal`(5)/safe-area(19)/小按钮 `min-width:0`(25) `min-height:0`(3)/`html{accent-color}`(1)/`:focus-visible`(10) 全定义。
+- **首页↔子页协调抽查**：about/tesla/console/zisha/chinajoy/marvel/travel/games/health-tea 等 10 页均含 fixed navbar + 国风印章元素；sheyang.html 为合并跳转中转页（1 秒自动跳 sheyang-weather），无导航属正常、不计缺陷。
+- **实修缺陷**：无（本轮零返修，纯巩固 + 知识沉淀）。CSS 未改动。
+- **版本戳**：全站活引用 `style.css?v=` 统一 **`20261122`**（107 处，head.html + rss.xsl + static 全齐），无旧戳残留、无需对齐。
+- **知识储备增量**：第五节新增「容器查询 `@container` / 组件级响应式」外部规范（对 `.lx-*` 卡片跨页一致性的进阶价值 + `container-type` containment 坑）；本节记录 2652 组合新基线、`a#navClockLink` 计数微变、console dark `--orange=#ffb380` 判定。
+- 交付门槛：视觉层面 **P0=P1=0** ✅（连续 **16** 周达标：08-25 / 08-28 / 08-30 / 09-01 / 09-08 / 09-15 / 09-29 / 10-06 / 10-13 / 10-27 / 11-03 / 11-10 / 11-17 / 11-24 / 12-01 / **12-08**）。
+
+### 下次巡检可省步骤
+- 已知接受项沿用 12-01 清单，另补 `#ffb380`（console dark scoped `--orange`）。
+- **已知误报（探针结构性，不计 P0/P1）**：① `a` 内联文本链接；② `input` label 关联 checkbox；③ `button.lx-hero-dot`(含 is-active) `::after` 透明命中区；④ `/join.html` `nav.join-mobile-nav` 离屏抽屉；⑤ `a#navClockLink`/`input#convLeap` 小控件；⑥ `a.obf-email`/`a.「obf-email」`/`a.lx-private-link` 内联链接。只看四类硬指标 + 导航遮挡。
+- 探针用 **`lx-probe2.mjs`**；6 视口 **2652** 组合基线沿用（本轮新值，覆盖 2628）。
 - `style.css?v=` 全站统一 **`20261122`**，下次仅在该值变更时跟进；根 `css/` 不再重建（09-24 起作废）。

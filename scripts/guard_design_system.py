@@ -26,9 +26,9 @@ TOKENS = [
 ]
 COMPONENTS = [".ui-card", ".ui-tag", ".ui-accordion"]
 ALLOWED_BP = {992, 768, 576, 480}
-REFINE_FILES = ["marvel-refine.css", "global-refine.css", "bracelet-refine.css"]
+REFINE_FILES = ["marvel-refine.css", "global-refine.css", "bracelet-refine.css", "screensaver-refine.css"]
 # 已登记基线；只增不减视为违规。display:none 属交互状态，保留有正当理由。
-INLINE_BASELINE = {"marvel.html": 1, "global.html": 0, "bracelet.html": 5}
+INLINE_BASELINE = {"marvel.html": 1, "global.html": 0, "bracelet.html": 5, "screensaver.html": 0}
 
 
 def strip_comments(s: str) -> str:

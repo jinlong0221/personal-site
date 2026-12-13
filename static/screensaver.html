@@ -136,7 +136,6 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 <link rel="stylesheet" href="css/style.css?v=20261122">
 
 
-
 <style>
 /* ===== 车机待机屏专用样式（全站 token 驱动，跟随深/浅主题） ===== */
 .sv-page{min-height:calc(100vh - var(--nav-height));display:flex;flex-direction:column;align-items:center;padding:24px 16px 8px}
@@ -292,6 +291,10 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
 @media(max-width:520px){.sv-tab{padding:7px 12px;font-size:.8rem}.sv-toolbar{margin-bottom:14px}.sv-stage{min-height:360px}}
 @media(prefers-reduced-motion:reduce){.sv-tab,.sv-fs,.standby-exit{transition:none}}
 </style>
+<!-- 屏保视觉优化层：放在本页专用样式之后，确保覆盖生效。
+     复用 design-system.css 的全局令牌与组件类；删除这两行即可回滚。 -->
+<link rel="stylesheet" href="css/design-system.css?v=20261213">
+<link rel="stylesheet" href="css/screensaver-refine.css?v=20261213">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到待机屏</a>
@@ -511,6 +514,7 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
         <div class="wx-time" id="wxTime">00:00:00</div>
         <div class="wx-date" id="wxDate">—</div>
         <div class="wx-row">
+          <span class="wx-icon" id="wxIcon" aria-hidden="true"></span>
           <span class="wx-temp" id="wxTemp">--°</span>
           <span class="wx-desc" id="wxDesc">—</span>
           <span class="wx-city" id="wxCity">—</span>
@@ -529,17 +533,27 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
 
     <section class="sv-panel" data-panel="world" aria-label="世界时钟" hidden>
       <div class="world-wrap">
-        <div class="world-head">
-          <span class="world-title">世界时钟</span>
-          <span class="world-base">以北京为基准 · 本地计算，不联网</span>
+        <div class="world-base-hero">
+          <span class="wb-label">基准时间</span>
+          <span class="wb-time" id="worldBaseTime">--:--:--</span>
+          <span class="wb-date" id="worldBaseDate">北京时间</span>
         </div>
-        <div class="world-tools">
-          <input class="world-search" id="worldSearch" type="search" placeholder="搜索城市 / 时区，如 东京、London、Asia/Tokyo" autocomplete="off" aria-label="搜索城市或时区">
-          <span class="world-stat" id="worldStat">—</span>
-        </div>
-        <div class="world-groups" id="worldGrid"></div>
-        <div class="world-results" id="worldResults" hidden></div>
-        <p class="world-note">收录 489 个 IANA 时区，全年时间相同的地区合并为一张卡，共 95 组；搜索时按城市单独显示。时差以北京为准，夏令时由浏览器自动换算；白天/夜间按当地 6:00–18:00 划分。</p>
+        <details class="ui-accordion sv-world-details" id="worldDetails">
+          <summary>展开时区列表 / 搜索城市（95 组）</summary>
+          <div class="ui-accordion__panel">
+            <div class="world-head">
+              <span class="world-title">世界时钟</span>
+              <span class="world-base">以北京为基准 · 本地计算，不联网</span>
+            </div>
+            <div class="world-tools">
+              <input class="world-search" id="worldSearch" type="search" placeholder="搜索城市 / 时区，如 东京、London、Asia/Tokyo" autocomplete="off" aria-label="搜索城市或时区">
+              <span class="world-stat" id="worldStat">—</span>
+            </div>
+            <div class="world-groups" id="worldGrid"></div>
+            <div class="world-results" id="worldResults" hidden></div>
+            <p class="world-note">收录 489 个 IANA 时区，全年时间相同的地区合并为一张卡，共 95 组；搜索时按城市单独显示。时差以北京为准，夏令时由浏览器自动换算；白天/夜间按当地 6:00–18:00 划分。</p>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -594,5 +608,6 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
 <script defer src="js/obfuscate-email.js?v=20260901"></script>
 <script defer src="js/world-tz-data.js?v=20261205"></script>
 <script defer src="js/screensaver.js?v=20261205"></script>
+<script defer src="js/screensaver-refine.js?v=20261213"></script>
 </body>
 </html>

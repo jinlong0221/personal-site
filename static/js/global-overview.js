@@ -38,9 +38,29 @@
       .catch(function () { /* 静默失败：概览为渐进增强，不影响正文 */ });
   }
 
+  /* 给动态渲染的卡片/标签挂载全局组件基类（不碰页面受 CSP 保护的 inline script） */
+  function mountUIClasses() {
+    document.querySelectorAll('#glFeed .gl-body').forEach(function (el) {
+      el.classList.add('ui-card');
+    });
+    document.querySelectorAll('#glFeed .gl-who').forEach(function (el) {
+      el.classList.add('ui-tag');
+    });
+  }
+
+  function watchFeed() {
+    var feed = document.getElementById('glFeed');
+    if (!feed || !window.MutationObserver) return;
+    var mo = new MutationObserver(mountUIClasses);
+    mo.observe(feed, { childList: true, subtree: true });
+    mountUIClasses();
+  }
+
+  function init() { boot(); watchFeed(); }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    boot();
+    init();
   }
 })();

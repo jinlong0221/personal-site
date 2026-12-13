@@ -111,6 +111,8 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 @media(max-width:480px){html{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
 <link rel="stylesheet" href="css/style.css?v=20261122">
+<!-- 全站设计系统：统一令牌/组件类/断点；删除本行即可回滚 -->
+<link rel="stylesheet" href="css/design-system.css?v=20261213">
 <style>
   /* 文玩手串首页特定样式
      2026-09-22 重构：单品类（星月菩提）+ 结论先行。
@@ -582,6 +584,8 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
     .bl-src ul { font-size: 0.92rem; }
   }
 </style>
+<!-- 星月菩提页视觉优化覆盖层：复用全局设计系统；删除本行即可回滚 -->
+<link rel="stylesheet" href="css/bracelet-refine.css?v=20261213">
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -752,18 +756,19 @@ var _hmt = _hmt || [];
   <div class="bracelet-hero">
     <h1>文玩手串</h1>
     <p class="subtitle">星月菩提：怎么挑、怎么盘，两页讲完</p>
-    <p class="tagline">本板块目前只做星月菩提一个品种，其他品种后续再补。</p>
+    <p class="tagline br-notice">本板块目前只做星月菩提一个品种，其他品种后续再补。</p>
+    <div class="br-overview" aria-label="数据概览"><b>1</b> 个品种<span class="br-ov-sep">·</span><b>1</b> 篇指南<span class="br-ov-sep">·</span><b>3</b> 个常见问题</div>
   </div>
 
   <!-- 星月图集（2026-09-25）：把板块入口的星月实拍聚成照片墙，点开可由 lightbox.js 放大；
        六张均为站主自有实拍，原散在两块「实物实拍」，现统一归集到一处 -->
-  <section class="bl-gallery-wrap" aria-label="星月图集">
+  <section class="bl-gallery-wrap br-section ui-card lx-ac-skip" aria-label="星月图集">
     <div class="cat-header">
-      <h2>📿 星月图集</h2>
+      <h2 class="ui-tag">📿 星月图集</h2>
       <span class="badge">实物实拍</span>
     </div>
     <p class="bl-gallery-lead">下面都是我亲手盘过的星月——上面那串顺白底子，下面那串是无相切面。点任意一张可以放大，星点和月眼的变化看得更清楚。</p>
-    <div class="bl-gallery-grid">
+    <div class="bl-gallery-grid lx-ac-skip">
       <figure class="bl-gcard">
         <div class="bl-gcard-img"><picture>
 <source media="(max-width:600px)" srcset="img/bracelet/xingyue-yue@480w.webp">
@@ -816,7 +821,7 @@ var _hmt = _hmt || [];
     <p class="bl-shots-foot">这是一串的实测，不是通用曲线：<strong>起点是阴皮，走色路线就和「顺白」那一套不一样</strong>——完整记录与拍摄说明见<a href="bracelet/quanao.html#shiwu-jilu">《盘养手册》第二节「实物记录」</a>；照片里「月」和「星」怎么认，见《选购指南》<a href="bracelet/xingyue.html#yue">第三节「月」</a>与<a href="bracelet/xingyue.html#xing">第四节「星」</a>。</p>
   </section>
 
-  <div class="home-collapsible" id="hc-auto-news" style="display:none;margin-top:32px;">
+  <div class="home-collapsible ui-hidden ui-mt-32" id="hc-auto-news">
     <div class="home-collapsible-header" data-act="toggleHomeSection">
       <div class="hc-left"><span class="hc-icon">🤖</span><span class="hc-title">每日自动更新</span><span class="hc-live"><span class="dot"></span>实时</span><span class="hc-count" id="autoNewsCount"></span></div>
       <span class="hc-arrow">▼</span>
@@ -829,7 +834,7 @@ var _hmt = _hmt || [];
     <p>一串星月值不值得看，只由四件事决定：<strong>料</strong>（哪里产的）、<strong>月</strong>（正不正）、<strong>星</strong>（细不细、稀不稀）、<strong>密度</strong>（压不压手）。其余说法基本是围绕这四点的包装。下表是速判口径；细节分两页——<strong>买之前看《星月菩提》，买之后看《盘养手册》</strong>。</p>
   </div>
 
-  <div class="bl-quick">
+  <div class="bl-quick br-section ui-card">
     <table>
       <thead>
         <tr><th>看什么</th><th>记住这一句</th></tr>
@@ -869,7 +874,7 @@ var _hmt = _hmt || [];
     <span class="badge">当前 1 篇</span>
   </div>
 
-  <div class="bracelet-grid is-single" data-ac data-ac-head=".cat-header" data-ac-items=".bracelet-card" data-ac-count="false">
+  <div class="bracelet-grid is-single ui-accordion" data-ac data-ac-head=".cat-header" data-ac-items=".bracelet-card" data-ac-count="false">
     <a href="bracelet/quanao.html" class="bracelet-card card-amber">
       <div class="emoji" aria-hidden="true">🪷</div>
       <div class="title">星月菩提盘养手册</div>
@@ -882,14 +887,14 @@ var _hmt = _hmt || [];
   <section class="bl-faq">
     <h2>新手最常问的三件事</h2>
 
-    <details>
+    <details class="ui-accordion" name="br-faq" open>
       <summary>「星月菩提」是菩提树结的吗？</summary>
       <div class="bl-faq-body">
         <p>不是。真正的菩提树是桑科榕属（<em>Ficus religiosa</em>），果实像无花果，种子又小又软，根本磨不成珠子。「菩提子」是个泛称，指坚硬耐磨、可串可计数的各类植物种子；<strong>星月菩提的真身是棕榈科省藤属黄藤（<em>Calamus jenkinsianus</em>）的种子</strong>，跟菩提树没有半点关系。搞清这一点，商家那套「菩提神树」的故事就不攻自破了。</p>
       </div>
     </details>
 
-    <details>
+    <details class="ui-accordion" name="br-faq">
       <summary>品相里哪一项最不能让？</summary>
       <div class="bl-faq-body">
         <p><strong>月。</strong>无月、假月一票否决——磨没了就是磨没了，盘多久也长不回来。其次是星点连成线（连星）或糊成一片（爆星、烟花纹）。密度差还能靠盘养补一部分，月不正没法救。</p>
@@ -897,7 +902,7 @@ var _hmt = _hmt || [];
       </div>
     </details>
 
-    <details>
+    <details class="ui-accordion" name="br-faq">
       <summary>一条 108 颗卖 199 元，说是海南料，能信吗？</summary>
       <div class="bl-faq-body">
         <p>基本不能。公开行情里海南料原籽约 70 万元/吨（≈350 元/斤），一斤中等大小原籽约 200 颗；挑掉阴皮、嫩籽、品相不佳的之后，运气好才出得了一条 108 颗。光原料就不止这个价。</p>
@@ -910,9 +915,9 @@ var _hmt = _hmt || [];
   <section class="bl-src">
     <h2>📚 资料来源</h2>
     <ul>
-      <li>植物学与名称：<a href="https://www.iplant.cn/" target="_blank" rel="noopener" style="color:var(--blue-light)">植物智 · 中国植物物种信息系统</a>（黄藤 <em>Calamus jenkinsianus</em> 的科属与形态核对）、<a href="https://www.guokr.com/article/438411/" target="_blank" rel="noopener" style="color:var(--blue-light)">果壳网《你知道「菩提子」是什么吗？》</a>（「菩提子」泛称与各类原植物考据）</li>
-      <li>「星」「月」成因与产地俗称：<a href="http://gongyi.people.com.cn/n/2014/0516/c354326-25027251-2.html" target="_blank" rel="noopener" style="color:var(--blue-light)">人民网公益频道《益生活：带你认识一下各路「菩提子」》</a>（2014-05-16）</li>
-      <li>官方监管与消费提示：<a href="https://www.samr.gov.cn/" target="_blank" rel="noopener" style="color:var(--blue-light)">国家市场监督管理总局</a>传统工艺市场「打假清源」联合执法行动通报（2026-09：全国立案 769 件、涉案金额 6558 万元、21 起移送司法机关）</li>
+      <li>植物学与名称：<a href="https://www.iplant.cn/" target="_blank" rel="noopener" class="br-src-link">植物智 · 中国植物物种信息系统</a>（黄藤 <em>Calamus jenkinsianus</em> 的科属与形态核对）、<a href="https://www.guokr.com/article/438411/" target="_blank" rel="noopener" class="br-src-link">果壳网《你知道「菩提子」是什么吗？》</a>（「菩提子」泛称与各类原植物考据）</li>
+      <li>「星」「月」成因与产地俗称：<a href="http://gongyi.people.com.cn/n/2014/0516/c354326-25027251-2.html" target="_blank" rel="noopener" class="br-src-link">人民网公益频道《益生活：带你认识一下各路「菩提子」》</a>（2014-05-16）</li>
+      <li>官方监管与消费提示：<a href="https://www.samr.gov.cn/" target="_blank" rel="noopener" class="br-src-link">国家市场监督管理总局</a>传统工艺市场「打假清源」联合执法行动通报（2026-09：全国立案 769 件、涉案金额 6558 万元、21 起移送司法机关）</li>
       <li><strong>⚠️ 口径说明：</strong>产地分级、月相与密度判断、价位区间属于<strong>行业通行说法与公开行情观察，不是国家标准</strong>，各地口径有出入。本页只保留多家说法一致、且能被实物验证的部分；贵重物品请送具备 CMA／CNAS 资质的机构鉴定后再决策。</li>
     </ul>
   </section>

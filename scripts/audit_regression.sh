@@ -80,6 +80,7 @@ run "A27 核验日期/最后更新过期"        "$PY3" scripts/guard_stale_date
 run "A28 来源核验日防覆盖标记"        "$PY3" scripts/guard_source_date.py -q
 run "A29 彩票数据新鲜度/真实开奖日"   "$PY3" scripts/guard_lottery_freshness.py -q
 run "A30 CSS 变量循环引用"            "$PY3" scripts/guard_css_var_cycle.py -q
+run "A35 全局设计系统合规"            "$PY3" scripts/guard_design_system.py
 run "A11 标题四字段一致"             "$PY3" scripts/sync_titles.py --check
 
 # A12 只做「提示」不计入成败：新闻 JSON 的引号残留由 CI 的 unify_quotes --ci 自动清洗，

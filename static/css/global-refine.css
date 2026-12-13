@@ -1,28 +1,22 @@
 /* ==========================================================================
-   global-refine.css — 科技动态页（马斯克 / 黄仁勋）视觉与阅读体验优化（2026-12-13）
+   global-refine.css — 科技动态页（马斯克 / 黄仁勋）视觉与阅读体验优化
    --------------------------------------------------------------------------
    原则：保持国风/杂志感，陶土色单一强调色，浅灰白底；严禁科技蓝/紫高饱和。
    边界：只改样式与布局，不改任何文本数据、出处链接、栏目，不改 inline script。
+   2026-12-13 迁移：所有颜色/圆角/阴影/间距改为引用 design-system.css 令牌，
+   卡片与标签复用 .ui-card / .ui-tag 组件基类（由 global-overview.js 挂载）。
    回滚：删除 global.html 中本文件的一行 <link> 即可。
-   说明：global.html 是 static 静态页，不走 Hugo 的 head.html，故在此文件内
-         自行重映射强调色变量（取值与 visual-refine.css / marvel-refine.css 一致）。
    ========================================================================== */
 
-/* 1. 强调色统一：金色 + 朱砂双色 → 陶土单色（与全站一致） */
+/* 1. 强调色统一：金色 + 朱砂双色 → 全局陶土令牌（主题切换由 design-system 负责） */
 :root{
-  --gold:#D98A6B; --gold-light:#E8A88D; --gold-soft:rgba(217,138,107,.14);
-  --cinnabar:#D98A6B; --cinnabar-soft:rgba(217,138,107,.14);
-  --blue-light:#D98A6B; --accent-color:#D98A6B;
-}
-html[data-theme="light"]{
-  --gold:#A65E3F; --gold-light:#8A4A2E; --gold-soft:rgba(166,94,63,.12);
-  --cinnabar:#A65E3F; --cinnabar-soft:rgba(166,94,63,.12);
-  --blue-light:#A65E3F; --accent-color:#A65E3F;
-}
-html[data-theme="dark"]{
-  --gold:#D98A6B; --gold-light:#E8A88D; --gold-soft:rgba(217,138,107,.14);
-  --cinnabar:#D98A6B; --cinnabar-soft:rgba(217,138,107,.14);
-  --blue-light:#D98A6B; --accent-color:#D98A6B;
+  --gold:var(--color-primary);
+  --gold-light:var(--color-primary-deep);
+  --gold-soft:var(--color-primary-soft);
+  --cinnabar:var(--color-primary);
+  --cinnabar-soft:var(--color-primary-soft);
+  --blue-light:var(--color-primary);
+  --accent-color:var(--color-primary);
 }
 
 /* 页头渐变中的硬编码金色改陶土 */
@@ -32,112 +26,108 @@ html[data-theme="dark"]{
 
 /* 2. 顶部数据概览（由 global-overview.js 动态注入，纯展示） */
 .gl-overview{
-  display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
-  margin:0 0 18px; font-size:.8rem; line-height:1.6;
-  color:var(--text-muted); letter-spacing:.2px;
+  display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--space-4) var(--space-12);
+  margin:0 0 var(--space-18); font-size:.8rem; line-height:1.6;
+  color:var(--color-text-muted); letter-spacing:.2px;
 }
-.gl-overview b{ color:var(--text-secondary); font-weight:600; font-variant-numeric:tabular-nums; }
-.gl-overview .gl-ov-sep{ color:var(--border); }
+.gl-overview b{ color:var(--color-text-secondary); font-weight:600; font-variant-numeric:tabular-nums; }
+.gl-overview .gl-ov-sep{ color:var(--border-color-light); }
 
 /* 3. 筛选 Tabs 强化（组件已存在，仅视觉与热区） */
-.gl-filter{ gap:8px; padding:6px 2px 14px; }
+.gl-filter{ gap:var(--space-8); padding:var(--space-6) var(--space-2) var(--space-14); }
 .gl-chip{
-  min-height:44px; padding:8px 16px; border-radius:8px;
+  min-height:44px; padding:var(--space-8) var(--space-16);
+  border-radius:var(--border-radius-card);
   font-size:.86rem; transition:background .2s,border-color .2s,color .2s;
 }
 .gl-chip:hover{ border-color:var(--gold); color:var(--gold); }
-.gl-chip.is-on{ background:var(--gold); border-color:var(--gold); color:#fff; font-weight:700; }
-[data-theme="light"] .gl-chip.is-on{ background:#A65E3F; border-color:#A65E3F; color:#fff; }
-[data-theme="light"] .gl-chip.is-on:hover{ background:#8A4A2E; border-color:#8A4A2E; }
+.gl-chip.is-on{ background:var(--gold); border-color:var(--gold); color:var(--color-on-primary); font-weight:700; }
 .gl-chip .gl-dotc--musk{ background:var(--gold); }
 .gl-chip .gl-dotc--huang{ background:var(--gold); opacity:.7; }
 
-/* 4. 信息流卡片化：废时间线左轨，改为独立卡片 */
-.gl-feed{ display:grid; gap:18px; margin-top:6px; }
+/* 4. 信息流卡片化：废时间线左轨，改为独立卡片（复用 .ui-card） */
+.gl-feed{ display:grid; gap:var(--space-18); margin-top:var(--space-6); }
 .gl-item{ display:block; padding:0; }
 .gl-rail{ display:none; }
 .gl-body{
-  background:var(--card); border:1px solid var(--border);
-  border-radius:10px; padding:18px 20px;
-  box-shadow:var(--shadow-sm);
+  background:var(--color-bg-card); border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card); padding:var(--space-18) var(--space-20);
+  box-shadow:var(--shadow-card);
   transition:border-color .2s,box-shadow .2s;
 }
 .gl-body:hover{
   border-color:var(--gold); transform:none;
-  box-shadow:0 3px 12px rgba(0,0,0,.06);
+  box-shadow:var(--shadow-card-hover);
 }
-[data-theme="dark"] .gl-body:hover{ box-shadow:0 3px 14px rgba(0,0,0,.3); }
 
 /* 5. 卡片内部层次 */
-/* 顶部行：左人物标签，右日期（浅灰小字） */
 .gl-meta{
   display:flex; align-items:center; justify-content:space-between;
-  gap:10px; flex-wrap:wrap; margin-bottom:10px;
+  gap:var(--space-10); flex-wrap:wrap; margin-bottom:var(--space-10);
 }
 .gl-who{
   order:-1; font-size:.76rem; font-weight:600;
   color:var(--gold); background:var(--gold-soft);
-  border:1px solid var(--gold); border-radius:6px; padding:3px 10px;
+  border:1px solid var(--gold); border-radius:var(--space-6);
+  padding:var(--space-4) var(--space-10);
   white-space:normal;
 }
-[data-theme="light"] .gl-who{ color:#A65E3F; }
 .gl-date{
   order:1; margin-left:auto;
-  font-size:.76rem; color:var(--text-muted);
+  font-size:.76rem; color:var(--color-text-muted);
   letter-spacing:.3px; font-variant-numeric:tabular-nums; white-space:normal;
 }
-/* 中间：标题加粗、深灰、字号略大 */
 .gl-title{
-  margin:0 0 10px; font-size:1.08rem; font-weight:700;
-  line-height:1.55; color:var(--text);
+  margin:0 0 var(--space-10); font-size:1.08rem; font-weight:700;
+  line-height:1.55; color:var(--color-text-main);
 }
 /* 英文原话引用块：英文斜体偏浅，中文正常，形成节奏对比 */
 .gl-quote{
-  margin:0 0 12px; padding:12px 16px;
-  background:var(--bg-secondary); border-left:2px solid var(--gold);
-  border-radius:0 8px 8px 0;
+  margin:0 0 var(--space-12); padding:var(--space-12) var(--space-16);
+  background:var(--color-bg-subtle); border-left:2px solid var(--gold);
+  border-radius:0 var(--border-radius-card) var(--border-radius-card) 0;
 }
 .gl-quote-en{
-  margin:0 0 8px; font-size:.95rem; line-height:1.75;
-  color:var(--text-secondary); font-style:italic; overflow-wrap:anywhere;
+  margin:0 0 var(--space-8); font-size:.95rem; line-height:1.75;
+  color:var(--color-text-secondary); font-style:italic; overflow-wrap:anywhere;
 }
-.gl-quote-zh{ margin:0 0 8px; font-size:.9rem; line-height:1.75; color:var(--text); }
-.gl-quote-src{ margin:0; font-size:.76rem; line-height:1.6; color:var(--text-muted); overflow-wrap:anywhere; }
+.gl-quote-zh{ margin:0 0 var(--space-8); font-size:.9rem; line-height:1.75; color:var(--color-text-main); }
+.gl-quote-src{ margin:0; font-size:.76rem; line-height:1.6; color:var(--color-text-muted); overflow-wrap:anywhere; }
 /* 摘要：常规字重、稍浅、4行截断、行高1.75 */
 .gl-sum{
-  margin:0 0 12px; font-size:.92rem; font-weight:400;
-  line-height:1.75; color:var(--text-secondary);
+  margin:0 0 var(--space-12); font-size:.92rem; font-weight:400;
+  line-height:1.75; color:var(--color-text-secondary);
   max-width:none;
   display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
 }
 .gl-sum--with-quote{ -webkit-line-clamp:3; }
 /* 底部：出处链接统一为陶土文字链接，热区≥44px */
 .gl-src{
-  margin:0; padding-top:12px; border-top:1px solid var(--border-light);
-  font-size:.8rem; color:var(--text-muted); line-height:1.6;
+  margin:0; padding-top:var(--space-12); border-top:1px solid var(--border-color-light);
+  font-size:.8rem; color:var(--color-text-muted); line-height:1.6;
 }
 .gl-src a{
-  display:inline-flex; align-items:center; min-height:44px; padding:0 2px;
+  display:inline-flex; align-items:center; min-height:44px; padding:0 var(--space-2);
   color:var(--gold); font-weight:500; text-decoration:none; border-bottom:none;
 }
 .gl-src a:hover{ color:var(--gold-light); text-decoration:underline; }
 
 /* 底部说明条与人物卡沿用陶土 */
 .gl-note{ border-left-color:var(--gold); }
-.gl-seal{ border-radius:10px; }
+.gl-seal{ border-radius:var(--border-radius-card); }
 
-/* 6. 移动端：紧凑、防溢出、触控 */
+/* 6. 移动端：紧凑、防溢出、触控（统一断点 576） */
 @media(max-width:576px){
-  .gl-overview{ gap:2px 10px; margin-bottom:14px; font-size:.78rem; }
-  /* 筛选条换行而非横滚，杜绝横向滚动条 */
-  .gl-filter{ flex-wrap:wrap; overflow:visible; gap:8px; }
-  .gl-chip{ min-height:44px; padding:8px 14px; }
+  .gl-overview{ gap:var(--space-2) var(--space-10); margin-bottom:var(--space-14); font-size:.78rem; }
+  .gl-filter{ flex-wrap:wrap; overflow:visible; gap:var(--space-8); }
+  .gl-chip{ min-height:44px; padding:var(--space-8) var(--space-14); }
   .gl-upd{ display:block; width:100%; margin-left:0; padding-left:0; }
-  .gl-body{ padding:15px 16px; }
+  .gl-body{ padding:var(--space-15) var(--space-16); }
   .gl-title{ font-size:1.02rem; }
   .gl-sum{ -webkit-line-clamp:3; line-height:1.7; }
   .gl-sum--with-quote{ -webkit-line-clamp:2; }
-  .gl-quote{ margin-bottom:10px; padding:10px 12px; }
+  .gl-quote{ margin-bottom:var(--space-10); padding:var(--space-10) var(--space-12); }
   .gl-quote-en{ font-size:.9rem; line-height:1.7; }
   .gl-quote-zh{ font-size:.86rem; line-height:1.7; }
   .gl-who,.gl-date{ white-space:normal; }

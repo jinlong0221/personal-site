@@ -1,0 +1,140 @@
+/* ==========================================================================
+   design-system.css — 全站设计系统（2026-12-13 建立）
+   --------------------------------------------------------------------------
+   目标：统一设计令牌、UI 组件基类与响应式断点，杜绝各子页各写一套颜色、
+   圆角、阴影、间距导致风格割裂。
+
+   使用约定（强制）：
+   1. 子页面不得写 inline style；不得覆盖 body/a/p 等全局基础重置。
+   2. 颜色/圆角/阴影/间距一律引用本文件变量；卡片、标签、折叠面板
+      必须继承 .ui-card / .ui-tag / .ui-accordion 组件基类。
+   3. 响应式断点只允许下表四个值，guard_design_system.py 强制扫描。
+
+   ── 唯一断点表 ──────────────────────────────────────────────
+     桌面/平板分界  992px
+     移动端        768px
+     小屏手机      576px
+     超小屏        480px
+   ────────────────────────────────────────────────────────────
+
+   回滚：删除各页面对 design-system.css 的一行 <link> 即可。
+   ========================================================================== */
+
+:root{
+  /* ===== 用户指定的 8 个语义令牌（值与既有页面一致，避免视觉跳变） ===== */
+  --color-primary:#A65E3F;          /* 陶土强调色 */
+  --color-text-main:#1F1F1F;        /* 深灰正文 */
+  --color-text-muted:#999999;       /* 辅助浅灰 */
+  --color-bg-page:#FAFAFA;          /* 页面底色 */
+  --color-bg-card:#FFFFFF;          /* 卡片底色 */
+  --border-radius-card:10px;        /* 卡片圆角 */
+  --border-color-light:#EEEEEE;     /* 极浅边框 */
+  --shadow-card:0 2px 8px rgba(0,0,0,.04);  /* 极轻阴影 */
+
+  /* ===== 衍生令牌：供各页统一取用，杜绝页面内写死颜色 ===== */
+  --color-primary-deep:#8A4A2E;                 /* 强调色加深（hover/按压） */
+  --color-primary-soft:rgba(166,94,63,.12);     /* 强调色浅底（标签底） */
+  --color-on-primary:#FFFFFF;                   /* 强调色底上的文字 */
+  --color-text-secondary:#666666;               /* 次级正文 */
+  --color-bg-subtle:#F2F2F0;                    /* 浅灰底提示条 */
+  --shadow-card-hover:0 3px 12px rgba(0,0,0,.06); /* 卡片 hover 阴影 */
+
+  /* 深色容器专用（固定值，不随主题翻转，避免黑字压黑底） */
+  --color-hero-deep:#22201e;
+  --color-hero-mid:#2e2926;
+  --color-hero-soft:#3b302a;
+  --color-on-dark:#F5F5F7;
+  --color-on-dark-muted:#E8CFC2;
+  --color-on-dark-subtle:rgba(245,245,247,.82);
+  --color-on-dark-line:rgba(255,255,255,.08);
+  --color-on-dark-glow:rgba(255,255,255,.06);
+  --color-on-dark-border:rgba(232,207,194,.38);
+  --color-primary-glow:rgba(166,94,63,.20);
+
+  /* ===== 间距令牌：替换各页写死的 padding/margin/gap ===== */
+  --space-2:2px;   --space-4:4px;   --space-6:6px;   --space-8:8px;
+  --space-10:10px; --space-12:12px; --space-14:14px; --space-15:15px; --space-16:16px;
+  --space-18:18px; --space-20:20px; --space-24:24px; --space-28:28px;
+  --space-32:32px; --space-40:40px; --space-44:44px; --space-48:48px; --space-64:64px;
+}
+
+/* ===== 深色主题：同一语义，不同取值；组件无需改样式即自动适配 ===== */
+html[data-theme="dark"]{
+  --color-primary:#D98A6B;
+  --color-primary-deep:#E8A88D;
+  --color-primary-soft:rgba(217,138,107,.14);
+  --color-on-primary:#141414;
+  --color-text-main:#EDE6D6;
+  --color-text-secondary:#A2977F;
+  --color-text-muted:#948A76;
+  --color-bg-page:#141414;
+  --color-bg-card:#191510;
+  --color-bg-subtle:#211C15;
+  --border-color-light:#3A3225;
+  --shadow-card:0 2px 8px rgba(0,0,0,.28);
+  --shadow-card-hover:0 3px 14px rgba(0,0,0,.30);
+}
+
+/* ==========================================================================
+   全局 UI 组件基类：子页面只继承、不重复定义基础外观
+   ========================================================================== */
+
+/* 卡片基础类：白底 / 极浅边框 / 统一圆角 / 极轻阴影 */
+.ui-card{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+}
+
+/* 标签基础类：陶土浅底描边小标签 */
+.ui-tag{
+  display:inline-flex; align-items:center; justify-content:center;
+  color:var(--color-primary);
+  background:var(--color-primary-soft);
+  border:1px solid var(--color-primary);
+  border-radius:var(--space-6);
+  padding:var(--space-4) var(--space-10);
+  font-size:.76rem; font-weight:600; line-height:1.5;
+  white-space:normal;
+}
+
+/* 折叠面板基础类：用于原生 <details> 或容器；标题热区 ≥44px */
+.ui-accordion{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  overflow:hidden;
+}
+.ui-accordion > summary,
+.ui-accordion__summary{
+  display:flex; align-items:center; min-height:44px;
+  padding:var(--space-12) var(--space-16);
+  font-weight:600; color:var(--color-text-main);
+  cursor:pointer; list-style:none;
+}
+.ui-accordion > summary::-webkit-details-marker,
+.ui-accordion__summary::-webkit-details-marker{ display:none; }
+.ui-accordion > summary::after,
+.ui-accordion__summary::after{
+  content:'＋'; margin-left:auto; padding-left:var(--space-12);
+  font-weight:400; color:var(--color-primary);
+}
+.ui-accordion[open] > summary::after,
+.ui-accordion[open] .ui-accordion__summary::after{ content:'－'; }
+.ui-accordion[open] > summary,
+.ui-accordion[open] .ui-accordion__summary{
+  border-bottom:1px solid var(--border-color-light);
+}
+.ui-accordion__panel{ padding:var(--space-16); }
+
+/* 通用于卡片内文字：避免各页重复定义行高与段落间距 */
+.ui-card p{ line-height:1.75; }
+.ui-card p + p{ margin-top:var(--space-12); }
+
+/* ===== 通用工具类：替代页面里的行内 display/margin ===== */
+.ui-hidden{ display:none; }              /* 脚本可用 inline style 覆盖（不加 !important） */
+.ui-note-spacing{ margin:var(--space-24) 0 var(--space-8); }
+.ui-update-time{ margin-top:var(--space-10); }
+.ui-mt-32{ margin-top:var(--space-32); }

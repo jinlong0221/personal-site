@@ -245,6 +245,8 @@ html{scroll-behavior:smooth}
 .mv-bo-status{margin:12px 0 2px;font-size:.94rem;color:var(--text-secondary);line-height:1.75}
 .mv-bo-status b{color:var(--text)}
 @media(max-width:576px){.mv-hero{padding:32px 18px 28px}.mv-phase-grid{grid-template-columns:1fr}.mv-order{grid-template-columns:1fr}.mv-bo-grid{grid-template-columns:1fr}.mv-timeline{padding-left:22px}.mv-timeline .mv-phase-group>summary::after{left:-18px;width:11px;height:11px}}</style>
+<!-- 漫威子页视觉优化覆盖层：统一陶土强调色/国风基调，删除本行即可回滚。置于所有 inline 样式之后以确保覆盖生效。 -->
+<link rel="stylesheet" href="css/marvel-refine.css?v=20261213">
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -409,7 +411,7 @@ var _hmt = _hmt || [];
 
   <main id="main-content" role="main"><div class="container">
   
-  <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">游戏影游</span><span class="sep">›</span><span class="current">漫威宇宙</span></div>
+  <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a class="mv-back" href="console.html" aria-label="返回游戏影游">← 返回</a><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">游戏影游</span><span class="sep">›</span><span class="current">漫威宇宙</span></div>
 
   <!-- ===== Hero ===== -->
   <div class="mv-hero">

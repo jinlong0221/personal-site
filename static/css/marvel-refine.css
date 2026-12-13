@@ -1,0 +1,269 @@
+/* ==========================================================================
+   marvel-refine.css — 漫威宇宙子页视觉与交互优化（2026-12-13）
+   原则：不改任何影剧 / 英雄文字数据；只改样式与交互表现。
+   基调：国风杂志感 + 中性浅灰白底 + 单一陶土强调色。
+   严禁漫威标志性红 / 蓝 / 金高饱和色（本文件把这些旧变量统一重定向到陶土）。
+   回滚：删除 marvel.html 中本文件的 <link> 一行即可，原页面 DOM/数据零改动。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. 强调色统一：把朱红 --mv* 与金色 --mv-gold* 全部重定向为陶土色
+   -------------------------------------------------------------------------- */
+:root{
+  --mv:#A65E3F;
+  --mv-2:#8B4A2E;
+  --mv-soft:rgba(166,94,63,.12);
+  --mv-gold:#A65E3F;
+  --mv-gold-2:#8B4A2E;
+  --mv-gold-soft:rgba(166,94,63,.13);
+}
+[data-theme="light"]{
+  --mv:#A65E3F;
+  --mv-2:#8B4A2E;
+  --mv-soft:rgba(166,94,63,.09);
+  --mv-gold:#A65E3F;
+  --mv-gold-2:#8B4A2E;
+  --mv-gold-soft:rgba(166,94,63,.12);
+}
+[data-theme="dark"]{
+  --mv:#D98A6B;
+  --mv-2:#C2714F;
+  --mv-soft:rgba(217,138,107,.14);
+  --mv-gold:#D98A6B;
+  --mv-gold-2:#C2714F;
+  --mv-gold-soft:rgba(217,138,107,.15);
+}
+
+/* --------------------------------------------------------------------------
+   1. 面包屑强化 + 明显「返回」按钮
+   -------------------------------------------------------------------------- */
+.breadcrumb{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:2px;
+  padding:14px 0 4px;
+  font-size:.84rem;
+  min-height:44px;
+}
+.breadcrumb a{ color:var(--text-secondary); font-weight:600; min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
+.breadcrumb a:hover{ color:var(--mv-gold); }
+.breadcrumb .sep{ margin:0 8px; color:var(--text-muted); }
+.breadcrumb .current{ color:var(--mv-gold); margin:0; font-weight:700; }
+.breadcrumb .crumb-cat{ color:var(--text-muted); }
+.mv-back{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  padding:0 16px;
+  margin-right:10px;
+  border:1px solid var(--mv-gold);
+  border-radius:8px;
+  color:var(--mv-gold);
+  background:var(--mv-gold-soft);
+  font-size:.84rem;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .18s,color .18s;
+}
+.mv-back:hover{ background:var(--mv-gold); color:#fff; }
+
+/* --------------------------------------------------------------------------
+   2. Hero：深底改为中性炭灰 + 陶土微点缀（保持固定浅色文字，符合深色容器守卫）
+   -------------------------------------------------------------------------- */
+.mv-hero{
+  background:linear-gradient(135deg,#22201e 0%,#2e2926 50%,#3b302a 100%);
+  border:1px solid rgba(255,255,255,.08);
+}
+.mv-hero::after{
+  background:
+    radial-gradient(circle at 18% 18%,rgba(255,255,255,.06),transparent 46%),
+    radial-gradient(circle at 82% 78%,rgba(166,94,63,.20),transparent 52%);
+}
+.mv-hero .mv-kicker{
+  color:#e8cfc2;
+  border-color:rgba(232,207,194,.38);
+}
+.mv-hero h1{ color:#f5f5f7; }
+.mv-hero p{ color:rgba(245,245,247,.82); }
+
+/* --------------------------------------------------------------------------
+   3. 数据概览：浅色小卡片，一排极简
+   -------------------------------------------------------------------------- */
+.mv-kpi{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin:18px 0 8px;
+}
+.mv-kpi-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 8px;
+  text-align:center;
+}
+.mv-kpi-num{ font-size:1.5rem; font-weight:800; color:var(--mv-gold); }
+.mv-kpi-label{ font-size:.76rem; color:var(--text-secondary); }
+
+/* --------------------------------------------------------------------------
+   4. 章节目录热区
+   -------------------------------------------------------------------------- */
+.mv-toc a{ min-height:44px; display:inline-flex; align-items:center; padding:8px 12px; }
+
+/* --------------------------------------------------------------------------
+   5. Tabs：统一按钮样式，热区 >=44px
+   -------------------------------------------------------------------------- */
+.mv-tabs{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.mv-tab{
+  font-family:inherit;
+  font-size:.9rem;
+  min-height:44px;
+  padding:0 20px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text-secondary);
+  cursor:pointer;
+  transition:all .18s;
+}
+.mv-tab:hover{ border-color:var(--mv-gold); color:var(--mv-gold); }
+.mv-tab.active{
+  background:var(--mv-gold);
+  border-color:var(--mv-gold);
+  color:#fff;
+  font-weight:700;
+}
+
+/* --------------------------------------------------------------------------
+   6. 阶段手风琴：折叠标题热区 >=44px，默认第一个展开由原 DOM open 决定，保持
+   -------------------------------------------------------------------------- */
+.mv-phase-group>summary{
+  min-height:52px;
+  padding:14px 16px;
+  font-size:.94rem;
+}
+.mv-phase-group>summary::before{ color:var(--mv-gold); }
+.mv-pg-no{ color:var(--mv-gold); }
+.mv-sec>summary{ min-height:48px; padding-top:10px; padding-bottom:10px; }
+
+/* --------------------------------------------------------------------------
+   7. 影剧卡片：左侧极简序号图标 / 中间片名+年份 / 右侧浅灰类型
+   -------------------------------------------------------------------------- */
+.mv-order{ gap:8px; }
+.mv-order li{
+  min-height:48px;
+  gap:10px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:3px solid var(--mv-gold);
+  border-radius:8px;
+  padding:9px 12px;
+  font-size:.88rem;
+}
+.mv-order li::before{
+  flex:0 0 24px;
+  height:24px;
+  color:#fff;
+  background:var(--mv-gold);
+  border-radius:50%;
+  font-size:.74rem;
+}
+.mv-order-t{ font-weight:700; }
+.mv-order-y{ font-size:.74rem; color:var(--text-muted); }
+.mv-order-p{
+  font-size:.7rem;
+  color:var(--text-muted);
+  background:var(--bg-secondary);
+  border:1px solid var(--border);
+  padding:2px 8px;
+  border-radius:999px;
+}
+
+/* 票房数字：原页面此处硬编码大红 #e23636，覆盖为陶土色 */
+.mv-bo-card .mv-bo-val{ color:var(--mv-gold); }
+
+/* --------------------------------------------------------------------------
+   8. 英雄档案卡：纯文字 + 陶土单色线条小图标 + 16px 内边距 + 8px 圆角
+      图标用现有 emoji 容器做「单色化」处理，不新增图片、不改文字数据
+   -------------------------------------------------------------------------- */
+#sec-hero .hero-grid{ gap:14px; }
+#sec-hero .hero-card{
+  padding:16px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  border-top:2px solid var(--mv-gold);
+  text-align:left;
+  align-items:stretch;
+  transition:border-color .2s,box-shadow .2s;
+}
+#sec-hero .hero-card:hover{ border-top-color:var(--mv-gold-2); box-shadow:var(--shadow-sm); }
+#sec-hero .hero-card.villain-card{ border-top-color:var(--mv-2); }
+#sec-hero .hero-avatar{
+  /* 陶土单色线条图标框：emoji 去色后以陶土描边，避免漫威多色高饱和 */
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  margin:0 0 8px;
+  font-size:1.3rem;
+  line-height:1;
+  border:1px solid var(--mv-gold);
+  border-radius:8px;
+  background:var(--mv-gold-soft);
+  filter:grayscale(1) sepia(1) saturate(2.2) hue-rotate(-12deg);
+}
+#sec-hero .hero-card h3{
+  font-size:1.16rem;
+  font-weight:700;
+  margin:0 0 8px;
+  color:var(--text);
+}
+#sec-hero .hero-info{ width:100%; }
+#sec-hero .hero-row{
+  font-size:.8rem;
+  line-height:1.6;
+  padding:5px 0;
+  border-top:1px dashed var(--border);
+  color:var(--text-secondary);
+}
+#sec-hero .hero-row .label{ color:var(--mv-gold); font-weight:700; min-width:44px; }
+
+/* --------------------------------------------------------------------------
+   9. 移动端：单列 / 横滑提示渐变遮罩 / 触控热区
+   -------------------------------------------------------------------------- */
+@media(max-width:992px){
+  .mv-kpi{ grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:576px){
+  .mv-hero{ padding:32px 18px 28px; }
+  .mv-order{ grid-template-columns:1fr; }
+  .mv-phase-group>summary{ min-height:52px; padding:12px; font-size:.9rem; }
+  .mv-pg-span{ display:none; }
+  .mv-back{ margin-right:6px; padding:0 12px; }
+
+  /* 英雄档案卡横向滑动 + 右缘白色渐变遮罩提示可继续右滑 */
+  #sec-hero .hero-grid{
+    display:flex;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    padding:2px 0 10px;
+    margin-bottom:8px;
+    scrollbar-width:none;
+    /* 右缘渐隐遮罩：提示右侧还有卡片可滑 */
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%);
+  }
+  #sec-hero .hero-grid::-webkit-scrollbar{ display:none; }
+  #sec-hero .hero-card{
+    flex:0 0 min(78vw,300px);
+    scroll-snap-align:start;
+    min-height:44px;
+  }
+}

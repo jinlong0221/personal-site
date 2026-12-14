@@ -89,79 +89,76 @@ MAKER_COLS = ['批发', '零售']
 #   例：2026年8月 比亚迪 快讯 433,384 辆 vs 终稿 432,684 辆；长安 快讯 57,092（预估）
 #   vs 终稿 75,788 辆 —— 差 1.9 万辆，混用即错误。
 #
-# 交叉验证记录（2026-11-23 核对，2026年10月终稿；终稿发布日 2026-11-09）：
-#   比亚迪 10月批发 482,610 辆 = 48.2610 万辆
+# 交叉验证记录（2026-12-14 核对，2026年11月终稿；终稿发布日 2026-12-08）：
+#   比亚迪 11月批发 492,587 辆 = 49.2587 万辆
 #       -> 与接口 charttype=2 组1 比亚迪 [0] 完全一致 ✓（偏差 0%）
-#   零跑   10月批发 103,025 辆 = 10.3025 万辆 -> 与接口零跑    [0] 一致 ✓
-#   特斯拉 10月批发  67,829 辆 =  6.7829 万辆 -> 与接口特斯拉中国 [0] 一致 ✓
+#   零跑   11月批发 110,813 辆 = 11.0813 万辆 -> 与接口零跑    [0] 一致 ✓
+#   特斯拉 11月批发  85,729 辆 =  8.5729 万辆 -> 与接口特斯拉中国 [0] 一致 ✓
 #   （比亚迪/零跑/特斯拉为纯新能源车企，故批发口径下两榜必然相等，可作锚点）
-#   批发榜十家经中国汽车流通协会（cada.cn 全文转载终稿）与新浪新闻两家
-#   独立来源逐位比对，全部一致 ✓
-#   零售榜十家经中国汽车流通协会与腾讯新闻（爱济南）两家独立来源逐位比对，全部一致 ✓
-#   ⚠️ 已排除 2026-11-04 的初步统计快报（官网标注初稿含预估，不可与终稿对比）：
-#      快报 新能源批发 180.7 万辆 / 零售 114.8 万辆 / 批发渗透率 68.6%；
-#      终稿 新能源批发 177.2 万辆 / 零售 110.9 万辆 / 批发渗透率 67.3% —— 混用即错。
-#   接口自洽性旁证：1-9月累计 + 10月 = 接口 1-10月累计，三家均精确相等
-#       比亚迪 3,075,784 + 482,610 = 3,558,394 ✓
-#       零跑     657,050 + 103,025 =   760,075 ✓
-#       特斯拉   743,060 +  67,829 =   810,889 ✓
+#   零售榜旁证：比亚迪接口 273,821 = 终稿 273,821 ✓；零跑接口 83,018 = 终稿 83,018 ✓
+#   批发榜十家经界面新闻与同花顺财经两家独立来源逐位比对，全部一致 ✓
+#   零售榜十家经红星新闻（网易转载）与界面新闻两家独立来源逐位比对，全部一致 ✓
+#   整体数据经四川广播电视台/21世纪经济报道/澎湃/经济观察报/腾讯新闻五源交叉确认 ✓
+#   ⚠️ 已排除 2026-12-02 的厂商批发销量快讯（官网标注初稿含预估，不可与终稿对比）：
+#      快讯 预估批发 185 万辆 / 比亚迪 493,087 辆 / 吉利 217,886 / 奇瑞 124,271 / 长安 123,537；
+#      终稿 新能源批发 188.2 万辆 / 比亚迪 492,587 / 吉利 217,886 / 奇瑞 124,348 / 长安 107,297 —— 混用即错。
 # ---------------------------------------------------------------------------
 NEV_MAKER_SNAPSHOT = {
-    'period': '2026年10月',
-    'verifiedOn': '2026-11-23',
+    'period': '2026年11月',
+    'verifiedOn': '2026-12-14',
     'unit': '辆',
     'autoFetched': False,
     'wholesale': {
         'title': '新能源乘用车厂商批发销量 TOP10',
         'caliber': '狭义乘用车批发销量（含出口，非终端交付）',
-        'sourceName': '中国汽车流通协会（转载乘联分会《2026年10月份全国乘用车市场分析》终稿）',
-        'sourceUrl': 'https://www.cada.cn/Trends/info_91_10597.html',
-        'extraSourceName': '新浪新闻',
-        'extraSourceUrl': 'http://www.sina.cn/news/detail/5363372455364848.html',
+        'sourceName': '乘联分会《2026年11月份全国乘用车市场分析》终稿（界面新闻转载）',
+        'sourceUrl': 'https://www.jiemian.com/article/15425673.html',
+        'extraSourceName': '同花顺财经（转载乘联分会终稿）',
+        'extraSourceUrl': 'https://news.10jqka.com.cn/field/20261208/682648481.shtml',
         'rows': [
-            {'rank': 1, 'name': '比亚迪汽车', 'units': 482610, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 2, 'name': '吉利汽车', 'units': 211240, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 3, 'name': '奇瑞汽车', 'units': 133890, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 4, 'name': '零跑汽车', 'units': 103025, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 5, 'name': '长安汽车', 'units': 99494, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 6, 'name': '上汽通用五菱', 'units': 97241, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 7, 'name': '上汽乘用车', 'units': 76479, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 8, 'name': '特斯拉汽车', 'units': 67829, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 9, 'name': '小鹏汽车', 'units': 50237, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 10, 'name': '小米汽车', 'units': 50168, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 1, 'name': '比亚迪汽车', 'units': 492587, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 2, 'name': '吉利汽车', 'units': 217886, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 3, 'name': '奇瑞汽车', 'units': 124348, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 4, 'name': '零跑汽车', 'units': 110813, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 5, 'name': '上汽通用五菱', 'units': 110674, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 6, 'name': '长安汽车', 'units': 107297, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 7, 'name': '特斯拉汽车', 'units': 85729, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 8, 'name': '上汽乘用车', 'units': 76299, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 9, 'name': '小鹏汽车', 'units': 60041, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 10, 'name': '长城汽车', 'units': 54177, 'cumulative': None, 'yoy': None, 'mom': None},
         ],
     },
     'retail': {
         'title': '新能源乘用车厂商零售销量 TOP10',
         'caliber': '国内零售口径（上牌/开票，不含出口）',
-        'sourceName': '中国汽车流通协会（转载乘联分会《2026年10月份全国乘用车市场分析》终稿）',
-        'sourceUrl': 'https://www.cada.cn/Trends/info_91_10597.html',
-        'extraSourceName': '腾讯新闻（爱济南）',
-        'extraSourceUrl': 'https://new.qq.com/rain/a/20261109V0ETHC00',
+        'sourceName': '乘联分会《2026年11月份全国乘用车市场分析》终稿（红星新闻转载）',
+        'sourceUrl': 'https://www.163.com/dy/article/LDLCPP6K051492T3.html',
+        'extraSourceName': '界面新闻（转载乘联分会终稿）',
+        'extraSourceUrl': 'https://www.jiemian.com/article/15425673.html',
         'rows': [
-            {'rank': 1, 'name': '比亚迪汽车', 'units': 250301, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 2, 'name': '吉利汽车', 'units': 131708, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 3, 'name': '零跑汽车', 'units': 83573, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 4, 'name': '长安汽车', 'units': 68925, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 5, 'name': '上汽通用五菱', 'units': 67696, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 6, 'name': '小米汽车', 'units': 50123, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 7, 'name': '奇瑞汽车', 'units': 44747, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 8, 'name': '上汽乘用车', 'units': 38881, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 9, 'name': '长城汽车', 'units': 37469, 'cumulative': None, 'yoy': None, 'mom': None},
-            {'rank': 10, 'name': '小鹏汽车', 'units': 36911, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 1, 'name': '比亚迪汽车', 'units': 273821, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 2, 'name': '吉利汽车', 'units': 135620, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 3, 'name': '零跑汽车', 'units': 83018, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 4, 'name': '上汽通用五菱', 'units': 69489, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 5, 'name': '长安汽车', 'units': 66452, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 6, 'name': '特斯拉汽车', 'units': 54591, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 7, 'name': '小米汽车', 'units': 51254, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 8, 'name': '上汽乘用车', 'units': 48532, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 9, 'name': '小鹏汽车', 'units': 46644, 'cumulative': None, 'yoy': None, 'mom': None},
+            {'rank': 10, 'name': '奇瑞汽车', 'units': 44300, 'cumulative': None, 'yoy': None, 'mom': None},
         ],
     },
     'notes': [
         '批发榜与零售榜成员差异很大，这是正常的：批发含出口，零售只算国内上牌。',
-        '本期数字全部取自乘联分会 2026-11-09 发布的《2026年10月份全国乘用车市场分析》终稿。'
-        '11月4日的初步统计快报（新能源批发 180.7 万辆、零售 114.8 万辆）为初稿预估口径，'
-        '官网明示不宜与终稿直接对比，与终稿也有明显出入（批发 180.7 vs 177.2 万辆），本站只用终稿。',
-        '10月新能源乘用车批发 177.2 万辆（同比 +9.8%、环比 +6.2%）、零售 110.9 万辆'
-        '（同比 -13.7%、环比 +2.3%），批发渗透率 67.3%、零售渗透率 67.5%，双创历史新高。'
-        '本页图表渗透率按接口明细算得 67.4% / 67.6%，与终稿差 0.1 个百分点属口径微调。',
-        '厂家排名变化：批发榜小鹏 50,237 辆、小米 50,168 辆仅差 69 辆，分列第九、第十，'
-        '长城（49,498 辆）落到第 11 位；零售榜小米 50,123 辆升至第六，长城 37,469 辆进榜第九，'
-        '鸿蒙智行（33,538 辆）退出前十。零跑是比亚迪之外唯一批发破 10 万辆的车企。',
+        '本期数字全部取自乘联分会 2026-12-08 发布的《2026年11月份全国乘用车市场分析》终稿。'
+        '12月2日发布的《厂商批发销量快讯》为初稿预估口径（预估批发 185 万辆、比亚迪 493,087 辆），'
+        '官网明示「初稿数据含预估，不宜与历史终稿直接对比」，与终稿也有出入，本站只用终稿。',
+        '11月新能源乘用车批发 188.2 万辆（同比 +10.1%、环比 +5.8%）、零售 124.6 万辆'
+        '（同比 -5.8%、环比 +11.8%），厂商批发渗透率 70.0%、零售渗透率 72.6%，双双突破七成并刷新历史新高，'
+        '其中零售渗透率为首次突破 70%。本页图表渗透率按接口明细算得 70.0% / 72.6%，与终稿一致。',
+        '厂家排名变化：批发榜前十门槛抬到 54,177 辆，小米（51,254 辆）退到第十一位；'
+        '零售榜特斯拉 54,591 辆升至第六，小米 51,254 辆第七，奇瑞 44,300 辆重回前十。'
+        '批发榜前六家均突破 10 万辆，比亚迪以 492,587 辆断层领先、约为第二名吉利的 2.26 倍。',
         '厂商「本年累计 / 同比 / 环比」未在该终稿中按厂商逐家披露，故一律留空显示为「—」，'
         '不做推算、也不用车企自报口径的数字顶替（两者统计口径不同，混用会失真）。',
     ],

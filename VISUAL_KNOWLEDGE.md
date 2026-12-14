@@ -47,6 +47,8 @@
 - **感知均匀色彩空间 OKLCH（2026-12-01 学）**：CSS Color 4 `oklch(L C H)` 的 `L` 是**感知亮度**（人眼实际感受），`C` 彩度、`H` 色相；相比 HSL 的数学量，OKLCH 同 `L` 值不同色相**看起来一样亮**，而 HSL 里「黄比蓝亮得多」。规范做法：做明暗主题调色板时固定 `L` 阶梯（表面 L≈15/20/28，正文 L≈90/80/70），只换 `H` 即得感知一致的配色，避免 HSL「黄亮蓝暗」失衡。本站 09-01 用 HSV hue 保持、只压明度校准昼白语义色，是同一目标的近似解；未来若系统化重构调色板，OKLCH 是更可靠工具。**与暖色红线互证**：判断某色在深底是否刺眼，须看「感知亮度 L + 彩度 C」组合——高 L + 高 C 暖色才刺眼，低彩度金（本站 `#C9A84C`≈`oklch(0.72 0.11 82)`）不刺眼。此条为知识储备，本站暂不改动。
 - **容器查询 `@container` / 组件级响应式（2026-12-08 学，MDN）**：媒体查询看**视口宽度**，容器查询看**元素所在容器的宽度**——同一组件放进窄侧栏或宽主区可各自适配，无需为每处摆放重复写 `@media` 断点。语法：先给父容器建查询上下文 `container-type:inline-size`（可选 `container-name:sidebar`，简写 `container:sidebar / inline-size`），再用 `@container (width > 700px){…}` 或 `@container sidebar (…)` 命中命名容器；容器查询长度单位 `cqw/cqh/cqi/cqb/cqmin/cqmax`（1% 容器对应尺寸），无可用容器时回退 `sv*`。**对本站的适用性**：`.lx-card`/`.lx-epick`/`.artist-card` 跨页复用于首页网格、子页卡片墙等不同宽度容器，容器查询可让同一套组件「窄容器自动堆叠、宽容器横排」，减少各页重复断点，是保持卡片跨页一致性的进阶工具。**⚠️ 关键坑**：`container-type:inline-size/size` 会给元素施加 layout/style/size containment，被约束元素**不能靠内容撑高**（intrinsic sizing 失效）→ 绝不可直接给需要内容撑高的 `.lx-card` 本身设 `container-type`，应设在其外层包装元素上；`inline-size` 只约束行向、比 `size` 安全。浏览器支持：主流现代浏览器自 2023 起全线支持，不支持时可回退 grid/flex + `@media`。此条为知识储备，本站当前用视口断点已稳定，暂不改动。
 
+- **`color-mix()` 函数生成主题色阶（2026-12-15 学，MDN / CSS Color 5）**：`color-mix(in <色彩空间>, <色A> <百分比>, <色B> <百分比>)` 按给定比例在指定色彩空间里混色返回新色；两色百分比和为 100%（只写一个则另一个 =100%−它，都不写各 50%），`p1+p2<100%` 时把剩余量当 `transparent` 混出半透明（故也常用来给任意色加透明度，如 `color-mix(in srgb, var(--gold) 15%, transparent)` 替掉硬编码 `rgba(201,168,76,.15)`）。**色彩空间选择是关键**：`oklch`/`oklab` 感知均匀、过渡不出「变灰/过暗」，适合做色阶与渐变；`srgb` 既不线性光也不感知均匀，混出的中间色往往偏暗发灰，只有在要匹配某设备行为时才用；`srgb-linear` 线性光适合模拟真实混光；要最大化保留彩度走 `oklch`（配 `shorter hue` 默认色相插值）。**对本站价值**：目前明暗双主题的语义色（`--gold-light`/`--orange` 等昼白深化值）是 09-01 手工逐一压明度算出来的，未来若要系统化生成「同色相 5 级表面/强调阶梯」，可用 `color-mix(in oklch, var(--accent-color) N%, white/black)` 少写硬编码、并天然跟随金主调；**⚠️ 关键坑**：① 默认插值空间是 `oklab`（不是 srgb），省略 `in …` 时结果与直觉的 sRGB 混色不同，务必显式声明；② `color-mix()` 不能把半透明色**变回全不透明**（要提 alpha 得用 CSS relative color）；③ 本站当前用固定 hex 已稳定且经对比度校准，此条为知识储备，替换前必须重新用探针复验对比度，勿直接批量改写。浏览器支持：2023-05 起主流全线可用（Baseline widely available）。
+
 ## 六、本站踩过的视觉坑（复盘池）
 
 - 首页分类卡/精选卡曾硬编码彩虹色破坏主调 → 已统一为 `--accent-color` 驱动（commit `b83c791` 前序审计）。
@@ -419,4 +421,23 @@
 - 已知接受项沿用 12-01 清单，另补 `#ffb380`（console dark scoped `--orange`）。
 - **已知误报（探针结构性，不计 P0/P1）**：① `a` 内联文本链接；② `input` label 关联 checkbox；③ `button.lx-hero-dot`(含 is-active) `::after` 透明命中区；④ `/join.html` `nav.join-mobile-nav` 离屏抽屉；⑤ `a#navClockLink`/`input#convLeap` 小控件；⑥ `a.obf-email`/`a.「obf-email」`/`a.lx-private-link` 内联链接。只看四类硬指标 + 导航遮挡。
 - 探针用 **`lx-probe2.mjs`**；6 视口 **2652** 组合基线沿用（本轮新值，覆盖 2628）。
+- `style.css?v=` 全站统一 **`20261122`**，下次仅在该值变更时跟进；根 `css/` 不再重建（09-24 起作废）。
+
+## 二十七、本周（2026-12-15）巡检结论速记
+
+- **规模**：`hugo --gc --cleanDestinationDir` 重建（fooocus v0.163.3 extended，可用未回退），`public/` 共 **221 个 HTML**（与 12-08 持平）；探针 **6 视口 × 2 主题 = 2652 组合**（实测 combos=2652 / pages=221，约 18.2 分钟），findings 2640。本地镜像 `lx_prep.py`（/tmp 临时脚本本轮惯例重建：通用正则 `<meta\b[^>]*Content-Security-Policy[^>]*>` 去 CSP 219 处、URL 重写 2734 处、绝对 URL 残留 3 处均为 changelog JSON 正文文本非资源引用；node 用 `which node` 实测路径；端口 8399 上轮孤儿进程 PID 1128 先 kill 回收）。static/public 的 style.css MD5 一致（92f00961…）。
+- **四类硬指标 + 导航遮挡（首轮即达标，零返修 P0/P1）**：docOverflow>1=0、祖先感知 over=0、大面积高饱和暖色 warm=0、JS 报错=0、goto 错误=0、fixed-nav 遮挡=0、zAnom=0 → **P0=P1=0** ✅。
+- **2640 findings = 既定 tinyTap 假阳性基线**：`a`(29827 内联文本链接 WCAG 2.5.8 豁免)+`a.obf-email`(2722)+`input`(180 label 关联 checkbox)+**`a.br-src-link`(138，文玩板正文来源内联链接，本周新细分)**+`button.lx-hero-dot`(48)+**`a#navWeather.nav-weather`(20，导航天气文字链，本周新细分)**+`a#navClockLink`(12)+`input#convLeap`(12)+`button.lx-hero-dot.is-active`(12)+`a.「obf-email」`(12)+`a.lx-private-link`(4)。两处新细分经上下文核对均为 `<a>` 内联文本链接（来源链接/导航文字链），属既有豁免类别、非新增真实缺陷；判定铁律不变：只看四类硬指标 + 导航遮挡。
+- **隐藏彩虹色静态深扫**：`static/*.html`(211) 内联 366 个唯一 hex；暖色高频项 `#c9a84c`(181 页金主调)、`#ff8c00`/`#ffb380`(console scope `--orange` 双主题值)、`#e0c97a`/`#d4af37`/`#a68a3c`(金/console scoped 金)、`#e74c3c`/`#f39c12`(语义红/促销橙) 等全部既定板级 token 或语义色——**连续 16 周无新增全局漂移色**。大面积暖色扫描 0 佐证非刺眼。
+- **配色/卡片/机制复验全绿**：`--accent-color`/`--gold`/`--cinnabar`/`--bg`/`--card`/`--border-color`/`--text-color` 7 核心 token `:root`+light 双定义；`.lx-card`(24)/`.lx-epick`(3)/`.artist-card`(2) 跨页一致；`.js .reveal`(5)/safe-area(19)/小按钮 `min-width:0`(25) `min-height:0`(3)/`html{accent-color}`(1)/`:focus-visible`(10) 全定义；`.lx-*` 唯一类 115。
+- **首页↔子页协调抽查**：about/tesla/console/zisha/chinajoy/marvel/travel/games/health-tea 等 10 页均含 fixed navbar + 国风印章元素；sheyang.html 为合并跳转中转页（meta refresh），无导航属正常、不计缺陷。
+- **实修缺陷**：无（本轮零返修，纯巩固 + 知识沉淀）。CSS 未改动。
+- **版本戳**：全站活引用 `style.css?v=` 统一 **`20261122`**（210 处，head.html + rss.xsl + static 全齐），无旧戳残留、无需对齐。
+- **知识储备增量**：第五节新增「`color-mix()` 函数生成主题色阶」（CSS Color 5，MDN 本轮实学：默认插值空间 `oklab` 须显式声明、`oklch` 保彩度、`srgb` 混色偏暗发灰、可替硬编码 `rgba()` 但不能半透明变全不透明；对本站双主题 token 系统化生成的潜在价值 + 对比度复验前置条件）；本节记录 2652 组合基线、两个 tinyTap 新细分（`a.br-src-link`/`a#navWeather`）判定。
+- 交付门槛：视觉层面 **P0=P1=0** ✅（连续 **17** 周达标：08-25 / 08-28 / 08-30 / 09-01 / 09-08 / 09-15 / 09-29 / 10-06 / 10-13 / 10-27 / 11-03 / 11-10 / 11-17 / 11-24 / 12-01 / 12-08 / **12-15**）。
+
+### 下次巡检可省步骤
+- 已知接受项沿用 12-08 清单；新增两个 tinyTap 假阳性细分 `a.br-src-link`(文玩来源链接)/`a#navWeather`(导航天气文字链)，均属内联文本链接豁免。
+- **已知误报（探针结构性，不计 P0/P1）**：① `a` 内联文本链接（含 obf-email / br-src-link / navWeather / navClockLink / lx-private-link 等变体）；② `input` label 关联 checkbox；③ `button.lx-hero-dot`(含 is-active) `::after` 透明命中区；④ `/join.html` `nav.join-mobile-nav` 离屏抽屉；⑤ `input#convLeap`。只看四类硬指标 + 导航遮挡。
+- 探针用 **`lx-probe2.mjs`**；6 视口 **2652** 组合基线沿用。`lx_prep.py` 为 /tmp 临时脚本每轮惯例丢失需重建；node 用 `which node` 路径勿硬编码。
 - `style.css?v=` 全站统一 **`20261122`**，下次仅在该值变更时跟进；根 `css/` 不再重建（09-24 起作废）。

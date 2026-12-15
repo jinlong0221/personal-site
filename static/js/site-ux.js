@@ -24,6 +24,9 @@
     if (/(^|\/)games\/[^/]+\.html$/.test(p) || /(^|\/)games\.html$/.test(p)) return 'game';
     if (/(^|\/)bracelet\/xingyue\.html$/.test(p) || /(^|\/)bracelet\.html$/.test(p)) return 'xingyue';
     if (/(^|\/)apple\.html$/.test(p)) return 'apple';
+    if (/(^|\/)marvel\.html$/.test(p)) return 'marvel';
+    if (/(^|\/)tesla\.html$/.test(p) || /\/tesla\//.test(p)) return 'tesla';
+    if (/(^|\/)zisha\.html$/.test(p) || /\/pages\/zisha\//.test(p)) return 'zisha';
     if (/(^|\/)calendar\.html$/.test(p)) return 'calendar';
     if (/(^|\/)ev-charge\.html$/.test(p)) return 'ev-charge';
     if (/(^|\/)tags?\.html$/.test(p)) return 'tag';

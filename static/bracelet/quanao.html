@@ -235,6 +235,8 @@ var _hmt = _hmt || [];
 
 <!-- PWA: 注册 Service Worker（离线阅读） -->
 <script src="/js/pwa-register.js?v=20260828" defer></script>
+<link href="../css/design-system.css?v=20261213" rel="stylesheet">
+<link href="../css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body>
 
@@ -458,7 +460,7 @@ var _hmt = _hmt || [];
         <picture>
 <source media="(max-width:600px)" srcset="../img/bracelet/xingyue-yue@480w.webp">
 <source media="(max-width:1000px)" srcset="../img/bracelet/xingyue-yue@768w.webp">
-<img data-lightbox data-caption="盘前 · 月面：新串底色青灰绿（阴皮色系），月眼清楚，星点细密。" src="../img/bracelet/xingyue-yue.webp" width="1024" height="1024" loading="lazy" decoding="async" alt="盘前实拍：新串底色青灰绿，珠面中央可见月眼，四周密布细星" data-rsp="1">
+<img data-lightbox data-caption="盘前 · 月面：新串底色青灰绿（阴皮色系），月眼清楚，星点细密。" src="../img/bracelet/xingyue-yue.webp" width="1024" height="1024" loading="eager" decoding="async" alt="盘前实拍：新串底色青灰绿，珠面中央可见月眼，四周密布细星" data-rsp="1" fetchpriority="high">
 </picture>
         <figcaption><strong>盘前 · 月面：</strong>底色青灰绿（属<strong>阴皮</strong>那一路），月眼清楚、星点细密。</figcaption>
       </figure>
@@ -645,6 +647,7 @@ var _hmt = _hmt || [];
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+<div class="footer-updated">最后更新：2026-12-02 · <a href="../changelog.html">查看更新日志</a></div>
 </footer>
 
 <script>
@@ -686,5 +689,6 @@ var _hmt = _hmt || [];
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="../js/page-reveal.js?v=20260923" defer></script>
 <script src="../js/site-live.js?v=20261025" defer></script>
+<script src="../js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

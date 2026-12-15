@@ -108,6 +108,8 @@ var _hmt = _hmt || [];
 
 <!-- PWA: 注册 Service Worker（离线阅读） -->
 <script src="/js/pwa-register.js?v=20260828" defer></script>
+<link href="css/design-system.css?v=20261213" rel="stylesheet">
+<link href="css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body>
 
@@ -251,7 +253,7 @@ var _hmt = _hmt || [];
     <div class="emoji-big"><picture>
 <source media="(max-width:600px)" srcset="img/consoles/dreamcast@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/dreamcast@768w.webp">
-<img width="800" height="388" src="img/consoles/dreamcast.webp" alt="品牌图标" style="width:56px;height:56px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.18);" loading="lazy" data-rsp="1">
+<img width="800" height="388" src="img/consoles/dreamcast.webp" alt="品牌图标" style="width:56px;height:56px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.18);" loading="lazy" data-rsp="1" decoding="async">
 </picture></div>
     <h1>世嘉 SEGA</h1>
 <p>1940年创立 · 2001年退出硬件 · 经典永存</p>
@@ -280,7 +282,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/sg1000@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/sg1000@768w.webp">
-<img width="800" height="483" src="img/consoles/sg1000.webp" alt="SG-1000" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="483" src="img/consoles/sg1000.webp" alt="SG-1000" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1" decoding="async">
 </picture>
       <div class="card-title">SG-1000</div>
       <div class="card-year">初代主机 · 与FC同年</div>
@@ -329,7 +331,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/dreamcast@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/dreamcast@768w.webp">
-<img width="800" height="388" src="img/consoles/dreamcast.webp" alt="Dreamcast" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="388" src="img/consoles/dreamcast.webp" alt="Dreamcast" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1" decoding="async">
 </picture>
       <div class="card-title">Dreamcast</div>
       <div class="card-year">最后的世嘉主机 · 在线先驱</div>
@@ -354,7 +356,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/game-gear@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/game-gear@768w.webp">
-<img width="800" height="485" src="img/consoles/game-gear.webp" alt="Game Gear" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="485" src="img/consoles/game-gear.webp" alt="Game Gear" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="eager" data-rsp="1" fetchpriority="high" decoding="async">
 </picture>
       <div class="card-title">Game Gear</div>
       <div class="card-year">彩色背光屏幕 · 电池杀手</div>
@@ -443,6 +445,7 @@ var _hmt = _hmt || [];
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+<div class="footer-updated">最后更新：2026-12-02 · <a href="changelog.html">查看更新日志</a></div>
 </footer>
 
 <script defer src="js/app.js?v=20261118"></script>
@@ -456,5 +459,6 @@ var _hmt = _hmt || [];
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="js/page-reveal.js?v=20260923" defer></script>
 <script src="js/site-live.js?v=20261025" defer></script>
+<script src="js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

@@ -195,6 +195,8 @@ var _hmt = _hmt || [];
 </script>
 <!-- PWA: 注册 Service Worker（离线阅读） -->
 <script src="/js/pwa-register.js?v=20260828" defer></script>
+<link href="css/design-system.css?v=20261213" rel="stylesheet">
+<link href="css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body>
 
@@ -363,7 +365,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/atari-2600@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/atari-2600@768w.webp">
-<img width="800" height="435" src="img/consoles/atari-2600.webp" alt="Atari 2600" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="435" src="img/consoles/atari-2600.webp" alt="Atari 2600" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1" decoding="async">
 </picture>
       <div class="card-title">Atari 2600</div>
       <div class="card-year">家用主机鼻祖 · 卡带革命</div>
@@ -379,7 +381,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/atari-5200@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/atari-5200@768w.webp">
-<img width="800" height="497" src="img/consoles/atari-5200.webp" alt="Atari 5200" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="497" src="img/consoles/atari-5200.webp" alt="Atari 5200" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="eager" data-rsp="1" fetchpriority="high" decoding="async">
 </picture>
       <div class="card-title">Atari 5200</div>
       <div class="card-year">失败的高端尝试</div>
@@ -395,7 +397,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/atari-7800@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/atari-7800@768w.webp">
-<img width="800" height="420" src="img/consoles/atari-7800.webp" alt="Atari 7800" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="420" src="img/consoles/atari-7800.webp" alt="Atari 7800" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1" decoding="async">
 </picture>
       <div class="card-title">Atari 7800</div>
       <div class="card-year">背水一战 · 为时已晚</div>
@@ -420,7 +422,7 @@ var _hmt = _hmt || [];
       <picture>
 <source media="(max-width:600px)" srcset="img/consoles/atari-lynx@480w.webp">
 <source media="(max-width:1000px)" srcset="img/consoles/atari-lynx@768w.webp">
-<img width="800" height="474" src="img/consoles/atari-lynx.webp" alt="Atari Lynx" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1">
+<img width="800" height="474" src="img/consoles/atari-lynx.webp" alt="Atari Lynx" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);float:right;margin-left:10px;margin-bottom:5px;" loading="lazy" data-rsp="1" decoding="async">
 </picture>
       <div class="card-title">Atari Lynx</div>
       <div class="card-year">彩色背光 · 技术领先</div>
@@ -498,6 +500,7 @@ var _hmt = _hmt || [];
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+<div class="footer-updated">最后更新：2026-12-02 · <a href="changelog.html">查看更新日志</a></div>
 </footer>
 
 <script defer src="js/app.js?v=20261118"></script>
@@ -511,5 +514,6 @@ var _hmt = _hmt || [];
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="js/page-reveal.js?v=20260923" defer></script>
 <script src="js/site-live.js?v=20261025" defer></script>
+<script src="js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

@@ -79,6 +79,8 @@ var _hmt = _hmt || [];
 </script>
 <!-- PWA: 注册 Service Worker（离线阅读） -->
 <script src="/js/pwa-register.js?v=20260828" defer></script>
+<link href="css/design-system.css?v=20261213" rel="stylesheet">
+<link href="css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body><style>.console-detail-hero { display: flex; gap: 40px; align-items: center; padding: 48px 0 32px; flex-wrap: wrap; }
 .console-detail-hero .image-side { flex: 0 0 380px; display: flex; align-items: center; justify-content: center; height: 340px; padding: 14px; background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, var(--bg-secondary) 100%); border-radius: 18px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
@@ -314,7 +316,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 </nav> 
 <main class="container" id="main-content" role="main">
   <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">游戏影游</span><span class="sep">›</span><a href="console.html">主机图鉴</a><span class="sep">›</span><span class="current">小霸王学习机</span></div>
-<div class="console-detail-hero"><div class="image-side"><img width="600" height="450" src="img/consoles/xiaobawang.webp" alt="小霸王学习机" loading="lazy"></div>
+<div class="console-detail-hero"><div class="image-side"><img width="600" height="450" src="img/consoles/xiaobawang.webp" alt="小霸王学习机" loading="eager" fetchpriority="high" decoding="async"></div>
 <div class="info-side"><div class="year-badge">1990年代</div><h1>小霸王学习机</h1>
 <div class="subtitle">中国一代人的集体记忆 · 「学习机」外壳实为游戏机</div>
 <div class="quick-stats"><div class="qs"><div class="qsv">数千万</div><div class="qsl">中国销量</div></div><div class="qs"><div class="qsv">FC兼容</div><div class="qsl">核心技术</div></div><div class="qs"><div class="qsv">键盘</div><div class="qsl">学习外设</div></div><div class="qs"><div class="qsv">¥200</div><div class="qsl">价格区间</div></div></div></div></div>
@@ -403,6 +405,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+<div class="footer-updated">最后更新：2026-12-02 · <a href="changelog.html">查看更新日志</a></div>
 </footer>
 
 <script defer src="js/app.js?v=20261118"></script>
@@ -416,5 +419,6 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="js/page-reveal.js?v=20260923" defer></script>
 <script src="js/site-live.js?v=20261025" defer></script>
+<script src="js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

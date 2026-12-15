@@ -154,6 +154,8 @@ body{margin:0;background:var(--zb-bg);color:var(--zb-t);font-family:-apple-syste
 <script src="/js/lightbox.js" defer></script>
 <!-- PWA: 注册 Service Worker（离线阅读） -->
 <script src="/js/pwa-register.js?v=20260828" defer></script>
+<link href="../../css/design-system.css?v=20261213" rel="stylesheet">
+<link href="../../css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body class="fab-safe">
     <nav class="navbar" role="navigation" aria-label="主导航">
@@ -298,7 +300,7 @@ body{margin:0;background:var(--zb-bg);color:var(--zb-t);font-family:-apple-syste
       <picture>
 <source media="(max-width:600px)" srcset="../../img/zisha/zisha_p25_0@480w.webp">
 <source media="(max-width:1000px)" srcset="../../img/zisha/zisha_p25_0@768w.webp">
-<img width="800" height="800" loading="lazy" decoding="async" src="../../img/zisha/zisha_p25_0.webp" alt="过桥扁腹" data-rsp="1">
+<img width="800" height="800" loading="eager" decoding="async" src="../../img/zisha/zisha_p25_0.webp" alt="过桥扁腹" data-rsp="1" fetchpriority="high">
 </picture>
     </div>
     <div class="detail-info">
@@ -354,7 +356,7 @@ function openLightbox(el){
   var src=el.querySelector('img').src;var alt=el.querySelector('img').alt||'紫砂作品详情图';
   var ov=document.createElement('div');
   ov.style='position:fixed;inset:0;background:rgba(0,0,0,0.93);z-index:9999;display:flex;justify-content:center;align-items:center;cursor:pointer';
-  ov.innerHTML='<img width="800" height="600" loading="lazy" src="'+src+'" alt="'+alt+'" style="max-width:90%;max-height:90vh;border-radius:8px;object-fit:contain;" />';
+  ov.innerHTML='<img width="800" height="600" loading="lazy" src="'+src+'" alt="'+alt+'" style="max-width:90%;max-height:90vh;border-radius:8px;object-fit:contain;" decoding="async" />';
   ov.onclick=function(){document.body.removeChild(ov);};
   document.body.appendChild(ov);
 }
@@ -456,6 +458,7 @@ function openLightbox(el){
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+<div class="footer-updated">最后更新：2026-12-02 · <a href="../../changelog.html">查看更新日志</a></div>
 </footer>
 
   
@@ -488,5 +491,6 @@ function openLightbox(el){
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="../../js/page-reveal.js?v=20260923" defer></script>
 <script src="../../js/site-live.js?v=20261025" defer></script>
+<script src="../../js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

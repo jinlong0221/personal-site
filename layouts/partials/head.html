@@ -267,6 +267,9 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--tx-3);font-size:.75r
 {{ $safeBottom := false }}
 {{ if or (eq .RelPermalink "/bookmarks.html") (eq .RelPermalink "/search.html") (eq .RelPermalink "/tag.html") (eq .RelPermalink "/tags.html") }}{{ $safeBottom = true }}{{ end }}
 {{ if $safeBottom }}<link rel="stylesheet" href="{{ .Site.BaseURL }}css/safe-bottom.css?v=20261215">{{ end }}
+<!-- 全站体验统一层（2026-12-15）：面包屑/搜索/焦点态/对比度/图片安全/卡片化/日历降级。
+     删除本行即可回滚；不改任何文案、栏目、链接与数据。 -->
+<link rel="stylesheet" href="{{ .Site.BaseURL }}css/site-ux.css?v=20261215">
 
 <!-- 百度统计（改为外链脚本：原内联写法被本站 strict CSP 的 script-src 无 'unsafe-inline' 拦截，统计长期失效；外链 https://hm.baidu.com 已在 CSP 放行名单内） -->
 <script async src="https://hm.baidu.com/hm.js?04913e92799dc86649938ea8f5eb4b78"></script>
@@ -306,3 +309,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--tx-3);font-size:.75r
 <script src="{{ .Site.BaseURL }}js/ext-link.js?v=20261026" defer></script>
 <script src="{{ .Site.BaseURL }}js/reading-progress.js?v=20261026" defer></script>
 <script src="{{ .Site.BaseURL }}js/home-feed-extra.js?v=20261026" defer></script>
+
+<!-- 全站体验统一层脚本：面包屑兜底 / 回到顶部见底避让 / 日历移动降级 / 横滑提示 /
+     页脚更新日志兜底 / 正文标签可点击 / 图片加载优先级。同源外链，绕开 strict CSP。 -->
+<script src="{{ .Site.BaseURL }}js/site-ux.js?v=20261215" defer></script>

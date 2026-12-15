@@ -362,6 +362,13 @@ jobs:
       # 因为 build_marvel / build_chinajoy / build_travel 等本地自动化会从 DONOR 重写
       # static/*.html，若不在此重新注入 <picture>，后续 CI 重建会把响应式包裹冲掉。
       # 本步幂等（已注入的跳过），重复跑无副作用，且无 Pillow 依赖（只套壳、不生成图）。
+      # 全站体验统一层（2026-12-15）：在所有生成器 / 注入器之后、响应式图片包裹之前重跑，
+      # 保证 build_ev_sales / build_marvel 等从 DONOR 重写页面时也不会冲掉
+      # site-ux.css / site-ux.js、面包屑兜底、页脚更新日志入口与图片尺寸/加载属性。
+      # 幂等；新增一行即上线，删除本步骤与两行资源引用即可回滚。
+      - name: Inject site UX layer (breadcrumb / image safety / footer update)
+        run: python3 scripts/site_ux_inject.py
+
       - name: Inject responsive <picture> into static pages
         run: python3 scripts/inject_responsive_img.py
 

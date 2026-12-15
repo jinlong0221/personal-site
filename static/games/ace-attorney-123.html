@@ -271,6 +271,8 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
 
 <!-- PWA: 注册 Service Worker（离线阅读） -->
 <script src="/js/pwa-register.js?v=20260828" defer></script>
+<link href="../css/design-system.css?v=20261213" rel="stylesheet">
+<link href="../css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body class="fab-safe">
 <nav class="navbar" role="navigation" aria-label="主导航">
@@ -430,7 +432,7 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
 <div class="detail-cover" data-lightbox data-caption="简体中文版实机画面：法庭上的「异议！」" data-src="../img/games/ace-attorney-123-cn-shot-01.webp"><picture>
 <source media="(max-width:600px)" srcset="../img/games/ace-attorney-123-cn-shot-01@480w.webp">
 <source media="(max-width:1000px)" srcset="../img/games/ace-attorney-123-cn-shot-01@768w.webp">
-<img width="1600" height="900" src="../img/games/ace-attorney-123-cn-shot-01.webp" alt="逆转裁判123 简体中文版实机画面：法庭上的「异议！」" fetchpriority="high" decoding="async" data-rsp="1">
+<img width="1600" height="900" src="../img/games/ace-attorney-123-cn-shot-01.webp" alt="逆转裁判123 简体中文版实机画面：法庭上的「异议！」" fetchpriority="high" decoding="async" data-rsp="1" loading="eager">
 </picture></div>
 <div class="game-title-wrap">
 <h1>逆转裁判 123</h1>
@@ -914,11 +916,12 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+<div class="footer-updated">最后更新：2026-12-02 · <a href="../changelog.html">查看更新日志</a></div>
 </footer>
 
 <script>
 (function(){var e=document.getElementById('navClock');if(e)e.textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});setInterval(function(){var e=document.getElementById('navClock');if(e)e.textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})},1000)})();
-function openLightbox(e){var s=e.querySelector?e.querySelector('img').src:e.src;var o=document.createElement('div');o.style='position:fixed;inset:0;background:rgba(0,0,0,0.93);z-index:9999;display:flex;justify-content:center;align-items:center;cursor:pointer';o.innerHTML='<img width="800" height="600" loading="lazy" src="'+s+'" alt="逆转裁判123 详情图" style="max-width:92%;max-height:92vh;border-radius:8px;object-fit:contain" />';o.onclick=function(){document.body.removeChild(o)};document.body.appendChild(o);}
+function openLightbox(e){var s=e.querySelector?e.querySelector('img').src:e.src;var o=document.createElement('div');o.style='position:fixed;inset:0;background:rgba(0,0,0,0.93);z-index:9999;display:flex;justify-content:center;align-items:center;cursor:pointer';o.innerHTML='<img width="800" height="600" loading="lazy" src="'+s+'" alt="逆转裁判123 详情图" style="max-width:92%;max-height:92vh;border-radius:8px;object-fit:contain" decoding="async" />';o.onclick=function(){document.body.removeChild(o)};document.body.appendChild(o);}
 </script>
 <script defer src="../js/search.js?v=20261026"></script>
 <script defer src="../js/share.js?v=20260825"></script>
@@ -950,5 +953,6 @@ function openLightbox(e){var s=e.querySelector?e.querySelector('img').src:e.src;
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="../js/page-reveal.js?v=20260923" defer></script>
 <script src="../js/site-live.js?v=20261025" defer></script>
+<script src="../js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

@@ -25,5 +25,11 @@
   <div class="footer-legal">
     如发现内容涉及侵权，请联系 <a class="obf-email" data-obf-user="799958000" data-obf-domain="qq.com" style="color:var(--email-green)">[email protected]</a>，我们会在核实后尽快处理。
   </div>
+  {{- $lm := .Lastmod -}}
+  {{- if $lm.IsZero }}{{ $lm = .Date }}{{ end -}}
+  {{- if $lm.IsZero }}{{ $lm = now }}{{ end -}}
+  <div class="footer-updated">
+    最后更新：{{ dateFormat "2006-01-02" $lm }} · <a href="{{ .Site.BaseURL }}changelog.html">查看更新日志</a>
+  </div>
 </footer>
 <script defer src="/js/obfuscate-email.js?v=20260901"></script>

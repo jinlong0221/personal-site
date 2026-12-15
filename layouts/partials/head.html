@@ -263,6 +263,10 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--tx-3);font-size:.75r
 <!-- 视觉优化层（2026-12-13）：中性基底 + 单一陶土强调色、首屏焦点收敛、今日更新卡片化、移动端适配。
      独立于 style.css，可整行删除回滚，不改动原样式表主体。 -->
 <link rel="stylesheet" href="{{ .Site.BaseURL }}css/visual-refine.css?v=20261213">
+<!-- 底部安全区：仅给悬浮「回到顶部」会压住页脚的少数页面引入（bookmarks/search/tag/tags） -->
+{{ $safeBottom := false }}
+{{ if or (eq .RelPermalink "/bookmarks.html") (eq .RelPermalink "/search.html") (eq .RelPermalink "/tag.html") (eq .RelPermalink "/tags.html") }}{{ $safeBottom = true }}{{ end }}
+{{ if $safeBottom }}<link rel="stylesheet" href="{{ .Site.BaseURL }}css/safe-bottom.css?v=20261215">{{ end }}
 
 <!-- 百度统计（改为外链脚本：原内联写法被本站 strict CSP 的 script-src 无 'unsafe-inline' 拦截，统计长期失效；外链 https://hm.baidu.com 已在 CSP 放行名单内） -->
 <script async src="https://hm.baidu.com/hm.js?04913e92799dc86649938ea8f5eb4b78"></script>

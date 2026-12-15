@@ -24,6 +24,7 @@
     if (/(^|\/)games\/[^/]+\.html$/.test(p) || /(^|\/)games\.html$/.test(p)) return 'game';
     if (/(^|\/)bracelet\/xingyue\.html$/.test(p) || /(^|\/)bracelet\.html$/.test(p)) return 'xingyue';
     if (/(^|\/)calendar\.html$/.test(p)) return 'calendar';
+    if (/(^|\/)ev-charge\.html$/.test(p)) return 'ev-charge';
     if (/(^|\/)tags?\.html$/.test(p)) return 'tag';
     return 'other';
   }

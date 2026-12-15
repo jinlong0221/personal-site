@@ -220,6 +220,9 @@ body[data-lx-page="game"] .detail-section h2{font-size:1.15rem;margin-bottom:var
 .cal-yearview{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:768px){.cal-yearview .year-grid{min-width:720px}}
 
+/* 高德地图组件注入的第三方 logo 无内在尺寸，给固定比例避免 CLS */
+body[data-lx-page="ev-charge"] img[src*="webapi.amap.com/theme"]{width:73px;height:20px;object-fit:contain}
+
 /* ---------- 11. 标签索引：分组云 + 筛选框 ---------- */
 .lx-tag-tools{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap;margin:var(--space-12) 0 var(--space-20)}
 .lx-tag-search{display:flex;align-items:center;gap:var(--space-8);font-size:.82rem;color:var(--color-text-secondary)}

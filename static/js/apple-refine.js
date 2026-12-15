@@ -79,13 +79,32 @@
   }
   [].slice.call(document.querySelectorAll('.ap-spec-tb, .ap-price-tb')).forEach(convertTable);
 
-  /* ===== 三、发售时间轴：标记两个关键日期为陶土色 ===== */
+  /* ===== 三、发售时间轴：按当前日期动态标记「已过 / 未到期」 ===== */
+  // 节点日期文本形如「9 月 18 日」「9 月 10 日 01:00（已举行）」，
+  // 本身不带年份；按当前年份构造，若节点比今天晚半年以上则判为上一年的秋季档期。
+  function parseTlDate(txt) {
+    var m = txt.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+    if (!m) return null;
+    var now = new Date();
+    var y = now.getFullYear();
+    var d = new Date(y, parseInt(m[1], 10) - 1, parseInt(m[2], 10));
+    if (d.getTime() - now.getTime() > 180 * 86400000) d.setFullYear(y - 1);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+  var tlToday = new Date();
+  tlToday.setHours(0, 0, 0, 0);
   [].slice.call(document.querySelectorAll('.ap-tl-item')).forEach(function (item) {
     var date = item.querySelector('.ap-tl-date');
     if (!date) return;
-    var t = textOf(date);
-    if (t.indexOf('9 月 18 日') > -1 || t.indexOf('10 月 23 日') > -1) {
-      item.classList.add('is-key');
+    // 清掉原页面写死的 done，状态完全交给当前日期计算
+    item.classList.remove('done', 'is-key');
+    var d = parseTlDate(textOf(date));
+    if (!d) return;
+    if (d.getTime() < tlToday.getTime()) {
+      item.classList.add('done');       // 已过：灰显
+    } else {
+      item.classList.add('is-key');     // 未到期：陶土高亮
     }
   });
 

@@ -226,6 +226,7 @@ body[data-lx-page="ev-charge"] img[src*="webapi.amap.com/theme"]{width:73px;heig
 /* ---------- 11. 标签索引：分组云 + 筛选框 ---------- */
 .lx-tag-tools{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap;margin:var(--space-12) 0 var(--space-20)}
 .lx-tag-search{display:flex;align-items:center;gap:var(--space-8);font-size:.82rem;color:var(--color-text-secondary)}
+.lx-tag-search span{white-space:nowrap}
 .lx-tag-search input{
   min-height:40px;min-width:180px;max-width:100%;
   padding:var(--space-8) var(--space-12);
@@ -247,6 +248,28 @@ body[data-lx-page="ev-charge"] img[src*="webapi.amap.com/theme"]{width:73px;heig
 /* ---------- 12. 页脚更新日志入口 ---------- */
 .footer-updated{margin-top:var(--space-10);font-size:.75rem;color:var(--color-text-muted)}
 .footer-updated a{color:var(--color-primary);margin-left:var(--space-6)}
+
+/* ---------- 12.5 页面特有色收敛：旧高饱和红 / 金 / 蓝改为陶土 ---------- */
+body[data-lx-page="console"] .qsv{color:var(--color-primary)}
+body[data-lx-page="console"] .year-badge{
+  background:var(--color-primary);
+  color:var(--color-on-primary);
+  border-radius:var(--space-6);
+}
+body[data-lx-page="apple"] .ahub-card[for="ahub-now"],
+body[data-lx-page="apple"] .ahub-card[for="ahub-hist"]{
+  --c:var(--color-primary);
+  --cf:var(--color-primary);
+}
+body[data-lx-page="apple"] .ahub-on #ahub-now:checked~.ahub-cards label[for="ahub-now"],
+body[data-lx-page="apple"] .ahub-on #ahub-hist:checked~.ahub-cards label[for="ahub-hist"]{
+  background:var(--color-primary);
+  border-color:var(--color-primary);
+}
+body[data-lx-page="apple"] .ahub-on #ahub-now:checked~.ahub-cards label[for="ahub-now"] :is(b,i,em,.ahub-go,.ahub-ico),
+body[data-lx-page="apple"] .ahub-on #ahub-hist:checked~.ahub-cards label[for="ahub-hist"] :is(b,i,em,.ahub-go,.ahub-ico){
+  color:var(--color-on-primary);
+}
 
 /* ---------- 13. 移动端微调：卡片内边距与搜索按钮形态 ---------- */
 @media(max-width:768px){

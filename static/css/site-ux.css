@@ -271,7 +271,19 @@ body[data-lx-page="calendar"] .tag.festival{color:var(--color-primary);backgroun
 body[data-lx-page="marvel"] .mv-stars{color:var(--color-primary)}
 body[data-lx-page="tesla"] .tag-blue,
 body[data-lx-page="tesla"] .price-badge{background:var(--color-primary-soft);border-color:var(--color-primary)}
-body[data-lx-page="other"] .cd-num{color:var(--color-primary)}
+body[data-lx-page="other"] .cd-num,
+body[data-lx-page="other"] .lx-node .cd-num,
+body[data-lx-page="other"] .lx-node.is-soon .cd-num{color:var(--color-primary)}
+/* console 内联红（#e60012）：导航链接 / 标题左边框 / 列表箭头 / 游戏年份 统一陶土 */
+body[data-lx-page="console"] .nav-prev-next a{color:var(--color-primary)}
+body[data-lx-page="console"] .detail-section h2{border-left-color:var(--color-primary)}
+body[data-lx-page="console"] .detail-section ul li::before{color:var(--color-primary)}
+body[data-lx-page="console"] .game-card .game-year{color:var(--color-primary)}
+/* marvel 票房卡淡红底 → 陶土淡底 */
+body[data-lx-page="marvel"] .mv-bo-card{
+  background:var(--color-primary-soft);
+  border-color:var(--color-primary);
+}
 body[data-lx-page="apple"] .ahub-card[for="ahub-now"],
 body[data-lx-page="apple"] .ahub-card[for="ahub-hist"]{
   --c:var(--color-primary);

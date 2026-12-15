@@ -42,6 +42,10 @@
   --tx-2:var(--color-text-secondary);
   --tx-3:var(--color-text-muted);
   --tag-hot:var(--color-primary);
+  --blue:var(--color-primary);
+  --blue-light:var(--color-primary);
+  --gold-soft:var(--color-primary-soft);
+  --cinnabar-soft:var(--color-primary-soft);
 }
 
 html[data-theme="light"]{
@@ -58,7 +62,8 @@ html[data-theme="light"]{
   --gold:var(--color-primary);
   --accent-color:var(--color-primary);
   --gold-light:#8A4A2E;
-  --blue-light:#286AA8;
+  --blue:var(--color-primary);
+  --blue-light:var(--color-primary);
   --red:#B4402E;
   --bg:#FAFAFA;
   --bg-secondary:#F2F2F0;
@@ -90,6 +95,8 @@ html[data-theme="dark"]{
   --gold:var(--color-primary);
   --accent-color:var(--color-primary);
   --gold-light:#E8A88D;
+  --blue:var(--color-primary);
+  --blue-light:var(--color-primary);
   --bg:#141414;
   --bg-secondary:#211C15;
   --card:#191510;
@@ -258,6 +265,11 @@ body[data-lx-page="console"] .year-badge{
   color:var(--color-on-primary);
   border-radius:var(--space-6);
 }
+body[data-lx-page="console"] .console-detail-hero .game-grid .game-year{color:var(--color-primary)}
+body[data-lx-page="calendar"] .tag.term{color:var(--color-primary-deep);background:var(--color-primary-soft)}
+body[data-lx-page="calendar"] .tag.festival{color:var(--color-primary);background:var(--color-primary-soft)}
+body[data-lx-page="marvel"] .mv-stars{color:var(--color-primary)}
+body[data-lx-page="other"] .cd-num{color:var(--color-primary)}
 body[data-lx-page="apple"] .ahub-card[for="ahub-now"],
 body[data-lx-page="apple"] .ahub-card[for="ahub-hist"]{
   --c:var(--color-primary);

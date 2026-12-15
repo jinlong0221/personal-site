@@ -186,3 +186,70 @@ html[data-theme="dark"]{
 @media(max-width:480px){
   .ap-year-head{gap:var(--space-6)}
 }
+
+/* ==========================================================================
+   八、图片完整显示修复
+   原页 .ap-prod-img / .ap-shot-img 用固定 height + img{max-height:100%}，
+   而 max-height 百分比在 flex 容器里对带内在宽高比的 img 失效，
+   图片按宽度撑高后向上溢出压住产品名。此处改为 aspect-ratio + object-fit:contain：
+   图片等比完整显示、不裁切、不溢出、不压字。
+   ========================================================================== */
+.ap-prod-img,
+.ap-shot-img{
+  display:block;              /* 脱离 flex，避免百分比高度解析异常 */
+  height:auto;                /* 覆盖原页固定 px 高度（含断点内定义） */
+  aspect-ratio:16 / 10;       /* 容器用宽高比撑出确定高度 */
+  overflow:hidden;
+  box-sizing:border-box;
+  padding:var(--space-12);
+}
+.ap-prod-img img,
+.ap-shot-img img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:none;            /* 撤销原页失效的 max-height:100% */
+  object-fit:contain;         /* 等比完整显示，绝不裁切主体 */
+  object-position:center;
+  margin:0 auto;
+  box-shadow:none;
+}
+/* 图库横滑：父级不截断，触控顺滑 */
+.ap-shots{overflow:visible}
+.ap-shots-track{
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ==========================================================================
+   九、悬浮按钮避让：本页降低视觉干扰，避免压住卡片内容
+   （本文件只被 apple.html 引入，作用范围天然限于本页）
+   ========================================================================== */
+body{padding-bottom:80px}
+.back-to-top{
+  bottom:var(--space-16);
+  opacity:.7;
+  transition:opacity .2s ease;
+}
+.back-to-top:hover{opacity:1}
+
+/* ==========================================================================
+   十、一眼看懂条形图：grid 改 flex，左标签固定不收缩、右条形自适应
+   ========================================================================== */
+.ap-bar-row{
+  display:flex;
+  align-items:center;
+  gap:var(--space-12);
+}
+.ap-bar-label{
+  flex:0 0 88px;              /* 固定宽、不收缩 */
+  min-width:0;
+  text-align:right;
+  line-height:1.35;
+}
+.ap-bar-track{
+  flex:1 1 auto;
+  min-width:0;                /* 关键：允许条形在窄屏收缩，不撑破容器 */
+}

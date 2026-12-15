@@ -542,6 +542,9 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 @media(max-width:640px){.ah-sec{margin-top:30px}.ah-lede{padding:12px 14px;font-size:.84rem}.ah-era-strip,.ah-gallery{grid-template-columns:repeat(2,1fr);gap:10px}.ah-era{padding:11px 11px 12px}.ah-era-n{font-size:.92rem;margin:5px 0 6px}.ah-era-d{font-size:.76rem}.ah-fig-cap{padding:8px 10px 9px;font-size:.72rem}.ah-fig-cap b{font-size:.8rem}.ah-ev{grid-template-columns:1fr;gap:1px}.ah-ev-d{padding-top:0}.ah-pick{grid-template-columns:repeat(2,1fr)}.ah-lt{font-size:1.06rem}.ah-tl{padding:14px 12px 4px 30px}.ah-tl::before{left:13px}.ah-gh{padding:10px 12px}.ah-ceo-row{grid-template-columns:1fr;gap:10px}.ah-ceo{display:grid;grid-template-columns:94px 1fr}.ah-ceo-img{aspect-ratio:1/1;padding:7px;border-right:1px solid var(--border)}.ah-ceo-b{padding:9px 12px 10px}.ah-ceo-n{font-size:.94rem}.ah-ceo-t{font-size:.71rem;margin-bottom:4px}.ah-ceo-b p{font-size:.77rem;line-height:1.58}.ah-note{margin:30px 0 8px;padding:13px 15px;font-size:.79rem;line-height:1.76}.ah-era-fig{margin:-11px -11px 11px;height:96px}.ah-panel-fig{height:180px}.ah-ev{grid-template-columns:1fr;gap:2px}.ah-ev-thumb,.ah-ev-tile{float:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 10px}.ah-ev-d{padding-top:0}}
 @media print{.ah-panel{display:block!important}.ah-tabbar,.ah-pick,.ah-r{display:none!important}.ah-group>*:not(summary){display:block!important}.ah-gh{background:none}}
 @media(prefers-reduced-motion:reduce){.ah-era,.ah-pk{transition:none}}</style>
+<!-- 视觉优化层：复用全局设计系统令牌与组件类；删除下面两行 link 与末尾一行 script 即可整体回滚 -->
+<link href="css/design-system.css?v=20261213" rel="stylesheet"/>
+<link href="css/apple-refine.css?v=20261215" rel="stylesheet"/>
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -3941,5 +3944,6 @@ var _hmt = _hmt || [];
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script defer="" src="js/page-reveal.js?v=20260923"></script>
 <script defer="" src="js/site-live.js?v=20261025"></script>
+<script defer="" src="js/apple-refine.js?v=20261215"></script>
 </body>
 </html>

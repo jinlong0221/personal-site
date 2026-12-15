@@ -221,6 +221,9 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .cj-card{padding:16px 15px}.cj-card-place{margin-left:0;width:100%;text-align:left}.cj-card-year{font-size:1.25rem}
 .cj-mile-list::before{left:52px}.cj-mile-year{flex:0 0 44px}.cj-mile::after{left:47px}
 .cj-bar-tip{display:none}.cj-card-img-wrap{margin:-16px -15px 12px;border-radius:14px 14px 0 0;aspect-ratio:320/200}}</style>
+<!-- 视觉优化层：复用全局设计系统令牌与组件类；删除下面两行 link 与末尾一行 script 即可整体回滚 -->
+<link rel="stylesheet" href="css/design-system.css?v=20261213">
+<link rel="stylesheet" href="css/chinajoy-refine.css?v=20261215">
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -415,7 +418,7 @@ var _hmt = _hmt || [];
   <section class="cj-sec">
     <h2 class="cj-sec-title">五个阶段，一部产业断代史</h2>
     <p class="cj-sec-sub">ChinaJoy 改口号的历史，差不多就是中国游戏产业换重心的历史。点击任一阶段可直接筛选下方档案。</p>
-    <div class="cj-era-grid">
+    <div class="cj-era-grid lx-ac-skip">
       <div class="cj-era-card" data-jump="start"><div class="cj-era-span">2004–2007</div><h3 class="cj-era-name">起步落沪</h3><p class="cj-era-desc">从北京到上海，韩流网游当道，国产逐步崛起</p></div>
       <div class="cj-era-card" data-jump="indus"><div class="cj-era-span">2008–2012</div><h3 class="cj-era-name">产业化</h3><p class="cj-era-desc">BTOB 落地、国内展品反超，展会变成产业平台</p></div>
       <div class="cj-era-card" data-jump="mobile"><div class="cj-era-span">2013–2016</div><h3 class="cj-era-name">移动泛娱乐</h3><p class="cj-era-desc">手游爆发，CAWAE 与 eSmart 让边界向动漫、硬件延伸</p></div>
@@ -432,7 +435,7 @@ var _hmt = _hmt || [];
     <div class="cj-filter">
       <div class="cj-search-wrap">
         <span class="cj-search-ico">🔍</span>
-        <input type="search" class="cj-search" id="cjSearch" placeholder="搜索届次、主题、游戏或厂商，例如：魔兽世界 / 暴雪 / 泛娱乐 / 2016" aria-label="搜索历届 ChinaJoy">
+        <input type="search" class="cj-search" id="cjSearch" placeholder="游戏名、厂商、主题、年份" aria-label="搜索历届 ChinaJoy">
         <button class="cj-search-clear" id="cjClear" aria-label="清空搜索">✕</button>
       </div>
       <div class="cj-chips">
@@ -1149,7 +1152,7 @@ var _hmt = _hmt || [];
   <section class="cj-sec">
     <h2 class="cj-sec-title">展会体系里程碑</h2>
     <p class="cj-sec-sub">从单一游戏展，到「游戏 + 动漫 + 硬件 + 潮玩」的综合数字娱乐平台。</p>
-    <ul class="cj-mile-list">
+    <ul class="cj-mile-list lx-ac-skip">
       <li class="cj-mile"><span class="cj-mile-year">2003</span><div class="cj-mile-body"><strong>筹备立项</strong><span>网络游戏成为中国数字内容产业中发展最蓬勃的领域，ChinaJoy 应运而生</span></div></li>
       <li class="cj-mile"><span class="cj-mile-year">2004.01</span><div class="cj-mile-body"><strong>首届开幕</strong><span>第一届 ChinaJoy 在北京展览馆举行，中国游戏第一次有了属于自己的产业盛会</span></div></li>
       <li class="cj-mile"><span class="cj-mile-year">2004.10</span><div class="cj-mile-body"><strong>永久落沪</strong><span>第二届移师上海新国际博览中心，此后永久落户上海</span></div></li>
@@ -1166,7 +1169,7 @@ var _hmt = _hmt || [];
   <section class="cj-sec">
     <h2 class="cj-sec-title">参展品牌名人堂</h2>
     <p class="cj-sec-sub">二十余年间在 ChinaJoy 留下过展台的部分代表性企业。</p>
-    <div class="cj-hall-grid">
+    <div class="cj-hall-grid lx-ac-skip">
       <div class="cj-hall-card" style="--hall:#4f46e5"><h3>国际主机与 3A</h3><div class="cj-tags"><span class="cj-tag cj-tag-hall">索尼 PlayStation</span><span class="cj-tag cj-tag-hall">暴雪娱乐</span><span class="cj-tag cj-tag-hall">世嘉</span><span class="cj-tag cj-tag-hall">KONAMI</span><span class="cj-tag cj-tag-hall">Square Enix</span><span class="cj-tag cj-tag-hall">育碧</span><span class="cj-tag cj-tag-hall">Electronic Arts</span><span class="cj-tag cj-tag-hall">万代南梦宫</span><span class="cj-tag cj-tag-hall">光荣</span><span class="cj-tag cj-tag-hall">Pocketpair</span></div></div>
       <div class="cj-hall-card" style="--hall:#c2410c"><h3>国内头部厂商</h3><div class="cj-tags"><span class="cj-tag cj-tag-hall">腾讯游戏</span><span class="cj-tag cj-tag-hall">网易游戏</span><span class="cj-tag cj-tag-hall">盛大 / 世纪华通</span><span class="cj-tag cj-tag-hall">完美世界</span><span class="cj-tag cj-tag-hall">巨人网络</span><span class="cj-tag cj-tag-hall">西山居 / 金山世游</span><span class="cj-tag cj-tag-hall">三七互娱</span><span class="cj-tag cj-tag-hall">第九城市</span><span class="cj-tag cj-tag-hall">恺英网络</span><span class="cj-tag cj-tag-hall">朝夕光年</span><span class="cj-tag cj-tag-hall">4399</span></div></div>
       <div class="cj-hall-card" style="--hall:#0f766e"><h3>硬件与科技</h3><div class="cj-tags"><span class="cj-tag cj-tag-hall">高通骁龙</span><span class="cj-tag cj-tag-hall">Intel</span><span class="cj-tag cj-tag-hall">AMD</span><span class="cj-tag cj-tag-hall">NVIDIA</span><span class="cj-tag cj-tag-hall">华为</span><span class="cj-tag cj-tag-hall">中国移动咪咕</span><span class="cj-tag cj-tag-hall">顺网科技</span><span class="cj-tag cj-tag-hall">TCL 华星</span><span class="cj-tag cj-tag-hall">宇树科技</span><span class="cj-tag cj-tag-hall">比亚迪</span></div></div>
@@ -1380,5 +1383,6 @@ if (typeof toggleHomeSection === 'undefined') {
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
 <script src="js/page-reveal.js?v=20260923" defer></script>
 <script src="js/site-live.js?v=20261025" defer></script>
+<script src="js/chinajoy-refine.js?v=20261215" defer></script>
 </body>
 </html>

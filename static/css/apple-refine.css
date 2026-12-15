@@ -1,0 +1,188 @@
+/* ==========================================================================
+   apple-refine.css — 苹果在售新品与发展史视觉优化
+   --------------------------------------------------------------------------
+   严格复用 design-system.css 令牌与组件类；只改样式/布局，不改文字数据。
+   回滚：删除 apple.html 里本文件与 design-system.css 的引入即可。
+   ========================================================================== */
+
+/* 覆盖本页旧金色令牌为全站陶土色（原页 :root/light/dark 都定义了 --gold） */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"]{
+  --gold:var(--color-primary);
+  --gold-light:var(--color-primary-deep);
+}
+.sec-title{border-left-color:var(--color-primary)}
+.ap-h3{border-left-color:var(--color-primary)}
+
+/* ===== 一、顶部概览条（浅灰） ===== */
+.ap-stats{position:relative}
+.ap-stats.is-overview{
+  max-width:none;
+  background:var(--color-bg-subtle);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  padding:var(--space-12);
+  margin-top:var(--space-16);
+}
+.ap-stats.is-overview .ap-stat{
+  background:transparent;
+  border:none;
+  border-right:1px solid var(--border-color-light);
+  border-radius:0;
+  padding:var(--space-8) var(--space-12);
+  text-align:center;
+}
+.ap-stats.is-overview .ap-stat:last-child{border-right:none}
+.ap-stats.is-overview .ap-stat b{color:var(--color-primary);font-size:1.1rem}
+.ap-stats.is-overview .ap-stat span{color:var(--color-text-muted)}
+
+/* ===== 二、在售新品卡片（复用 .ui-card） ===== */
+.ap-products{gap:18px}
+.ap-prod.ui-card{
+  border-radius:var(--border-radius-card);
+  border-color:var(--border-color-light);
+}
+.ap-prod.ui-card:hover{box-shadow:var(--shadow-card-hover)}
+.ap-prod-name{font-size:1.08rem;color:var(--color-text-main)}
+.ap-prod-name::before{background:var(--color-primary)}
+/* 起售价：陶土标签 */
+.ap-prod-price{
+  display:inline-flex;align-items:baseline;gap:var(--space-6);
+  margin-top:var(--space-8);
+  font-size:1.4rem;
+  color:var(--color-primary);
+  background:var(--color-primary-soft);
+  border:1px solid var(--color-primary);
+  border-radius:var(--space-8);
+  padding:var(--space-4) var(--space-12);
+  align-self:flex-start;
+}
+.ap-prod-price em{color:var(--color-primary-deep);font-size:.72rem}
+.ap-prod-badge{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary)}
+/* 三个看点：小圆点 + 浅灰细线分隔 */
+.ap-prod-pts{margin-top:var(--space-12)}
+.ap-prod-pts li{
+  color:var(--color-text-secondary);
+  border-bottom:1px solid var(--border-color-light);
+  padding-bottom:var(--space-8);
+  margin-bottom:var(--space-8);
+}
+.ap-prod-pts li:last-child{border-bottom:none;margin-bottom:0}
+.ap-prod-pts li::before{background:var(--color-primary)}
+.ap-prod-date{color:var(--color-text-muted);border-top-color:var(--border-color-light)}
+
+/* ===== 三、一眼看懂：三组条形图统一陶土色 ===== */
+.ap-bars{gap:var(--space-10)}
+.ap-bar-label{color:var(--color-text-secondary)}
+.ap-bar-track{background:var(--color-bg-subtle);border-color:var(--border-color-light)}
+.ap-bar-fill,
+.ap-bar-fill.blue,
+.ap-bar-fill.green{
+  background:var(--color-primary);
+  color:var(--color-on-primary);
+  border-radius:var(--space-6) 0 0 var(--space-6);
+}
+.ap-bars-note{color:var(--color-text-muted);font-size:.72rem;line-height:1.7}
+
+/* ===== 四、核心参数 & 国行价格：表格 → 属性行卡片 ===== */
+.ap-attr-list{display:flex;flex-direction:column;gap:var(--space-12)}
+.ap-attr-row.ui-card{padding:var(--space-12) var(--space-14);border-radius:var(--border-radius-card)}
+.ap-attr-label{
+  display:inline-flex;align-items:center;
+  color:var(--color-primary);
+  background:var(--color-primary-soft);
+  border:1px solid var(--color-primary);
+  border-radius:var(--space-6);
+  padding:var(--space-2) var(--space-10);
+  font-size:.74rem;font-weight:700;
+  margin-bottom:var(--space-8);
+}
+.ap-attr-vals{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-16)}
+.ap-attr-val{flex:1 1 160px;min-width:0;font-size:.82rem;color:var(--color-text-secondary);line-height:1.65}
+.ap-attr-val b{display:block;font-size:.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:var(--space-2)}
+.ap-attr-val.is-from{color:var(--color-primary);font-weight:700}
+.ap-attr-val.is-from b{color:var(--color-primary-deep)}
+
+/* ===== 五、每日自动更新：复用首页今日更新卡片样式 ===== */
+#hc-auto-news .news-item{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-16);
+  margin-bottom:var(--space-12);
+}
+#hc-auto-news .news-date{color:var(--color-text-muted);font-size:.72rem}
+#hc-auto-news .news-content .news-sum{
+  color:var(--color-text-secondary);
+  line-height:1.7;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
+}
+#hc-auto-news .news-content .news-sum a{color:var(--color-primary)}
+#hc-auto-news .news-tag{color:var(--color-primary);background:var(--color-primary-soft);border-radius:var(--space-6)}
+#hc-auto-news .news-more{color:var(--color-primary);min-height:44px}
+
+/* ===== 六、发售时间轴：陶土关键节点 + 灰色已过节点 ===== */
+.ap-timeline::before{background:linear-gradient(180deg,var(--color-primary-soft),var(--border-color-light))}
+.ap-tl-item::before{background:var(--color-text-muted);box-shadow:0 0 0 3px var(--color-bg-subtle)}
+.ap-tl-item.done::before{background:var(--color-bg-card);border:2px solid var(--color-text-muted)}
+.ap-tl-item.is-key::before{background:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}
+.ap-tl-date{color:var(--color-primary)}
+.ap-tl-item.done .ap-tl-date,
+.ap-tl-item:not(.is-key):not(.done) .ap-tl-date{color:var(--color-text-muted)}
+.ap-tl-item.is-key .ap-tl-date{color:var(--color-primary)}
+.ap-tl-txt{color:var(--color-text-secondary)}
+
+/* ===== 七、产品发展史：年份折叠时间轴（复用 .ui-accordion） ===== */
+.ap-year-timeline{
+  display:flex;flex-direction:column;gap:var(--space-12);
+  margin-top:var(--space-16);
+}
+.ap-year-item.ui-accordion{border-radius:var(--border-radius-card)}
+.ap-year-item > summary{min-height:44px}
+.ap-year-head{
+  display:flex;align-items:baseline;gap:var(--space-12);flex-wrap:wrap;
+}
+.ap-year-num{color:var(--color-primary);font-weight:800;font-size:1rem;font-variant-numeric:tabular-nums}
+.ap-year-gist{color:var(--color-text-secondary);font-size:.82rem;font-weight:500}
+.ap-year-count{
+  color:var(--color-text-muted);font-size:.7rem;
+  border:1px solid var(--border-color-light);border-radius:999px;padding:var(--space-2) var(--space-8);
+}
+.ap-year-panel{padding:var(--space-12) var(--space-16)}
+/* 年份轴：陶土圆点 + 垂直细线 */
+.ap-year-timeline{position:relative;padding-left:var(--space-20)}
+.ap-year-timeline::before{
+  content:'';position:absolute;left:var(--space-8);top:var(--space-16);bottom:var(--space-16);
+  width:2px;background:var(--color-primary-soft);
+}
+.ap-year-item::before{
+  content:'';position:absolute;left:calc(var(--space-20) * -1 + var(--space-5));top:var(--space-20);
+  width:10px;height:10px;border-radius:50%;
+  background:var(--color-primary);border:2px solid var(--color-bg-card);
+  box-shadow:0 0 0 2px var(--color-primary-soft);z-index:2;
+}
+.ap-year-item{position:relative}
+.ap-year-item .ah-ev-d{color:var(--color-primary)}
+.ap-year-item .ah-ev-t{color:var(--color-text-main)}
+
+/* ===== 断点：仅使用全站允许的 992/768/576/480 ===== */
+@media(max-width:992px){
+  .ap-attr-val{flex:1 1 45%}
+}
+@media(max-width:768px){
+  .ap-attr-vals{flex-direction:column;gap:var(--space-10)}
+  .ap-attr-val{flex:1 1 auto}
+  .ap-stats.is-overview .ap-stat{padding:var(--space-6)}
+  .ap-year-gist{font-size:.78rem}
+}
+@media(max-width:576px){
+  .ap-prod.ui-card{padding:var(--space-14)}
+  .ap-stats.is-overview .ap-stat b{font-size:.92rem}
+  .ap-stats.is-overview .ap-stat span{font-size:.64rem}
+  .ap-year-panel{padding:var(--space-8) var(--space-10)}
+}
+@media(max-width:480px){
+  .ap-year-head{gap:var(--space-6)}
+}

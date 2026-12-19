@@ -1,0 +1,209 @@
+/* ==========================================================================
+   visual-refine.css — 全站视觉/排版/间距/色彩/移动端 统一优化层（2026-12-13）
+   --------------------------------------------------------------------------
+   使用方式：在 head.html 中紧随 css/style.css 之后引入。
+   设计原则：可读性 > 一致性 > 装饰性。
+   边界：只改视觉，不改任何文案 / 栏目 / 链接 / 数据 / DOM 结构。
+   全部规则集中在本文件，回滚只需删除 head.html 的一行 <link> 即可。
+   说明：本层用变量重映射统一强调色与中性底色；原 style.css 主体保持不动。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 色彩：中性基底 + 单一强调色（紫砂陶土色）
+   深色主题用陶土浅版 #D98A6B 保证对比度；浅色主题用 #A65E3F。
+   链接 / 主按钮 / 关键标签统一走强调色，去掉蓝色链接与第二个红色强调。
+   -------------------------------------------------------------------------- */
+:root{
+  --gold:#D98A6B; --gold-light:#E8A88D; --gold-soft:rgba(217,138,107,.14);
+  --cinnabar:#D98A6B; --cinnabar-soft:rgba(217,138,107,.14);
+  --accent-color:#D98A6B; --blue-light:#D98A6B;
+  --bg:#141414; --bg-secondary:#1B1B1B; --card:#1E1E1E; --card-hover:#262626;
+  --text:#EDEDED; --text-secondary:#AAAAAA; --text-muted:#8C8C8C;
+  --tx:#EDEDED; --tx-2:#AAAAAA; --tx-3:#8C8C8C;
+  --border:#333333; --border-light:#2A2A2A; --border-subtle:#2E2E2E;
+  --rule:#333333; --rule-soft:#2A2A2A; --ink-3:#1E1E1E; --ink-4:#262626;
+  --nav-bg:rgba(20,20,20,.94);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.18);
+  --shadow-md:0 4px 16px rgba(0,0,0,.26);
+  --hairline:rgba(217,138,107,.20); --hairline-2:rgba(217,138,107,.42);
+  --glow-gold:rgba(217,138,107,.14);
+}
+html[data-theme="light"]{
+  --gold:#A65E3F; --gold-light:#8A4A2E; --gold-soft:rgba(166,94,63,.12);
+  --cinnabar:#A65E3F; --cinnabar-soft:rgba(166,94,63,.12);
+  --accent-color:#A65E3F; --blue-light:#A65E3F;
+  --bg:#F7F7F5; --bg-secondary:#F0F0EC; --card:#FFFFFF; --card-hover:#FAFAF8;
+  --text:#1F1F1F; --text-secondary:#666666; --text-muted:#8A8A8A;
+  --tx:#1F1F1F; --tx-2:#666666; --tx-3:#8A8A8A;
+  --border:#E3E3DE; --border-light:#EEEEEA; --border-subtle:#E8E8E3;
+  --rule:#E3E3DE; --rule-soft:#EEEEEA; --ink-3:#F3F3F0; --ink-4:#EDEDE9;
+  --nav-bg:rgba(247,247,245,.94);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 14px rgba(0,0,0,.08);
+  --hairline:rgba(166,94,63,.20); --hairline-2:rgba(166,94,63,.42);
+  --glow-gold:rgba(166,94,63,.12);
+}
+html[data-theme="dark"]{
+  --gold:#D98A6B; --gold-light:#E8A88D; --gold-soft:rgba(217,138,107,.14);
+  --cinnabar:#D98A6B; --cinnabar-soft:rgba(217,138,107,.14);
+  --accent-color:#D98A6B; --blue-light:#D98A6B;
+  --bg:#141414; --bg-secondary:#1B1B1B; --card:#1E1E1E; --card-hover:#262626;
+  --text:#EDEDED; --text-secondary:#AAAAAA; --text-muted:#8C8C8C;
+  --tx:#EDEDED; --tx-2:#AAAAAA; --tx-3:#8C8C8C;
+  --border:#333333; --border-light:#2A2A2A; --border-subtle:#2E2E2E;
+  --rule:#333333; --rule-soft:#2A2A2A; --ink-3:#1E1E1E; --ink-4:#262626;
+  --nav-bg:rgba(20,20,20,.94);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.18);
+  --shadow-md:0 4px 16px rgba(0,0,0,.26);
+  --hairline:rgba(217,138,107,.20); --hairline-2:rgba(217,138,107,.42);
+  --glow-gold:rgba(217,138,107,.14);
+}
+
+/* --------------------------------------------------------------------------
+   2. 排版与留白：正文系统字体、行高 1.7、段落限宽、区块留白
+   -------------------------------------------------------------------------- */
+body{ line-height:1.7; }
+/* 正文段落限宽约 70 字符，避免长行阅读疲劳（只作用于正文 <p>，不碰布局容器） */
+article p, .post-content p, .entry-content p, .article-body p,
+.content-body p, .og-body p, .an-excerpt, .lx-mh-sub{ max-width:70ch; }
+/* 区块间距：桌面 48-64px、移动 32-40px */
+.lx-mod{ margin:52px 0 12px; }
+.lx-vol{ margin-top:44px; }
+.lx-divider{ margin:48px 0; }
+
+/* --------------------------------------------------------------------------
+   3. 首屏焦点：收敛装饰、突出唯一主视觉（真实照片 hero 大图）
+   根因修复：印章 SVG 被拉伸到 >1000px、竖排标题高 900px，挤走 hero。
+   -------------------------------------------------------------------------- */
+.lx-masthead{ position:relative; padding:20px 0 10px; }
+.lx-mh-row{ display:flex; align-items:center; gap:20px; }
+/* 竖排书法刊名：从巨幅招牌收敛为刊名标识 */
+.lx-mh-title{ width:auto; height:clamp(150px,16vw,220px); flex:0 0 auto;
+  filter:none; }
+/* 朱砂印章：固定为点缀尺寸，去掉旋转/浮动动画 */
+.lx-mh-seal{ width:96px; height:96px; min-width:96px; min-height:96px;
+  position:absolute; right:2px; bottom:8px; transform:none; opacity:.9;
+  animation:none; }
+.lx-mh-meta{ flex:1; min-width:0; align-items:flex-end; text-align:right;
+  padding-top:0; gap:8px; }
+/* 副标题降为低对比小字，不再与主标题争抢注意力 */
+.lx-mh-sub{ font-size:13px; color:var(--text-secondary); line-height:1.7;
+  max-width:520px; }
+.lx-mh-date{ font-size:12px; color:var(--text-muted); }
+.lx-mh-solar{ font-size:11px; }
+.lx-mh-live{ font-size:11px; }
+
+/* 活体 chips：低对比小标签，点击区达 44px */
+.lx-vital{ padding:10px 0 4px; gap:8px; }
+.lx-vchip{ min-height:44px; padding:10px 14px; font-size:12.5px;
+  color:var(--text-secondary); border-radius:8px; }
+.lx-vchip b{ color:var(--text); font-weight:600; }
+
+/* Hero 主视觉：进入首屏、唯一大焦点；标题限行 + 与内容留白 */
+.lx-hero{ min-height:clamp(320px,40vw,440px); margin:16px 0 28px;
+  border-radius:12px; }
+.lx-hero-title{ display:-webkit-box; -webkit-box-orient:vertical;
+  -webkit-line-clamp:2; overflow:hidden; line-height:1.2;
+  margin:0 0 28px; }
+.lx-hero-sub{ margin:0 auto; line-height:1.7; }
+.lx-hero-body{ padding:28px 24px 56px; }
+.lx-hero-kicker{ margin-bottom:12px; }
+
+/* --------------------------------------------------------------------------
+   4. 栏目导航入口：统一卡片样式（浅边框 / 轻阴影 / 圆角 10px / 无 3D 花哨动画）
+   -------------------------------------------------------------------------- */
+.lx-card{ border-radius:10px; border:1px solid var(--border);
+  background:var(--card); box-shadow:var(--shadow-sm);
+  padding:18px 16px 16px; transition:border-color .2s ease, box-shadow .2s ease;
+  transform:none; }
+.lx-card:hover, .lx-card:active{ transform:none; box-shadow:var(--shadow-md);
+  border-color:var(--gold); }
+.lx-card h3{ font-size:16px; font-weight:600; }
+.lx-card p{ font-size:12px; line-height:1.65; min-height:0; }
+.lx-card-go{ color:var(--gold); }
+.lx-card:hover .lx-card-go{ color:var(--gold); }
+.lx-deck{ gap:16px; }
+.lx-vol-hd{ margin-bottom:16px; }
+.lx-vol-name{ font-size:clamp(20px,4vw,26px); }
+.lx-divider{ height:1px; }
+
+/* --------------------------------------------------------------------------
+   5. 今日更新：独立卡片、桌面单列居中 820px、层次清晰、可快速扫读
+   -------------------------------------------------------------------------- */
+.upd-grid{ display:grid; grid-template-columns:minmax(0,1fr);
+  max-width:820px; margin:0 auto; gap:22px; }
+.upd-card{ min-height:0; border-radius:10px; border:1px solid var(--border);
+  background:var(--card); box-shadow:var(--shadow-sm);
+  padding:18px 20px; gap:10px; cursor:pointer;
+  transition:border-color .2s ease, box-shadow .2s ease; transform:none; }
+.upd-card:hover, .upd-card:focus-visible{ transform:none;
+  border-color:var(--gold); box-shadow:var(--shadow-md); outline:0; }
+/* 来源/板块：加粗、深色、略大，作为扫读第一层 */
+.upd-board{ font-size:.82rem; font-weight:700; color:var(--text);
+  border:1px solid var(--gold); border-radius:6px; padding:2px 9px; }
+/* 时间：小字浅灰 */
+.upd-date{ font-size:.72rem; color:var(--text-muted); }
+/* 摘要：常规字重、浅灰、最多 4 行；首行加粗变深=可先扫标题 */
+.upd-sum{ font-size:.88rem; font-weight:400; color:var(--text-secondary);
+  line-height:1.65; -webkit-line-clamp:4; max-width:none; }
+.upd-sum::first-line{ font-weight:700; color:var(--text); }
+/* 阅读原文：统一文字链接，点击区 ≥44px */
+.upd-link{ margin-top:2px; min-height:44px; font-size:.8rem;
+  color:var(--gold); font-weight:600; }
+.upd-link:hover{ color:var(--gold); }
+
+/* 热门精选沿用同一套卡片框架 */
+.hot-grid{ max-width:820px; margin:0 auto; gap:22px; }
+.hot-card{ border-radius:10px; box-shadow:var(--shadow-sm); }
+
+/* --------------------------------------------------------------------------
+   6. 按钮 / 链接统一：主按钮圆角 8px、内边距 10px 16px；次按钮描边
+   -------------------------------------------------------------------------- */
+.btn, .btn-home, a.btn, button.btn{ border-radius:8px; padding:10px 16px;
+  min-height:44px; }
+a{ color:var(--gold); }
+a:hover{ color:var(--gold-light); }
+:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* --------------------------------------------------------------------------
+   7. 减少装饰动画与重阴影：去掉卡片 3D 倾斜 / 浮动 / 脉冲扩散
+   -------------------------------------------------------------------------- */
+.card, .tile, .section-card, .lx-card, .upd-card, .hot-card, .sheyang-card,
+.seo-rel-card{ box-shadow:var(--shadow-sm);
+  transition:box-shadow .2s ease, border-color .2s ease; }
+.card:hover, .tile:hover, .section-card:hover, .lx-card:hover, .upd-card:hover,
+.hot-card:hover{ transform:none; box-shadow:var(--shadow-md); }
+.lx-pulse::after{ animation:none; }
+[class*="float"]{ animation:none; }
+
+/* --------------------------------------------------------------------------
+   8. 移动端适配：无横向溢出、标题≤3行、卡片内边距/间距收紧、点击区≥44px
+   -------------------------------------------------------------------------- */
+@media (max-width:768px){
+  html, body{ overflow-x:clip; }
+  .lx-wrap, .container{ padding:0 14px; }
+  .lx-masthead{ padding:14px 0 8px; }
+  .lx-mh-row{ gap:12px; }
+  .lx-mh-title{ height:clamp(120px,30vw,168px); }
+  /* 印章改为静态右对齐，避免遮挡右下角状态标签（可读性优先） */
+  .lx-mh-seal{ position:static; display:block; width:48px; height:48px;
+    min-width:48px; min-height:48px; margin:6px 0 0 auto;
+    bottom:auto; right:auto; transform:none; }
+  .lx-mh-sub{ font-size:12.5px; max-width:100%; }
+  .lx-hero{ min-height:300px; margin:14px 0 24px; }
+  .lx-hero-title{ -webkit-line-clamp:3; font-size:clamp(24px,7vw,32px);
+    margin-bottom:24px; }
+  .lx-hero-body{ padding:22px 18px 52px; }
+  .lx-mod{ margin:36px 0 10px; }
+  .lx-vol{ margin-top:32px; }
+  .lx-divider{ margin:32px 0; }
+  .upd-grid{ grid-template-columns:minmax(0,1fr); gap:18px; }
+  .upd-card{ padding:15px 16px; }
+  .upd-sum{ -webkit-line-clamp:3; font-size:.86rem; }
+  .upd-link{ min-height:44px; }
+  .lx-card{ padding:15px 14px 14px; }
+  /* 所有可点击链接/按钮的触控高度 */
+  .lx-vchip, .upd-link, .btn, .btn-home, a.btn, button.btn,
+  .an-link, .lx-card-go{ min-height:44px; }
+  .lx-private-link{ min-height:44px; display:inline-flex; align-items:center; }
+}

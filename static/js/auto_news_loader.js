@@ -183,6 +183,12 @@
             if (!document.hidden) paintUpd();
           });
         }
+        // FSD 页「中国落地现状」状态卡日期也跟随 JSON 的 updated，避免正文写死冻结。
+        // 只对带 cnStatusDate 的页面生效（目前仅 FSD 页有），其余板块不受影响。
+        var cnStatusEl = document.getElementById('cnStatusDate');
+        if (cnStatusEl && data.updated) {
+          cnStatusEl.textContent = '状态更新：' + data.updated;
+        }
         if (!data.news || data.news.length === 0) return;
         if (countEl) countEl.textContent = data.news.length + '条';
         renderNews(container, data.news);

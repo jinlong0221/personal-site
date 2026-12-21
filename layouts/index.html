@@ -1,6 +1,25 @@
 {{ define "main" }}
 <!-- 无障碍/SEO：屏幕阅读器可读的 h1 -->
 <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">龙兄知识库 · 紫砂 · 特斯拉 · 主机图鉴 · 漫威</h1>
+<!-- DEEP-FEATURES CSS START：深度读卡区作用域样式（只作用于 #deep-features，复用现有陶土变量，不动全局卡片） -->
+<style>
+#deep-features{margin-top:26px}
+#deep-features .lx-deck{gap:13px}
+/* 深度卡比普通卡更大、留白更多，强调"常驻深度内容"，但不换配色/不新增视觉体系 */
+#deep-features .lx-deep-card{flex:0 0 88%;padding:20px 18px 16px}
+#deep-features .lx-deep-card h3{font-size:1.06rem}
+#deep-features .lx-deep-card p{font-size:.9rem;line-height:1.6}
+/* 移动端(<600px)：单列、卡片占满宽，避免挤爆首屏（默认横滑 72%，这里改单列堆叠） */
+@media (max-width:599px){
+  #deep-features .lx-deck{display:grid;grid-template-columns:1fr;overflow:visible;padding-bottom:0;gap:12px}
+  #deep-features .lx-deep-card{flex:none;width:100%}
+}
+/* 600-767px：双列（沿用全局规则，这里只微调卡宽） */
+@media (min-width:600px) and (max-width:767px){
+  #deep-features .lx-deep-card{flex:none;width:auto}
+}
+</style>
+<!-- DEEP-FEATURES CSS END -->
 
 <div class="lx-wrap">
 
@@ -85,6 +104,47 @@
       <div class="upd-card" style="grid-column:1/-1"><div class="upd-sum">正在加载各板块最新动态…</div></div>
     </div>
   </section>
+
+  <!-- DEEP-FEATURES START：深度内容常驻卡（4 板块，复用 lx-vol/lx-card 现有样式与陶土变量，不重复紫砂大图） -->
+  <section class="lx-vol lx-deep" id="deep-features" aria-label="深度内容精选" data-ac data-ac-body=".lx-deck" data-ac-items=".lx-card" data-ac-head=".lx-vol-hd" data-ac-default="open">
+    <div class="lx-vol-hd">
+      <span class="lx-vol-no">✦</span>
+      <span class="lx-vol-name lx-brush">深度读</span>
+      <span class="lx-vol-line"></span>
+      <span class="lx-vol-en">DEEP READS</span>
+    </div>
+    <div class="lx-deck">
+      <a class="lx-card lx-deep-card" href="zisha.html" title="砂 · 紫砂器物">
+        <span class="lx-card-top"></span>
+        <svg class="lx-seal lx-card-seal lx-seal-sm" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="46" fill="currentColor" text-anchor="middle" dominant-baseline="middle">砂</text></svg>
+        <div class="lx-card-ico"><svg width="30" height="30" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="32" cy="20" rx="10" ry="4"/><path d="M22 20v12c0 2.2 4.5 4 10 4s10-1.8 10-4V20"/><path d="M22 32c0 2.2 4.5 4 10 4s10-1.8 10-4v8"/><ellipse cx="32" cy="44" rx="10" ry="4"/></svg></div>
+        <h3>紫砂器物</h3><p>泥料 · 明针 · 窑火，读懂一把好壶的门道</p>
+        <div class="lx-card-ft"><span class="lx-card-src">深度长读</span><span class="lx-card-go">阅 读 ❯</span></div>
+      </a>
+      <a class="lx-card lx-deep-card" href="bracelet.html" title="玩 · 文玩鉴赏">
+        <span class="lx-card-top"></span>
+        <svg class="lx-seal lx-card-seal lx-seal-sm" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="46" fill="currentColor" text-anchor="middle" dominant-baseline="middle">玩</text></svg>
+        <div class="lx-card-ico"><svg width="30" height="30" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="12"/><circle cx="32" cy="12" r="3" fill="currentColor"/><circle cx="49" cy="22" r="3" fill="currentColor"/><circle cx="15" cy="42" r="3" fill="currentColor"/></svg></div>
+        <h3>文玩鉴赏</h3><p>材质养护 · 真假分辨 · 尺寸参考</p>
+        <div class="lx-card-ft"><span class="lx-card-src">深度长读</span><span class="lx-card-go">阅 读 ❯</span></div>
+      </a>
+      <a class="lx-card lx-deep-card" href="tesla.html" title="特 · 特斯拉用车干货">
+        <span class="lx-card-top"></span>
+        <svg class="lx-seal lx-card-seal lx-seal-sm" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="46" fill="currentColor" text-anchor="middle" dominant-baseline="middle">特</text></svg>
+        <div class="lx-card-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+        <h3>特斯拉用车</h3><p>充电 · 保养 · FSD 进展，实测避坑</p>
+        <div class="lx-card-ft"><span class="lx-card-src">深度长读</span><span class="lx-card-go">阅 读 ❯</span></div>
+      </a>
+      <a class="lx-card lx-deep-card" href="herbs.html" title="药 · 中药材香料">
+        <span class="lx-card-top"></span>
+        <svg class="lx-seal lx-card-seal lx-seal-sm" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="7" fill="none" stroke="currentColor" stroke-width="8"/><text class="lx-brush" x="50" y="53" font-size="46" fill="currentColor" text-anchor="middle" dominant-baseline="middle">药</text></svg>
+        <div class="lx-card-ico"><svg width="30" height="30" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M32 54V20"/><path d="M32 34c-8 0-14-6-14-14 8 0 14 6 14 14z"/><path d="M32 42c8 0 14-6 14-14-8 0-14 6-14 14z"/></svg></div>
+        <h3>中药材香料</h3><p>性味 · 鉴别 · 配伍，实测科普</p>
+        <div class="lx-card-ft"><span class="lx-card-src">深度长读</span><span class="lx-card-go">阅 读 ❯</span></div>
+      </a>
+    </div>
+  </section>
+  <!-- DEEP-FEATURES END -->
 
   <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">全站栏目</h2>
 

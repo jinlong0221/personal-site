@@ -187,6 +187,9 @@
   .lx-sign{ position:fixed; z-index:5; left:50%; transform:translateX(-50%); bottom:calc(max(26px,env(safe-area-inset-bottom)) + 4px);
     font-size:10px; letter-spacing:.24em; color:rgba(200,218,244,.3); pointer-events:none; }
   .lx-sign a{ color:inherit; text-decoration:none; }
+  /* 无障碍骨架：全屏沉浸页不显示，但保留语义供读屏与站点骨架审计 */
+  .xm-a11y{ position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   /* 全屏时隐藏一切 HUD 与导航，只留一个极小的退出按钮由浏览器接管 */
   @media (max-width:560px){ .skin{ right:10px; top:78px; } .skin button{ width:30px;height:30px;font-size:13px } }
 
@@ -271,5 +274,12 @@
 <script src="js/christmas-tree.js?v=20261222"></script>
 
 <script src="js/christmas-tree-skin.js?v=20261222"></script>
+
+<!-- 站点骨架（全屏页视觉隐藏，供读屏与一致性审计） -->
+<div class="xm-a11y">
+  <nav class="breadcrumb" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">生活工具</span><span class="sep">›</span><span class="current">3D 手势圣诞树</span></nav>
+  <div class="page-meta"><p>基于 MIT 开源项目改造，three.js 与 MediaPipe 均本地化，照片只在本机处理，不上传。</p></div>
+  <footer role="contentinfo"><p>内容采用 CC BY-NC 4.0 许可；核心代码 MIT（详见 vendor/christmas-tree/LICENSE）。</p></footer>
+</div>
 </body>
 </html>

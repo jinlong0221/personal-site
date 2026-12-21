@@ -14,23 +14,23 @@
 
   /* ===== 一、实拍视频：静态高清封面 + 失败优雅降级 ===== */
   var VIDEO_POSTER = {
-    grassland: 'photo/grass-1.jpg',
-    'green-valley': 'photo/grass-3.jpg',
-    'ocean-waves': 'photo/wave-1.jpg',
-    'sea-foam': 'photo/wave-4.jpg',
-    'snow-peaks': 'photo/snow-1.jpg',
-    'snow-field': 'photo/snow-3.jpg',
-    'city-night': 'photo/star-1.jpg',
-    'city-lights': 'photo/star-4.jpg',
-    'starry-night': 'photo/star-2.jpg',
-    'milky-way': 'photo/star-3.jpg',
-    'night-clouds': 'photo/aurora-1.jpg',
-    'star-trails': 'photo/aurora-3.jpg',
-    'cat-lick': 'photo/grass-4.jpg',
-    'dog-tongue': 'photo/grass-2.jpg',
-    'dog-pomeranian': 'photo/grass-4.jpg'
+    grassland: 'photo/grass-1.webp',
+    'green-valley': 'photo/grass-3.webp',
+    'ocean-waves': 'photo/wave-1.webp',
+    'sea-foam': 'photo/wave-4.webp',
+    'snow-peaks': 'photo/snow-1.webp',
+    'snow-field': 'photo/snow-3.webp',
+    'city-night': 'photo/star-1.webp',
+    'city-lights': 'photo/star-4.webp',
+    'starry-night': 'photo/star-2.webp',
+    'milky-way': 'photo/star-3.webp',
+    'night-clouds': 'photo/aurora-1.webp',
+    'star-trails': 'photo/aurora-3.webp',
+    'cat-lick': 'photo/grass-4.webp',
+    'dog-tongue': 'photo/grass-2.webp',
+    'dog-pomeranian': 'photo/grass-4.webp'
   };
-  var DEFAULT_POSTER = 'photo/grass-1.jpg';
+  var DEFAULT_POSTER = 'photo/grass-1.webp';
   var video = $('svVideo');
   var videoBox = video ? video.parentNode : null;
 

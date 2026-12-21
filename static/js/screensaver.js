@@ -24,13 +24,13 @@
   var WORLD_DATA = window.LX_WORLD_TZ || { groups: [], totalZones: 0, totalGroups: 0 };
   // 24 张 Pexels 免费授权风景照片（1920x1080，同源），Ken Burns 轮播
   var PHOTOS = [
-    'photo/aurora-1.jpg','photo/aurora-2.jpg','photo/aurora-3.jpg','photo/aurora-4.jpg',
-    'photo/aurora-5.jpg','photo/aurora-6.jpg','photo/aurora-7.jpg',
-    'photo/grass-1.jpg','photo/grass-2.jpg','photo/grass-3.jpg','photo/grass-4.jpg',
-    'photo/snow-1.jpg','photo/snow-3.jpg',
-    'photo/star-1.jpg','photo/star-2.jpg','photo/star-3.jpg','photo/star-4.jpg',
-    'photo/wave-1.jpg','photo/wave-2.jpg','photo/wave-3.jpg','photo/wave-4.jpg',
-    'photo/wave-5.jpg','photo/wave-6.jpg','photo/wave-7.jpg'
+    'photo/aurora-1.webp','photo/aurora-2.webp','photo/aurora-3.webp','photo/aurora-4.webp',
+    'photo/aurora-5.webp','photo/aurora-6.webp','photo/aurora-7.webp',
+    'photo/grass-1.webp','photo/grass-2.webp','photo/grass-3.webp','photo/grass-4.webp',
+    'photo/snow-1.webp','photo/snow-3.webp',
+    'photo/star-1.webp','photo/star-2.webp','photo/star-3.webp','photo/star-4.webp',
+    'photo/wave-1.webp','photo/wave-2.webp','photo/wave-3.webp','photo/wave-4.webp',
+    'photo/wave-5.webp','photo/wave-6.webp','photo/wave-7.webp'
   ];
   var PHOTO_MS = 5000; // 每张停留 5 秒
   var SCENES = ['star', 'aurora', 'ink', 'particle'];

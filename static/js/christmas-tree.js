@@ -625,7 +625,7 @@
     var name = 'none';
     if (pinch < 0.42) name = 'pinch';
     else if (ext === 0) name = 'fist';
-    else if (ext >= 4) name = 'open';
+    else if (ext >= 3) name = 'open';
     else if (ext === 2 && dist3(lm[8], wrist) > dist3(lm[12], wrist) * 0.92) name = 'victory';
     else if (ext === 1) name = 'point';
 
@@ -692,9 +692,9 @@
         baseOptions: { modelAssetPath: '/vendor/christmas-tree/mediapipe/models/hand_landmarker.task', delegate: 'GPU' },
         runningMode: 'VIDEO',
         numHands: 1,
-        minHandDetectionConfidence: 0.5,
-        minHandPresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5
+        minHandDetectionConfidence: 0.3,
+        minHandPresenceConfidence: 0.3,
+        minTrackingConfidence: 0.3
       };
       try {
         hands.landmarker = await mod.HandLandmarker.createFromOptions(vision, opts);

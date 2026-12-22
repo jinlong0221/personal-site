@@ -686,10 +686,10 @@
       $('handState').textContent = '正在加载手势模型…';
       $('handDot').classList.add('wait');
 
-      var mod = await import('./vendor/christmas-tree/mediapipe/vision_bundle.mjs');
-      var vision = await mod.FilesetResolver.forVisionTasks('./vendor/christmas-tree/mediapipe/wasm');
+      var mod = await import('/vendor/christmas-tree/mediapipe/vision_bundle.mjs');
+      var vision = await mod.FilesetResolver.forVisionTasks('/vendor/christmas-tree/mediapipe/wasm');
       var opts = {
-        baseOptions: { modelAssetPath: './vendor/christmas-tree/mediapipe/models/hand_landmarker.task', delegate: 'GPU' },
+        baseOptions: { modelAssetPath: '/vendor/christmas-tree/mediapipe/models/hand_landmarker.task', delegate: 'GPU' },
         runningMode: 'VIDEO',
         numHands: 1,
         minHandDetectionConfidence: 0.5,

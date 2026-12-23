@@ -672,7 +672,7 @@
     hands.loading = true;
     btn.disabled = true;
     btn.classList.add('on');
-    $('handPanel').classList.add('show');
+    if (window.__xmasUI) window.__xmasUI.setGesture(null, true);
     $('handState').textContent = '正在打开摄像头…';
     $('handDot').classList.remove('wait');
 
@@ -709,11 +709,12 @@
       btn.classList.add('on');
       $('handDot').classList.remove('wait');
       $('handState').textContent = '识别中';
-      $('hint').textContent = '挥手转树 · 捏合缩放 · 握拳炸开 · 比 ✌ 切歌';
+      if (window.__xmasUI) window.__xmasUI.setGesture('none', true);
+      $('hint').textContent = '挥手转树 · 捏合缩放 · 握拳炸开 · 比 ✌ 放烟花';
       toast('张开手掌转动这棵树 · 捏合缩放 · 握拳炸开', 3600);
     } catch (err) {
       console.warn('[hand]', err);
-      $('handPanel').classList.remove('show');
+      if (window.__xmasUI) window.__xmasUI.setGesture(null, false);
       btn.disabled = false;
       btn.classList.remove('on');
       toast('手势没启动成功：' + (err && err.message ? err.message : '未知错误') + '<br>鼠标 / 触摸照常可用', 4200);
@@ -733,8 +734,7 @@
     } catch (e) { return; }
 
     var lm = res && res.landmarks && res.landmarks[0];
-    drawHand(lm || null);
-
+    drawHand(lm || null); // 离屏绘制，驱动车机浏览器解码摄像头画面（不显示）
     if (lm) {
       var info = classify(lm);
       hands.label = info.name;
@@ -745,11 +745,13 @@
       var names = { open: '张掌', pinch: '捏合', fist: '握拳', victory: '✌', point: '指', none: '—' };
       $('handGesture').textContent = names[info.name] || '—';
       $('handState').textContent = '识别中';
+      if (window.__xmasUI) window.__xmasUI.setGesture(info.name, true);
     } else {
       hands.hasHand = false;
       hands.label = 'none';
       $('handGesture').textContent = '—';
       $('handState').textContent = '把手放进来';
+      if (window.__xmasUI) window.__xmasUI.setGesture(null, true);
     }
   }
 
@@ -823,7 +825,18 @@
     filePicker.value = '';
   });
 
-  $('btnPhotos').addEventListener('click', function () { filePicker.click(); });
+  $('btnPhotos').addEventListener('click', function () {
+    var blurred = false;
+    function onBlur() { blurred = true; }
+    window.addEventListener('blur', onBlur, { once: true });
+    filePicker.click();
+    setTimeout(function () {
+      window.removeEventListener('blur', onBlur);
+      if (!blurred && !(filePicker.files && filePicker.files.length)) {
+        toast('车机浏览器一般选不了照片 · 用手机或电脑打开可把照片挂到树上', 3600);
+      }
+    }, 900);
+  });
 
   /* =====================================================================
      音乐
@@ -906,7 +919,10 @@
       btn.querySelector('.lbl').textContent = '音乐';
     }
   }
-  $('btnMusic').addEventListener('click', musicToggle);
+  $('btnMusic').addEventListener('click', function () {
+    musicToggle();
+    if (window.__xmasUI) window.__xmasUI.toast(musicOn ? '♪ 铃儿响叮当 · 再点一次静音' : '已静音');
+  });
 
   /* =====================================================================
      文案 / 名字 / 分享
@@ -926,31 +942,26 @@
   renderName();
 
   $('btnName').addEventListener('click', function () {
-    var v = window.prompt('想在树上写给谁？（留空就取消）', name || '');
-    if (v === null) return;
-    name = v.trim().slice(0, 20);
-    renderName();
-    toast(name ? '写给 ' + name + ' 的树' : '已清空名字');
+    if (window.__xmasUI && window.__xmasUI.promptName) {
+      window.__xmasUI.promptName(name, function (v) {
+        name = v;
+        renderName();
+        toast(name ? '写给 ' + name + ' 的树' : '已清空名字');
+      });
+      return;
+    }
+    toast('界面还在加载，稍等一下再点');
   });
 
   $('btnShare').addEventListener('click', function () {
     var url = location.origin + location.pathname + (name ? '?to=' + encodeURIComponent(name) : '');
     if (location.protocol === 'file:') { toast('本地文件模式：先部署到网上才有链接'); return; }
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('链接已复制'); }
-      catch (e) { toast('复制失败，手动复制地址栏吧'); }
-      document.body.removeChild(ta);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { toast('链接已复制'); }, fallback);
-    } else fallback();
+    if (window.__xmasUI && window.__xmasUI.showShare) window.__xmasUI.showShare(url);
+    else toast('链接：' + url, 5000);
   });
 
   $('btnFull').addEventListener('click', function () {
-    if (document.fullscreenElement) document.exitFullscreen();
+    if (window.__xmasUI && window.__xmasUI.toggleCssFullscreen) window.__xmasUI.toggleCssFullscreen();
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
   });
 

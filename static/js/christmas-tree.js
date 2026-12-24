@@ -449,154 +449,315 @@
   }
 
   /* =====================================================================
-     2D 烟花层
+     3D 烟花层：真实空间里的升空弹、球形爆裂、透视拖尾、爆心光晕
+     （粒子与拖尾都在 3D 场景内，随相机转动产生视差，树可遮挡后方烟花）
      ===================================================================== */
   var fx = $('fx');
-  var fxCtx = fx.getContext('2d');
-  var fxParts = [];
-  var fxW = 0, fxH = 0;
+  if (fx) fx.style.display = 'none';
+  var MAX_FW  = isMobile ? 1900 : 3200;
+  var fwPos   = new Float32Array(MAX_FW * 3);
+  var fwCol   = new Float32Array(MAX_FW * 3);
+  var fwSize  = new Float32Array(MAX_FW);
+  var fwAlpha = new Float32Array(MAX_FW);
+  var fwVel   = new Float32Array(MAX_FW * 3);
+  var fwLife  = new Float32Array(MAX_FW);
+  var fwMax   = new Float32Array(MAX_FW);
+  var fwKind  = new Uint8Array(MAX_FW);  // 1=升空弹 2=主爆裂 3=余烬 4=二次碎星
+  var fwHue   = new Float32Array(MAX_FW);
+  var fwDrag  = new Float32Array(MAX_FW);
+  var fwSplit = new Uint8Array(MAX_FW);
+  var fwTw    = new Float32Array(MAX_FW);
+  var fwTy    = new Float32Array(MAX_FW);
+  var fwCursor = 0;
 
-  function resizeFx() {
-    fxW = fx.width = Math.floor(window.innerWidth * Math.min(window.devicePixelRatio || 1, 2));
-    fxH = fx.height = Math.floor(window.innerHeight * Math.min(window.devicePixelRatio || 1, 2));
-    fx.style.width = window.innerWidth + 'px';
-    fx.style.height = window.innerHeight + 'px';
+  function dynAttr(arr, item) {
+    var a = new THREE.BufferAttribute(arr, item);
+    if (a.setUsage) a.setUsage(THREE.DynamicDrawUsage);
+    return a;
   }
 
-  var fxRings = [];
-  var fxFlashes = [];
+  var fwGeo = new THREE.BufferGeometry();
+  fwGeo.setAttribute('position', dynAttr(fwPos, 3));
+  fwGeo.setAttribute('aColor', dynAttr(fwCol, 3));
+  fwGeo.setAttribute('aSize', dynAttr(fwSize, 1));
+  fwGeo.setAttribute('aAlpha', dynAttr(fwAlpha, 1));
+  var matFw = new THREE.ShaderMaterial({
+    uniforms: { uPR: { value: DPR } },
+    vertexShader: [
+      'uniform float uPR;',
+      'attribute float aSize; attribute float aAlpha; attribute vec3 aColor;',
+      'varying vec3 vColor; varying float vA;',
+      'void main(){',
+      '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+      '  gl_Position = projectionMatrix * mv;',
+      '  float ps = aSize * uPR * (340.0 / max(-mv.z, 0.001));',
+      '  gl_PointSize = clamp(ps, 1.0, 48.0);',
+      '  vColor = aColor; vA = aAlpha;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying vec3 vColor; varying float vA;',
+      'void main(){',
+      '  vec2 uv = gl_PointCoord - 0.5;',
+      '  float d = length(uv) * 2.0;',
+      '  if (d > 1.0) discard;',
+      '  float core = smoothstep(0.36, 0.0, d);',
+      '  float halo = pow(smoothstep(1.0, 0.0, d), 2.2);',
+      '  float a = (halo * 0.62 + core * 0.88) * vA;',
+      '  gl_FragColor = vec4(vColor * (1.0 + core * 1.4), a);',
+      '}'
+    ].join('\n'),
+    transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.AdditiveBlending
+  });
+  var fwPoints = new THREE.Points(fwGeo, matFw);
+  fwPoints.frustumCulled = false;
+  scene.add(fwPoints);
 
-  function firework(nx, ny, count, hue) {
-    var x = nx * fxW, y = ny * fxH;
-    var s = Math.max(0.55, Math.min(fxW, fxH) / 900);
-    // 爆心闪光 + 扩张冲击波，先给一记"炸开"的冲击感
-    fxFlashes.push({ x: x, y: y, life: 1, hue: hue, r: (110 + Math.random() * 45) * s });
-    fxRings.push({ x: x, y: y, r: 6 * s, maxR: (150 + Math.random() * 70) * s, life: 1, hue: hue });
-    var n = Math.max(count, isMobile ? 110 : 160);
+  // 3D 拖尾光丝：近长远短，随视角变化
+  var trailPos = new Float32Array(MAX_FW * 6);
+  var trailCol = new Float32Array(MAX_FW * 6);
+  var trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', dynAttr(trailPos, 3));
+  trailGeo.setAttribute('color', dynAttr(trailCol, 3));
+  var fwTrails = new THREE.LineSegments(trailGeo, new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true
+  }));
+  fwTrails.frustumCulled = false;
+  scene.add(fwTrails);
+
+  // 爆心光晕（程序绘制的径向渐变，非图片素材）
+  var glowCv = document.createElement('canvas');
+  glowCv.width = glowCv.height = 64;
+  var glowCtx = glowCv.getContext('2d');
+  var glowGr = glowCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  glowGr.addColorStop(0, 'rgba(255,255,255,1)');
+  glowGr.addColorStop(0.25, 'rgba(255,250,235,0.65)');
+  glowGr.addColorStop(0.6, 'rgba(255,220,160,0.18)');
+  glowGr.addColorStop(1, 'rgba(255,200,120,0)');
+  glowCtx.fillStyle = glowGr;
+  glowCtx.fillRect(0, 0, 64, 64);
+  var glowTex = new THREE.CanvasTexture(glowCv);
+  var FW_GLOW = 8, fwGlows = [];
+  for (var gi = 0; gi < FW_GLOW; gi++) {
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true
+    }));
+    sp.visible = false;
+    scene.add(sp);
+    fwGlows.push({ sprite: sp, life: 0, max: 1 });
+  }
+  var glowCursor = 0;
+
+  // 立体冲击波：三个互相垂直的圆环在空间中扩张，不是贴在屏幕上的平面图
+  var FW_RING = 8, fwRings = [];
+  var ringPts = [];
+  for (var rp = 0; rp < 48; rp++) {
+    var ra0 = rp / 48 * TAU;
+    ringPts.push(new THREE.Vector3(Math.cos(ra0), Math.sin(ra0), 0));
+  }
+  var ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+  for (var ri = 0; ri < FW_RING; ri++) {
+    var rm = new THREE.LineBasicMaterial({
+      color: 0xffd9a0, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true
+    });
+    var grp = new THREE.Group();
+    var ringA = new THREE.LineLoop(ringGeo, rm);
+    var ringB = new THREE.LineLoop(ringGeo, rm);
+    var ringC = new THREE.LineLoop(ringGeo, rm);
+    ringB.rotation.y = Math.PI / 2;
+    ringC.rotation.x = Math.PI / 2;
+    grp.add(ringA, ringB, ringC);
+    grp.visible = false;
+    scene.add(grp);
+    fwRings.push({ group: grp, mat: rm, life: 0, max: 1 });
+  }
+  var ringCursor = 0;
+
+  function resizeFx() {
+    matFw.uniforms.uPR.value = DPR;
+  }
+
+  function fwAlloc() {
+    var k = fwCursor % MAX_FW; fwCursor++;
+    var o = k * 3;
+    fwLife[k] = 0; fwAlpha[k] = 0; fwSplit[k] = 0;
+    return { k: k, o: o };
+  }
+
+  function fwSet(k, o, x, y, z, vx, vy, vz, hue, size, life, kind, drag, split) {
+    fwPos[o] = x; fwPos[o + 1] = y; fwPos[o + 2] = z;
+    fwVel[o] = vx; fwVel[o + 1] = vy; fwVel[o + 2] = vz;
+    fwHue[k] = hue; fwSize[k] = size; fwLife[k] = life; fwMax[k] = life;
+    fwKind[k] = kind; fwDrag[k] = drag; fwSplit[k] = split ? 1 : 0;
+    fwTw[k] = Math.random() * TAU;
+    tmpColor.setHSL(((((hue % 360) + 360) % 360) / 360), 0.95, 0.68);
+    fwCol[o] = tmpColor.r; fwCol[o + 1] = tmpColor.g; fwCol[o + 2] = tmpColor.b;
+  }
+
+  function fwClearTrail(t6) {
+    for (var q = 0; q < 6; q++) trailCol[t6 + q] = 0;
+  }
+
+  // 在 3D 空间 (x,y,z) 炸开一朵球形礼花
+  function explode3D(x, y, z, hue, power) {
+    power = power || 1;
+    var h = ((hue % 360) + 360) % 360;
+    var g = fwGlows[glowCursor % FW_GLOW]; glowCursor++;
+    g.sprite.position.set(x, y, z); g.sprite.visible = true; g.life = 1;
+    g.max = (10.0 + Math.random() * 3.0) * power;
+    g.sprite.material.color.setHSL(h / 360, 0.82, 0.72);
+    var rg = fwRings[ringCursor % FW_RING]; ringCursor++;
+    rg.group.position.set(x, y, z);
+    rg.group.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+    rg.group.visible = true; rg.life = 1; rg.max = (9.5 + Math.random() * 3.0) * power;
+    rg.mat.color.setHSL(h / 360, 0.85, 0.72);
+
+    var n = Math.round((isMobile ? 110 : 175) * power);
     for (var i = 0; i < n; i++) {
-      var a = Math.random() * TAU;
-      var tier = Math.random();
-      var speed, decay, size, trail, split;
-      if (tier < 0.70) {
-        speed = (5.0 + Math.random() * 9.5) * s;
-        decay = 0.008 + Math.random() * 0.009;
-        size = (0.9 + Math.random() * 1.4) * s;
-        trail = true;
-        split = Math.random() < 0.28;
-      } else if (tier < 0.88) {
-        speed = (1.8 + Math.random() * 4.0) * s;
-        decay = 0.013 + Math.random() * 0.010;
-        size = (1.1 + Math.random() * 1.5) * s;
-        trail = true;
-        split = false;
+      var a = fwAlloc(), k = a.k, o = a.o;
+      var th = Math.random() * TAU, zz = rand(-1, 1), rr = Math.sqrt(Math.max(0, 1 - zz * zz));
+      var dx = rr * Math.cos(th), dy = rr * Math.sin(th), dz = zz;
+      var tier = Math.random(), sp, life, size, drag, kind = 2, split = 0;
+      if (tier < 0.68) {
+        sp = (4.5 + Math.random() * 6.0) * power;
+        life = rand(1.3, 2.1); size = rand(0.55, 1.15) * power;
+        drag = rand(0.75, 1.05); split = Math.random() < 0.24;
+      } else if (tier < 0.87) {
+        sp = (1.5 + Math.random() * 3.5) * power;
+        life = rand(1.0, 1.6); size = rand(0.8, 1.5) * power;
+        drag = 1.2;
       } else {
-        speed = (1.0 + Math.random() * 3.0) * s;
-        decay = 0.004 + Math.random() * 0.004;
-        size = (0.7 + Math.random() * 0.9) * s;
-        trail = false;
-        split = false;
+        sp = (1.0 + Math.random() * 2.5) * power;
+        life = rand(1.9, 2.9); size = rand(0.45, 0.95) * power;
+        drag = 1.9; kind = 3;
       }
-      fxParts.push({
-        x: x, y: y, px: x, py: y,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed - (tier > 0.88 ? 2.0 : 0.6) * s,
-        life: 1, decay: decay,
-        hue: hue + rand(-18, 18),
-        size: size, trail: trail, split: split,
-        tw: Math.random() * TAU,
-        g: tier > 0.88 ? 2.2 : 3.6
-      });
+      var j = rand(0.82, 1.18); // 轻微不对称，避免完美球壳的塑料感
+      fwSet(k, o, x + dx * 0.2, y + dy * 0.2, z + dz * 0.2,
+        dx * sp * j, dy * sp * j + (kind === 3 ? 1.2 : 0.4), dz * sp * j,
+        hue + rand(-20, 20), size, life, kind, drag, split);
     }
-    if (fxParts.length > 2800) fxParts.splice(0, fxParts.length - 2800);
+    bloomPulse = Math.max(bloomPulse, 1.25 * power);
+  }
+
+  // 升空弹：从地面附近沿 3D 轨迹飞到目标点再炸开
+  function launchRocket(x, y, z, hue, power) {
+    power = power || 1;
+    var a = fwAlloc(), k = a.k, o = a.o;
+    var x0 = x * 0.72 + rand(-1.5, 1.5), z0 = z * 0.72 + rand(-1.5, 1.5), y0 = 0.4;
+    var T = rand(0.38, 0.56), g = 9.5;
+    fwSet(k, o, x0, y0, z0,
+      (x - x0) / T, (y - y0) / T + 0.5 * g * T, (z - z0) / T,
+      hue, 1.15 * power, T, 1, 0.05, false);
+    fwTy[k] = y;
+  }
+
+  function screenTo3D(nx, ny, depth) {
+    var v = new THREE.Vector3(nx * 2 - 1, -(ny * 2 - 1), 0.5);
+    v.unproject(camera);
+    v.sub(camera.position).normalize();
+    return camera.position.clone().add(v.multiplyScalar(depth));
+  }
+
+  // 兼容旧调用（点击画布 / 调试钩子）：屏幕比例 → 树周围的 3D 位置
+  function firework(nx, ny, count, hue) {
+    var p = screenTo3D(nx, ny, Math.max(18, dist + rand(-6, 6)));
+    explode3D(p.x, p.y, p.z, hue, Math.min(1.25, Math.max(0.75, (count || 120) / 130)));
   }
 
   function updateFx(dt) {
-    // 慢一点的擦除，留下明显的拖尾光丝
-    fxCtx.globalCompositeOperation = 'destination-out';
-    fxCtx.fillStyle = 'rgba(0,0,0,' + Math.min(0.34, dt * 3.4) + ')';
-    fxCtx.fillRect(0, 0, fxW, fxH);
-    fxCtx.globalCompositeOperation = 'lighter';
-    var s = Math.max(0.55, Math.min(fxW, fxH) / 900);
-    var gy = dt * (fxH / 900);
-
-    // 爆心闪白
-    for (var f = fxFlashes.length - 1; f >= 0; f--) {
-      var fl = fxFlashes[f];
-      fl.life -= dt * 4.2;
-      if (fl.life <= 0) { fxFlashes.splice(f, 1); continue; }
-      var fa = Math.max(fl.life, 0);
-      var rad = fl.r * (1.25 - fa * 0.35);
-      var gr = fxCtx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, rad);
-      gr.addColorStop(0, 'hsla(' + fl.hue + ',100%,94%,' + (fa * 0.95) + ')');
-      gr.addColorStop(0.28, 'hsla(' + fl.hue + ',100%,72%,' + (fa * 0.55) + ')');
-      gr.addColorStop(1, 'hsla(' + fl.hue + ',100%,60%,0)');
-      fxCtx.fillStyle = gr;
-      fxCtx.beginPath();
-      fxCtx.arc(fl.x, fl.y, rad, 0, TAU);
-      fxCtx.fill();
-    }
-
-    // 冲击波光环
-    for (var r = fxRings.length - 1; r >= 0; r--) {
-      var rg = fxRings[r];
-      rg.life -= dt * 3.0;
-      if (rg.life <= 0) { fxRings.splice(r, 1); continue; }
-      var ra = Math.max(rg.life, 0);
-      rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 9);
-      fxCtx.strokeStyle = 'hsla(' + rg.hue + ',100%,78%,' + (ra * 0.65) + ')';
-      fxCtx.lineWidth = (1.2 + 3.2 * ra) * s;
-      fxCtx.beginPath();
-      fxCtx.arc(rg.x, rg.y, rg.r, 0, TAU);
-      fxCtx.stroke();
-      fxCtx.strokeStyle = 'rgba(255,250,235,' + (ra * 0.45) + ')';
-      fxCtx.lineWidth = Math.max(0.8, 1.1 * s);
-      fxCtx.beginPath();
-      fxCtx.arc(rg.x, rg.y, rg.r * 0.92, 0, TAU);
-      fxCtx.stroke();
-    }
-
-    for (var i = fxParts.length - 1; i >= 0; i--) {
-      var p = fxParts[i];
-      p.life -= p.decay;
-      if (p.life <= 0) { fxParts.splice(i, 1); continue; }
-      p.px = p.x; p.py = p.y;
-      p.vy += p.g * gy;
-      p.vx *= (1 - 0.55 * dt);
-      p.vy *= (1 - 0.35 * dt);
-      p.x += p.vx * dt * 60;
-      p.y += p.vy * dt * 60;
-      var a = Math.max(p.life, 0);
-      // 尾段高频闪烁，像慢慢熄灭的火星
-      if (a < 0.38 && Math.sin(tAcc * 38 + p.tw) < -0.15) a *= 0.35;
-      var light = 60 + a * 30;
-      if (p.trail) {
-        fxCtx.strokeStyle = 'hsla(' + p.hue + ',100%,' + light + '%,' + (a * 0.6) + ')';
-        fxCtx.lineWidth = Math.max(0.8, p.size * (0.4 + a) * 0.9);
-        fxCtx.beginPath();
-        fxCtx.moveTo(p.px, p.py);
-        fxCtx.lineTo(p.x, p.y);
-        fxCtx.stroke();
+    var any = false;
+    for (var k = 0; k < MAX_FW; k++) {
+      var o = k * 3, t6 = k * 6;
+      if (fwLife[k] <= 0) { fwClearTrail(t6); continue; }
+      any = true;
+      var kind = fwKind[k];
+      fwLife[k] -= dt;
+      if (fwLife[k] <= 0) {
+        if (kind === 1) explode3D(fwPos[o], fwPos[o + 1], fwPos[o + 2], fwHue[k], 1.05);
+        fwAlpha[k] = 0; fwClearTrail(t6);
+        continue;
       }
-      fxCtx.fillStyle = 'hsla(' + p.hue + ',100%,' + light + '%,' + (a * 0.95) + ')';
-      fxCtx.beginPath();
-      fxCtx.arc(p.x, p.y, Math.max(0.8, p.size * (0.35 + a)), 0, TAU);
-      fxCtx.fill();
+      if (kind === 1 && fwPos[o + 1] >= fwTy[k]) {
+        explode3D(fwPos[o], fwPos[o + 1], fwPos[o + 2], fwHue[k], 1.05);
+        fwLife[k] = 0; fwAlpha[k] = 0; fwClearTrail(t6);
+        continue;
+      }
+      var g = kind === 1 ? 9.5 : 7.8;
+      var d = Math.max(0, 1 - fwDrag[k] * dt);
+      fwVel[o] *= d;
+      fwVel[o + 2] *= d;
+      fwVel[o + 1] = fwVel[o + 1] * (1 - fwDrag[k] * 0.55 * dt) - g * dt;
+      fwPos[o] += fwVel[o] * dt;
+      fwPos[o + 1] += fwVel[o + 1] * dt;
+      fwPos[o + 2] += fwVel[o + 2] * dt;
+
+      var a = Math.max(fwLife[k], 0) / fwMax[k];
       // 二次裂变：主爆裂粒子中途炸出细碎星点
-      if (p.split && p.life < 0.46) {
-        p.split = false;
-        for (var c = 0; c < 4 && fxParts.length < 2800; c++) {
-          var ca = Math.random() * TAU, cs = (0.8 + Math.random() * 2.4) * s;
-          fxParts.push({
-            x: p.x, y: p.y, px: p.x, py: p.y,
-            vx: p.vx * 0.35 + Math.cos(ca) * cs,
-            vy: p.vy * 0.35 + Math.sin(ca) * cs,
-            life: 0.65, decay: 0.022 + Math.random() * 0.018,
-            hue: p.hue + rand(-12, 12),
-            size: Math.max(0.55, p.size * 0.55),
-            trail: false, split: false, tw: Math.random() * TAU, g: 3.2
-          });
+      if (fwSplit[k] && a < 0.5) {
+        fwSplit[k] = 0;
+        for (var c = 0; c < 3; c++) {
+          var b = fwAlloc();
+          if (b.k === k) continue;
+          var bo = b.o, th = Math.random() * TAU, zz = rand(-1, 1), rr = Math.sqrt(Math.max(0, 1 - zz * zz));
+          var cs = rand(2.0, 4.5);
+          fwSet(b.k, bo, fwPos[o], fwPos[o + 1], fwPos[o + 2],
+            fwVel[o] * 0.3 + rr * Math.cos(th) * cs,
+            fwVel[o + 1] * 0.3 + rr * Math.sin(th) * cs,
+            fwVel[o + 2] * 0.3 + zz * cs,
+            fwHue[k] + rand(-15, 15), fwSize[k] * 0.55, rand(0.45, 0.85), 4, 1.4, false);
         }
       }
+      var tw = (a < 0.42 && Math.sin(tAcc * 34 + fwTw[k]) < -0.1) ? 0.38 : 1;
+      tmpColor.setHSL(((((fwHue[k] - (1 - a) * 18) % 360) + 360) % 360) / 360, 0.92, 0.52 + a * 0.40);
+      fwCol[o] = tmpColor.r; fwCol[o + 1] = tmpColor.g; fwCol[o + 2] = tmpColor.b;
+      fwAlpha[k] = (kind === 1 ? 1 : Math.min(1, a * 1.5)) * tw;
+
+      var tailScale = kind === 1 ? 0.11 : 0.065;
+      trailPos[t6]     = fwPos[o]     - fwVel[o]     * tailScale;
+      trailPos[t6 + 1] = fwPos[o + 1] - fwVel[o + 1] * tailScale;
+      trailPos[t6 + 2] = fwPos[o + 2] - fwVel[o + 2] * tailScale;
+      trailPos[t6 + 3] = fwPos[o];
+      trailPos[t6 + 4] = fwPos[o + 1];
+      trailPos[t6 + 5] = fwPos[o + 2];
+      var hb = fwAlpha[k] * 1.5, ht = fwAlpha[k] * 0.06;
+      trailCol[t6]     = fwCol[o] * ht;
+      trailCol[t6 + 1] = fwCol[o + 1] * ht;
+      trailCol[t6 + 2] = fwCol[o + 2] * ht;
+      trailCol[t6 + 3] = fwCol[o] * hb;
+      trailCol[t6 + 4] = fwCol[o + 1] * hb;
+      trailCol[t6 + 5] = fwCol[o + 2] * hb;
+    }
+    if (any) {
+      fwGeo.attributes.position.needsUpdate = true;
+      fwGeo.attributes.aSize.needsUpdate = true;
+      trailGeo.attributes.position.needsUpdate = true;
+    }
+    fwGeo.attributes.aColor.needsUpdate = true;
+    fwGeo.attributes.aAlpha.needsUpdate = true;
+    trailGeo.attributes.color.needsUpdate = true;
+
+    for (var g2 = 0; g2 < FW_GLOW; g2++) {
+      var gl = fwGlows[g2];
+      if (gl.life <= 0) continue;
+      gl.life -= dt * 3.6;
+      if (gl.life <= 0) { gl.sprite.visible = false; gl.life = 0; continue; }
+      var ga = gl.life, sc = gl.max * (1.45 - ga * 0.55);
+      gl.sprite.scale.set(sc, sc, 1);
+      gl.sprite.material.opacity = ga * 0.95;
+    }
+    for (var r2 = 0; r2 < FW_RING; r2++) {
+      var rg2 = fwRings[r2];
+      if (rg2.life <= 0) continue;
+      rg2.life -= dt * 2.4;
+      if (rg2.life <= 0) { rg2.group.visible = false; rg2.life = 0; continue; }
+      var rlife = rg2.life;
+      rg2.group.scale.setScalar(rg2.max * (1.25 - rlife * 0.95));
+      rg2.group.rotation.y += dt * 0.7;
+      rg2.mat.opacity = rlife * 0.55;
     }
   }
 
@@ -665,7 +826,7 @@
     p.x = Math.min(Math.max(p.x, -9), 9);
     p.z = Math.min(Math.max(p.z, -9), 9);
     burst(p.x, p.y, p.z, isMobile ? 90 : 150, rand(0.06, 0.16));
-    firework(e.clientX / window.innerWidth, e.clientY / window.innerHeight, 90, rand(30, 55));
+    explode3D(p.x, p.y, p.z, rand(30, 55), 0.85);
     bloomPulse = 1.3;
   });
 
@@ -1172,11 +1333,16 @@
       var now = performance.now();
       if (handState.lastGesture === 'fist' && g !== 'fist' && now - lastFxAt.open > 1400) {
         lastFxAt.open = now;
-        // 松拳 → 满天礼花
-        var openPts = [[0.18, 0.26], [0.5, 0.17], [0.82, 0.27], [0.33, 0.42], [0.69, 0.40]];
+        // 松拳 → 树周围不同深度炸开满天礼花，并有两发升空弹
+        var openPts = [
+          [-16, H * 1.14, -7], [0, H * 1.48, 3], [16, H * 1.10, -6],
+          [-9, H * 0.92, 8], [9, H * 0.95, 8]
+        ];
         for (var i = 0; i < openPts.length; i++) {
-          firework(openPts[i][0] + rand(-0.04, 0.04), openPts[i][1] + rand(-0.03, 0.03),
-                   isMobile ? 85 : 130, rand(28, 56));
+          var pt = openPts[i], hu = rand(28, 56);
+          if (i === 1 || i === 4) launchRocket(pt[0], pt[1], pt[2], hu, 1.0);
+          else explode3D(pt[0] + rand(-1, 1), pt[1] + rand(-1, 1), pt[2] + rand(-1, 1),
+                         hu, isMobile ? 0.85 : 1.05);
         }
         burst(0, H * 0.66, 0, isMobile ? 60 : 100, rand(0.08, 0.16));
         bloomPulse = 1.8;
@@ -1184,15 +1350,16 @@
       if (g === 'victory' && handState.lastGesture !== 'victory' && now - lastFxAt.victory > 1800) {
         lastFxAt.victory = now;
         musicToggle();
-        firework(rand(0.25, 0.42), rand(0.22, 0.38), isMobile ? 90 : 140, rand(18, 38));
-        firework(rand(0.58, 0.78), rand(0.22, 0.38), isMobile ? 90 : 140, rand(130, 155));
+        explode3D(-11, H * 1.12, 4, rand(18, 38), isMobile ? 0.85 : 1.05);
+        explode3D(11, H * 1.16, -4, rand(130, 155), isMobile ? 0.85 : 1.05);
         bloomPulse = 1.4;
       }
       if (g === 'fist' && now - lastFxAt.fist > 1400) {
         lastFxAt.fist = now;
-        firework(rand(0.35, 0.65), rand(0.22, 0.40), isMobile ? 100 : 150, rand(36, 52));
-        firework(rand(0.18, 0.34), rand(0.30, 0.48), isMobile ? 75 : 110, rand(20, 40));
-        firework(rand(0.66, 0.82), rand(0.30, 0.48), isMobile ? 75 : 110, rand(130, 155));
+        explode3D(rand(-2, 2), H * 1.28, rand(-2, 3), rand(36, 52), isMobile ? 0.9 : 1.15);
+        explode3D(-14, H * 1.02, -6, rand(20, 40), isMobile ? 0.75 : 0.95);
+        explode3D(14, H * 1.04, 5, rand(130, 155), isMobile ? 0.75 : 0.95);
+        launchRocket(rand(-5, 5), H * 1.40, rand(-6, 2), rand(40, 55), 1.0);
         burst(rand(-2, 2), H * 0.62, 0, isMobile ? 60 : 100, rand(0.06, 0.16));
         bloomPulse = 1.6;
       }
@@ -1364,6 +1531,13 @@
       return { gesture: hands.stable, ui: hands.uiName, hasHand: hands.hasHand, pendingN: hands.pendingN };
     },
     state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist }; },
-    fxState: function () { return { parts: fxParts.length, rings: fxRings.length, flashes: fxFlashes.length }; }
+    fxState: function () {
+      var live = 0, glow = 0, ring = 0;
+      for (var k = 0; k < MAX_FW; k++) if (fwLife[k] > 0) live++;
+      for (var g = 0; g < FW_GLOW; g++) if (fwGlows[g].life > 0) glow++;
+      for (var r = 0; r < FW_RING; r++) if (fwRings[r].life > 0) ring++;
+      return { parts: live, glows: glow, rings: ring };
+    },
+    explode3D: function (x, y, z, hue, power) { explode3D(x, y, z, hue == null ? 42 : hue, power || 1); }
   };
 })();

@@ -47,8 +47,10 @@
   try {
     var last = localStorage.getItem('lx_xmas_skin'), idx = skins.findIndex(function (s) { return s.id === last; });
     if (idx > 0) btns[idx].click();
-  } catch (e) {}
-  btns[0].classList.add('on');
+    else btns[0].classList.add('on');
+  } catch (e) {
+    btns[0].classList.add('on');
+  }
 
   /* ---------- 2. 轻提示 ---------- */
   var toastEl = document.getElementById('toast');

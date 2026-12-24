@@ -207,7 +207,8 @@
     fist: '握拳 · 星云炸开',
     victory: '比 ✌ · 放烟花',
     point: '伸食指 · 轻转',
-    none: '张开手掌，对着摄像头'
+    none: '看到手了 · 张开手掌',
+    'no-hand': '没看到手 · 把手举到摄像头前'
   };
 
   /* ---------- 6. 按钮点击即时反馈 ---------- */
@@ -250,8 +251,8 @@
     setGesture: function (name, active) {
       gPill.classList.toggle('show', !!active);
       var txt = gPill.querySelector('.xm-g-text');
-      if (txt) txt.textContent = GESTURE_LABEL[name] || '手势已开启';
-      gPill.classList.toggle('active', !!name && name !== 'none');
+      if (txt) txt.textContent = GESTURE_LABEL[name] || '正在启动手势…';
+      gPill.classList.toggle('active', !!name && name !== 'none' && name !== 'no-hand');
     }
   };
 })();

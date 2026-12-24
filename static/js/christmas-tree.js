@@ -617,16 +617,17 @@
     var tips = [8, 12, 16, 20], pips = [6, 10, 14, 18];
     var ext = 0;
     for (var i = 0; i < 4; i++) {
-      if (dist3(lm[tips[i]], wrist) > dist3(lm[pips[i]], wrist) * 1.08) ext++;
+      if (dist3(lm[tips[i]], wrist) > dist3(lm[pips[i]], wrist) * 1.04) ext++;
     }
     var pinch = dist3(lm[4], lm[8]) / size;
     var thumbOut = dist3(lm[4], lm[17]) > dist3(lm[3], lm[17]) * 1.05;
 
     var name = 'none';
-    if (pinch < 0.42) name = 'pinch';
-    else if (ext === 0) name = 'fist';
-    else if (ext >= 3) name = 'open';
+    // 先判握拳：握拳时拇指贴着食指，若先判捏合会误判
+    if (ext === 0) name = 'fist';
+    else if (pinch < 0.36) name = 'pinch';
     else if (ext === 2 && dist3(lm[8], wrist) > dist3(lm[12], wrist) * 0.92) name = 'victory';
+    else if (ext >= 2) name = 'open';
     else if (ext === 1) name = 'point';
 
     var palm = {
@@ -724,6 +725,7 @@
     }
   }
 
+  var detectErrs = 0;
   function detectHands(now) {
     if (!hands.ready || hands.video.readyState < 2) return;
     if (now - hands.last < 38) return;
@@ -731,13 +733,19 @@
     var res;
     try {
       res = hands.landmarker.detectForVideo(hands.video, now);
-    } catch (e) { return; }
+      detectErrs = 0;
+    } catch (e) {
+      detectErrs++;
+      if (detectErrs === 6) toast('手势识别连续出错，正在切换到省电模式', 3200);
+      return;
+    }
 
     var lm = res && res.landmarks && res.landmarks[0];
     drawHand(lm || null); // 离屏绘制，驱动车机浏览器解码摄像头画面（不显示）
     if (lm) {
       var info = classify(lm);
       hands.label = info.name;
+      handState.gesture = info.name; // 关键：把识别结果真正交给 applyHand 驱动 3D 树
       hands.palm.x = info.palm.x;
       hands.palm.y = info.palm.y;
       hands.pinchNow = info.pinch;
@@ -749,9 +757,10 @@
     } else {
       hands.hasHand = false;
       hands.label = 'none';
+      handState.gesture = 'none';
       $('handGesture').textContent = '—';
       $('handState').textContent = '把手放进来';
-      if (window.__xmasUI) window.__xmasUI.setGesture(null, true);
+      if (window.__xmasUI) window.__xmasUI.setGesture('no-hand', true);
     }
   }
 
@@ -987,8 +996,8 @@
 
     if (active && (g === 'open' || g === 'point' || g === 'victory')) {
       // 手掌左右 → 树转动；上下 → 抬降机位
-      theta += ((s.x - 0.5) * 2.6 - theta + gestureRot) * Math.min(1, dt * 3);
-      phi += (0.13 + (0.5 - s.y) * 0.55 - phi) * Math.min(1, dt * 3);
+      theta += ((s.x - 0.5) * 3.4 - theta + gestureRot) * Math.min(1, dt * 4);
+      phi += (0.13 + (0.5 - s.y) * 0.7 - phi) * Math.min(1, dt * 4);
       guestureActive = true;
     }
 

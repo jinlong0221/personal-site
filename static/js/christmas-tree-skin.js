@@ -248,10 +248,10 @@
     copyText: copyText,
     requestFullscreen: requestFullscreen,
     toggleCssFullscreen: toggleCssFullscreen,
-    setGesture: function (name, active) {
+    setGesture: function (name, active, customText) {
       gPill.classList.toggle('show', !!active);
       var txt = gPill.querySelector('.xm-g-text');
-      if (txt) txt.textContent = GESTURE_LABEL[name] || '正在启动手势…';
+      if (txt) txt.textContent = customText || GESTURE_LABEL[name] || '正在启动手势…';
       gPill.classList.toggle('active', !!name && name !== 'none' && name !== 'no-hand');
     }
   };

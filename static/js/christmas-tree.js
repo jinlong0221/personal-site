@@ -853,10 +853,18 @@
     /* 稳定性状态机：连续帧确认 + 滞回 + 漏检宽限，消除"接触不良"式抖动 */
     stable: 'none', pending: 'none', pendingN: 0,
     lastSeen: 0, lastFrame: -1,
+    stableSince: 0, validSince: 0, quality: 0, inZone: false,
     uiName: '', uiActive: null
   };
-  var GESTURE_CONFIRM = 2;   // 新手势需连续 2 帧确认（约 80ms）
-  var GESTURE_HOLD_MS = 420; // 短暂漏检时保持上一手势与手掌位置
+  var GESTURE_CONFIRM = 2;     // 新手势需连续 2 帧确认（约 80ms）
+  var GESTURE_TRIGGER_HOLD = 200; // 炸开/音乐等瞬时动作需稳住 200ms 才算数
+  var GESTURE_HOLD_MS = 420;   // 短暂漏检时保持上一手势与手掌位置
+  /* 相对增量控制：以手势开始时的手位置/捏合度为锚点，手移动多少就转多少、停手就停 */
+  var ctrl = { rotActive: false, rotAnchorX: 0, rotAnchorY: 0, rotBaseTheta: 0, rotBasePhi: 0,
+               zoomActive: false, zoomAnchor: 0, zoomBaseDist: 0 };
+  var firedGesture = '';       // 已触发过瞬时动作的手势，防止保持期间反复触发
+  var fistWasHeld = false;     // 握拳已稳住触发过，等松拳稳住后放礼花
+  var handIdleAt = 0;          // 手离开后延迟恢复自动旋转
   var handCanvas = $('handCanvas');
   var handCtx = handCanvas.getContext('2d');
 
@@ -873,23 +881,36 @@
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 
+  // 关节伸直度：mcp→pip 与 pip→tip 同向为 +1（伸直），回勾为负（弯曲）
+  function straightCos(a, b, c) {
+    var ux = b.x - a.x, uy = b.y - a.y, uz = (b.z || 0) - (a.z || 0);
+    var vx = c.x - b.x, vy = c.y - b.y, vz = (c.z || 0) - (b.z || 0);
+    var d = Math.sqrt(ux * ux + uy * uy + uz * uz) * Math.sqrt(vx * vx + vy * vy + vz * vz);
+    return d > 1e-8 ? (ux * vx + uy * vy + uz * vz) / d : 1;
+  }
+
   // 根据 21 个关键点判断手势；prev 用于滞回，避免临界角度帧间反复横跳
   function classify(lm, prev) {
     var wrist = lm[0], midMcp = lm[9];
     var size = Math.max(dist3(wrist, midMcp), 1e-4);
-    var tips = [8, 12, 16, 20], pips = [6, 10, 14, 18];
-    function extent(ratio) {
+    var tips = [8, 12, 16, 20], pips = [6, 10, 14, 18], mcps = [5, 9, 13, 17];
+    function extent(ratio, cosMin) {
       var n = 0;
       for (var i = 0; i < 4; i++) {
-        if (dist3(lm[tips[i]], wrist) > dist3(lm[pips[i]], wrist) * ratio) n++;
+        // 指尖距离比 + 关节伸直度双判据：侧对、斜对手掌也不容易半握误判成伸直
+        if (dist3(lm[tips[i]], wrist) > dist3(lm[pips[i]], wrist) * ratio &&
+            straightCos(lm[mcps[i]], lm[pips[i]], lm[tips[i]]) > cosMin) n++;
       }
       return n;
     }
     function nameOf(ext, pinchLimit) {
-      // 先判握拳：握拳时拇指贴着食指，若先判捏合会误判
+      var pinchD = dist3(lm[4], lm[8]) / size;
+      // 捏合优先于握拳：只要食指还伸着且拇指贴住食指尖，就是捏合而不是拳
+      if (pinchD < pinchLimit && (ext >= 1 || straightCos(lm[5], lm[6], lm[8]) > 0.2)) return 'pinch';
       if (ext === 0) return 'fist';
-      if (dist3(lm[4], lm[8]) / size < pinchLimit) return 'pinch';
-      if (ext === 2 && dist3(lm[8], wrist) > dist3(lm[12], wrist) * 0.92) return 'victory';
+      // 比耶额外要求食指与中指确实张开，避免并指双伸被误判
+      if (ext === 2 && dist3(lm[8], wrist) > dist3(lm[12], wrist) * 0.92 &&
+          dist3(lm[8], lm[12]) > size * 0.28) return 'victory';
       if (ext >= 2) return 'open';
       if (ext === 1) return 'point';
       return 'none';
@@ -897,16 +918,22 @@
     var pinch = dist3(lm[4], lm[8]) / size;
     var thumbOut = dist3(lm[4], lm[17]) > dist3(lm[3], lm[17]) * 1.05;
     // 保持旧手势用宽松阈值，进入新手势用严格阈值（滞回区间）
-    var loose = nameOf(extent(0.96), 0.44);
+    var loose = nameOf(extent(0.96, -0.15), 0.44);
     var name = (prev && prev !== 'none' && loose === prev)
       ? prev
-      : nameOf(extent(1.10), 0.32);
+      : nameOf(extent(1.10, 0.12), 0.32);
 
     var palm = {
       x: 1 - (lm[9].x * 0.5 + lm[0].x * 0.5),
       y: lm[9].y * 0.6 + lm[0].y * 0.4
     };
-    return { name: name, pinch: pinch, palm: palm, thumbOut: thumbOut };
+    // 手掌正对程度（侧对时掌宽/掌长比明显变小）+ 距离与位置有效性
+    var facing = Math.min(1, dist3(lm[5], lm[17]) / Math.max(size * 1.35, 1e-4));
+    var inZone = palm.x > 0.06 && palm.x < 0.94 && palm.y > 0.06 && palm.y < 0.94;
+    var sizeOk = size >= 0.055;
+    var quality = Math.min(1, Math.max(0, (size - 0.03) / 0.08)) * (0.55 + 0.45 * facing);
+    return { name: name, pinch: pinch, palm: palm, thumbOut: thumbOut,
+             facing: facing, inZone: inZone, sizeOk: sizeOk, quality: quality };
   }
 
   function drawHand(lm) {
@@ -981,6 +1008,8 @@
 
       hands.stable = 'none'; hands.pending = 'none'; hands.pendingN = 0;
       hands.lastSeen = 0; hands.lastFrame = -1; hands.uiName = ''; hands.uiActive = null;
+      hands.stableSince = 0; hands.validSince = 0; hands.quality = 0; hands.inZone = false;
+      ctrl.rotActive = false; ctrl.zoomActive = false; firedGesture = ''; fistWasHeld = false;
       hands.ready = true;
       hands.on = true;
       btn.classList.remove('on');
@@ -988,7 +1017,7 @@
       $('handDot').classList.remove('wait');
       $('handState').textContent = '识别中';
       if (window.__xmasUI) window.__xmasUI.setGesture('none', true);
-      $('hint').textContent = '挥手转树 · 捏合缩放 · 握拳炸开 · 比 ✌ 放烟花';
+      $('hint').textContent = '跟手转树 · 捏合收放缩放 · 握拳炸开 · 比 ✌ 放烟花';
       toast('张开手掌转动这棵树 · 捏合缩放 · 握拳炸开', 3600);
     } catch (err) {
       console.warn('[hand]', err);
@@ -1004,13 +1033,26 @@
 
   var detectErrs = 0;
   var GESTURE_NAMES = { open: '张掌', pinch: '捏合', fist: '握拳', victory: '✌', point: '指', none: '—' };
+  var GESTURE_HINTS = {
+    open: '跟手转动中 · 左右移转树、上下抬降',
+    pinch: '捏合缩放中 · 收拢推远、张开拉近',
+    fist: '握拳 · 稳住一下就炸开',
+    victory: '✌ 稳住一下 · 放烟花切音乐',
+    point: '伸食指 · 跟手轻转',
+    none: '看到手了 · 张开手掌',
+    'no-hand': '没看到手 · 把手举到摄像头前',
+    out: '手太远或太靠边 · 移到画面中间',
+    low: '手掌正对屏幕 · 再靠近一点',
+    confirm: '稳住手势 · 正在识别'
+  };
 
-  function setGestureUI(name, active) {
-    if (hands.uiName === name && hands.uiActive === active) return;
-    hands.uiName = name; hands.uiActive = active;
+  function setGestureUI(name, active, hintKey) {
+    var key = hintKey || name;
+    if (hands.uiName === name && hands.uiActive === active && hands.uiHint === key) return;
+    hands.uiName = name; hands.uiActive = active; hands.uiHint = key;
     $('handGesture').textContent = GESTURE_NAMES[name] || '—';
-    $('handState').textContent = name === 'no-hand' ? '把手放进来' : '识别中';
-    if (window.__xmasUI) window.__xmasUI.setGesture(name, !!active);
+    $('handState').textContent = key === 'no-hand' ? '把手放进来' : '识别中';
+    if (window.__xmasUI) window.__xmasUI.setGesture(name, !!active, GESTURE_HINTS[key] || GESTURE_HINTS[name]);
   }
 
   async function fallbackCPU() {
@@ -1054,16 +1096,29 @@
       hands.palm.x = info.palm.x;
       hands.palm.y = info.palm.y;
       hands.pinchNow = info.pinch;
+      hands.quality = info.quality;
+      hands.inZone = info.inZone && info.sizeOk;
       hands.hasHand = true;
+      // 只有手在有效区且质量够，才计入"真正开始操作"
+      if (hands.inZone && info.quality > 0.35) {
+        if (!hands.validSince) hands.validSince = now;
+      } else {
+        hands.validSince = 0;
+      }
       // 连续帧确认：单次误判不立刻改变树的状态
       if (info.name === hands.pending) hands.pendingN++;
       else { hands.pending = info.name; hands.pendingN = 1; }
       if (hands.pendingN >= GESTURE_CONFIRM && hands.stable !== hands.pending) {
         hands.stable = hands.pending;
+        hands.stableSince = now;
       }
       hands.label = hands.stable;
-      handState.gesture = hands.stable;
-      setGestureUI(hands.stable, true);
+      var usable = hands.inZone && info.quality > 0.35;
+      handState.gesture = usable ? hands.stable : 'none';
+      var hintKey = !hands.inZone ? 'out'
+        : (info.quality <= 0.35 ? 'low'
+        : (hands.pendingN < GESTURE_CONFIRM && hands.pending !== hands.stable ? 'confirm' : hands.stable));
+      setGestureUI(hands.stable, true, hintKey);
     } else {
       // 短暂漏检：保持上一个稳定手势与手掌位置，不让树一卡一卡地回弹/炸开
       if (hands.hasHand && now - hands.lastSeen < GESTURE_HOLD_MS) {
@@ -1073,6 +1128,7 @@
       }
       hands.hasHand = false;
       hands.stable = 'none'; hands.pending = 'none'; hands.pendingN = 0;
+      hands.stableSince = 0; hands.validSince = 0; hands.quality = 0; hands.inZone = false;
       hands.label = 'none';
       handState.gesture = 'none';
       setGestureUI('no-hand', true);
@@ -1300,70 +1356,122 @@
   var gestureRot = 0;
   var lastFxAt = { fist: 0, victory: 0, open: 0 };
 
+  // 瞬时动作：必须稳住 200ms + 手在有效区才触发，晃一下/刚举手/靠边都不算
+  function fireGesture(g, now) {
+    if (g === 'fist-release' && now - lastFxAt.open > 1400) {
+      lastFxAt.open = now;
+      // 松拳 → 树周围不同深度炸开满天礼花，并有两发升空弹
+      var openPts = [
+        [-16, H * 1.14, -7], [0, H * 1.48, 3], [16, H * 1.10, -6],
+        [-9, H * 0.92, 8], [9, H * 0.95, 8]
+      ];
+      for (var i = 0; i < openPts.length; i++) {
+        var pt = openPts[i], hu = rand(28, 56);
+        if (i === 1 || i === 4) launchRocket(pt[0], pt[1], pt[2], hu, 1.0);
+        else explode3D(pt[0] + rand(-1, 1), pt[1] + rand(-1, 1), pt[2] + rand(-1, 1),
+                       hu, isMobile ? 0.85 : 1.05);
+      }
+      burst(0, H * 0.66, 0, isMobile ? 60 : 100, rand(0.08, 0.16));
+      bloomPulse = 1.8;
+    }
+    if (g === 'victory' && firedGesture !== 'victory' && now - lastFxAt.victory > 1800) {
+      firedGesture = 'victory';
+      lastFxAt.victory = now;
+      musicToggle();
+      explode3D(-11, H * 1.12, 4, rand(18, 38), isMobile ? 0.85 : 1.05);
+      explode3D(11, H * 1.16, -4, rand(130, 155), isMobile ? 0.85 : 1.05);
+      bloomPulse = 1.4;
+    }
+    if (g === 'fist' && firedGesture !== 'fist' && now - lastFxAt.fist > 1400) {
+      firedGesture = 'fist';
+      lastFxAt.fist = now;
+      explode3D(rand(-2, 2), H * 1.28, rand(-2, 3), rand(36, 52), isMobile ? 0.9 : 1.15);
+      explode3D(-14, H * 1.02, -6, rand(20, 40), isMobile ? 0.75 : 0.95);
+      explode3D(14, H * 1.04, 5, rand(130, 155), isMobile ? 0.75 : 0.95);
+      launchRocket(rand(-5, 5), H * 1.40, rand(-6, 2), rand(40, 55), 1.0);
+      burst(rand(-2, 2), H * 0.62, 0, isMobile ? 60 : 100, rand(0.06, 0.16));
+      bloomPulse = 1.6;
+    }
+  }
+
   function applyHand(dt) {
     var g = handState.gesture;
     var s = hands.smooth;
+    var now = performance.now();
+    var valid = hands.ready && hands.hasHand && hands.inZone && hands.quality > 0.35;
+    var rotGesture = valid && (g === 'open' || g === 'point' || g === 'victory');
+    var zoomGesture = valid && g === 'pinch';
 
-    // 平滑手掌位置
-    s.x += (hands.palm.x - s.x) * Math.min(1, dt * 8);
-    s.y += (hands.palm.y - s.y) * Math.min(1, dt * 8);
-
-    var active = hands.ready && hands.hasHand && g !== 'none';
-
-    if (active && (g === 'open' || g === 'point' || g === 'victory')) {
-      // 手掌左右 → 树转动；上下 → 抬降机位
-      theta += ((s.x - 0.5) * 3.4 - theta + gestureRot) * Math.min(1, dt * 4);
-      phi += (0.13 + (0.5 - s.y) * 0.7 - phi) * Math.min(1, dt * 4);
+    if (rotGesture) {
+      // 起手对齐当前位置作为锚点：手不动树就不动，手移多少树转多少
+      if (!ctrl.rotActive) {
+        s.x = hands.palm.x; s.y = hands.palm.y;
+        ctrl.rotActive = true;
+        ctrl.rotAnchorX = s.x; ctrl.rotAnchorY = s.y;
+        ctrl.rotBaseTheta = theta; ctrl.rotBasePhi = phi;
+      } else {
+        s.x += (hands.palm.x - s.x) * Math.min(1, dt * 10);
+        s.y += (hands.palm.y - s.y) * Math.min(1, dt * 10);
+      }
+      var dx = s.x - ctrl.rotAnchorX, dy = s.y - ctrl.rotAnchorY;
+      var dz = Math.abs(dx) < 0.025 ? 0 : dx - (dx > 0 ? 0.025 : -0.025); // 微抖死区
+      var wantTheta = ctrl.rotBaseTheta + dz * 5.2;
+      var wantPhi = Math.max(-0.22, Math.min(0.52, ctrl.rotBasePhi - dy * 0.85));
+      var maxStep = 2.6 * dt; // 单帧限幅，防手一晃树瞬移
+      var stepT = Math.max(-maxStep, Math.min(maxStep, (wantTheta - theta) * Math.min(1, dt * 10)));
+      theta += stepT;
+      phi += (wantPhi - phi) * Math.min(1, dt * 7);
+      handIdleAt = now;
       guestureActive = true;
+    } else {
+      ctrl.rotActive = false;
+      s.x += (hands.palm.x - s.x) * Math.min(1, dt * 8);
+      s.y += (hands.palm.y - s.y) * Math.min(1, dt * 8);
     }
 
-    if (active && g === 'pinch') {
-      // 捏合程度 → 远近
-      var k = Math.min(1, Math.max(0, (hands.pinchNow - 0.15) / 0.9));
-      targetDist += ((16 + k * 34) - targetDist) * Math.min(1, dt * 4);
+    if (zoomGesture) {
+      // 以起手时的两指间距为基线，收拢→推远、张开→拉近，连续跟手
+      if (!ctrl.zoomActive) {
+        ctrl.zoomActive = true;
+        ctrl.zoomAnchor = hands.pinchNow;
+        ctrl.zoomBaseDist = targetDist;
+      }
+      var delta = hands.pinchNow - ctrl.zoomAnchor;
+      var wantDist = Math.max(16, Math.min(58, ctrl.zoomBaseDist - delta * 65));
+      var stepD = Math.max(-55 * dt, Math.min(55 * dt, (wantDist - targetDist) * Math.min(1, dt * 12)));
+      targetDist += stepD;
+      handIdleAt = now;
       userZoomed = true;
+    } else {
+      ctrl.zoomActive = false;
     }
 
     // 握拳 → 炸开
-    explodeTarget = (active && g === 'fist') ? 1 : 0;
+    explodeTarget = (valid && g === 'fist') ? 1 : 0;
     explode += (explodeTarget - explode) * Math.min(1, dt * 3.4);
 
-    // 手势切换钩子（带冷却，避免手势抖动时反复放烟花 / 反复切音乐）
-    if (g !== handState.lastGesture) {
-      var now = performance.now();
-      if (handState.lastGesture === 'fist' && g !== 'fist' && now - lastFxAt.open > 1400) {
-        lastFxAt.open = now;
-        // 松拳 → 树周围不同深度炸开满天礼花，并有两发升空弹
-        var openPts = [
-          [-16, H * 1.14, -7], [0, H * 1.48, 3], [16, H * 1.10, -6],
-          [-9, H * 0.92, 8], [9, H * 0.95, 8]
-        ];
-        for (var i = 0; i < openPts.length; i++) {
-          var pt = openPts[i], hu = rand(28, 56);
-          if (i === 1 || i === 4) launchRocket(pt[0], pt[1], pt[2], hu, 1.0);
-          else explode3D(pt[0] + rand(-1, 1), pt[1] + rand(-1, 1), pt[2] + rand(-1, 1),
-                         hu, isMobile ? 0.85 : 1.05);
+    // 瞬时动作需要稳住 200ms + 手在有效区至少 120ms
+    var held = valid && hands.stableSince > 0 && now - hands.stableSince >= GESTURE_TRIGGER_HOLD &&
+               hands.validSince > 0 && now - hands.validSince >= 120;
+    if (!hands.hasHand) { fistWasHeld = false; firedGesture = ''; }
+    if (held) {
+      if (g !== handState.lastGesture) {
+        // 只有"稳稳握过拳"再稳稳换成新手势，才算松拳礼花（漏检回弹不算）
+        if (fistWasHeld && g !== 'fist' && g !== 'none' && now - lastFxAt.fist < 2200) {
+          fireGesture('fist-release', now);
+          fistWasHeld = false;
         }
-        burst(0, H * 0.66, 0, isMobile ? 60 : 100, rand(0.08, 0.16));
-        bloomPulse = 1.8;
+        if (g !== 'fist' && g !== 'victory') firedGesture = '';
+        fireGesture(g, now);
+        if (g === 'fist' && firedGesture === 'fist') fistWasHeld = true;
+        handState.lastGesture = g;
+      } else if (g === 'fist' && firedGesture !== 'fist') {
+        // 起手时手势已经是 fist，保持够久后补触发
+        fireGesture(g, now);
+        fistWasHeld = true;
+      } else if (g === 'victory' && firedGesture !== 'victory') {
+        fireGesture(g, now);
       }
-      if (g === 'victory' && handState.lastGesture !== 'victory' && now - lastFxAt.victory > 1800) {
-        lastFxAt.victory = now;
-        musicToggle();
-        explode3D(-11, H * 1.12, 4, rand(18, 38), isMobile ? 0.85 : 1.05);
-        explode3D(11, H * 1.16, -4, rand(130, 155), isMobile ? 0.85 : 1.05);
-        bloomPulse = 1.4;
-      }
-      if (g === 'fist' && now - lastFxAt.fist > 1400) {
-        lastFxAt.fist = now;
-        explode3D(rand(-2, 2), H * 1.28, rand(-2, 3), rand(36, 52), isMobile ? 0.9 : 1.15);
-        explode3D(-14, H * 1.02, -6, rand(20, 40), isMobile ? 0.75 : 0.95);
-        explode3D(14, H * 1.04, 5, rand(130, 155), isMobile ? 0.75 : 0.95);
-        launchRocket(rand(-5, 5), H * 1.40, rand(-6, 2), rand(40, 55), 1.0);
-        burst(rand(-2, 2), H * 0.62, 0, isMobile ? 60 : 100, rand(0.06, 0.16));
-        bloomPulse = 1.6;
-      }
-      handState.lastGesture = g;
     }
     handState.gesture = g;
   }
@@ -1402,11 +1510,12 @@
 
   function frameCamera(dt) {
     var now = performance.now();
-    var handDriving = hands.ready && hands.hasHand && ['open', 'point', 'victory'].indexOf(hands.label) >= 0;
+    var handDriving = (hands.ready && hands.hasHand && hands.inZone &&
+        ['open', 'point', 'victory'].indexOf(hands.stable) >= 0) || now - handIdleAt < 1200;
     if (!handDriving) {
       if (!dragging && now > idleAt && !reduceMotion) theta += dt * 0.055;
     }
-    dist += (targetDist - dist) * Math.min(1, dt * 3.2);
+    dist += (targetDist - dist) * Math.min(1, dt * (ctrl.zoomActive ? 5.5 : 3.2));
     var cy = Math.sin(phi) * dist;
     var cr = Math.cos(phi) * dist;
     camera.position.set(Math.sin(theta) * cr, TARGET_Y + cy, Math.cos(theta) * cr);
@@ -1516,11 +1625,20 @@
     simHand: function (gesture, x, y) {
       hands.ready = true;
       hands.hasHand = gesture !== 'none';
+      hands.inZone = gesture !== 'none';
+      hands.quality = gesture !== 'none' ? 0.9 : 0;
       hands.label = gesture;
+      hands.stable = gesture;
       handState.gesture = gesture;
       hands.palm.x = x == null ? 0.5 : x;
       hands.palm.y = y == null ? 0.5 : y;
       hands.pinchNow = gesture === 'pinch' ? 0.2 : 1;
+      hands.validSince = performance.now() - 500;
+      hands.stableSince = performance.now() - 500;
+      if (gesture === 'none') {
+        firedGesture = ''; fistWasHeld = false;
+        ctrl.rotActive = false; ctrl.zoomActive = false;
+      }
       handState.lastGesture = gesture;
       return gesture;
     },
@@ -1528,9 +1646,12 @@
     fx: function (x, y, n, hue) { firework(x, y, n || 120, hue == null ? 42 : hue); bloomPulse = 1; },
     detect: function (lm, now) {
       detectHands(now || performance.now(), lm);
-      return { gesture: hands.stable, ui: hands.uiName, hasHand: hands.hasHand, pendingN: hands.pendingN };
+      return { gesture: hands.stable, ui: hands.uiName, hasHand: hands.hasHand,
+               pendingN: hands.pendingN, quality: hands.quality, inZone: hands.inZone,
+               validSince: hands.validSince, stableSince: hands.stableSince };
     },
-    state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist }; },
+    state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist,
+                                  lastFx: { fist: lastFxAt.fist, open: lastFxAt.open, victory: lastFxAt.victory } }; },
     fxState: function () {
       var live = 0, glow = 0, ring = 0;
       for (var k = 0; k < MAX_FW; k++) if (fwLife[k] > 0) live++;

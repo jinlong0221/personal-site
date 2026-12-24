@@ -164,17 +164,17 @@
     '  float s = sin(uTime * 0.75 + h * 3.0 + aPhase * 6.2831);',
     '  p.x += s * uSway * (0.25 + h * 1.1);',
     '  p.z += cos(uTime * 0.62 + h * 2.4 + aPhase * 6.2831) * uSway * (0.25 + h * 1.1);',
-    '  // 握拳炸开：沿随机方向推出去，并带一点上浮',
+    '  // 握拳炸开：沿随机方向推出去、上浮并增亮，炸成整片星云',
     '  float ex = uExplode * uExplode;',
-    '  p += aDir * (ex * (5.0 + 7.0 * aPhase));',
-    '  p.y += ex * (aPhase - 0.35) * 3.4;',
+    '  p += aDir * (ex * (8.0 + 11.0 * aPhase));',
+    '  p.y += ex * (aPhase - 0.35) * 5.0;',
     '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
     '  gl_Position = projectionMatrix * mv;',
     '  float tw = mix(1.0, 0.5 + 0.5 * sin(uTime * 2.6 + aPhase * 21.0), uTwinkle);',
-    '  float ps = aSize * uScale * uPR * (66.0 / max(-mv.z, 0.001)) * (0.8 + 0.4 * tw);',
-    '  gl_PointSize = clamp(ps, 1.0, 26.0);',
-    '  vColor = aColor;',
-    '  vA = uAlpha * (0.40 + 0.32 * tw) * aAlpha * (1.0 - ex * 0.25);',
+    '  float ps = aSize * uScale * uPR * (66.0 / max(-mv.z, 0.001)) * (0.8 + 0.4 * tw) * (1.0 + ex * 0.55);',
+    '  gl_PointSize = clamp(ps, 1.0, 32.0);',
+    '  vColor = aColor * (1.0 + ex * 0.45);',
+    '  vA = uAlpha * (0.40 + 0.32 * tw) * aAlpha * (1.0 - ex * 0.12);',
     '}'
   ].join('\n');
 
@@ -463,44 +463,140 @@
     fx.style.height = window.innerHeight + 'px';
   }
 
+  var fxRings = [];
+  var fxFlashes = [];
+
   function firework(nx, ny, count, hue) {
     var x = nx * fxW, y = ny * fxH;
-    var s = Math.min(fxW, fxH) / 900;
-    for (var i = 0; i < count; i++) {
+    var s = Math.max(0.55, Math.min(fxW, fxH) / 900);
+    // 爆心闪光 + 扩张冲击波，先给一记"炸开"的冲击感
+    fxFlashes.push({ x: x, y: y, life: 1, hue: hue, r: (110 + Math.random() * 45) * s });
+    fxRings.push({ x: x, y: y, r: 6 * s, maxR: (150 + Math.random() * 70) * s, life: 1, hue: hue });
+    var n = Math.max(count, isMobile ? 110 : 160);
+    for (var i = 0; i < n; i++) {
       var a = Math.random() * TAU;
-      var speed = (1.6 + Math.random() * 5.4) * s;
+      var tier = Math.random();
+      var speed, decay, size, trail, split;
+      if (tier < 0.70) {
+        speed = (5.0 + Math.random() * 9.5) * s;
+        decay = 0.008 + Math.random() * 0.009;
+        size = (0.9 + Math.random() * 1.4) * s;
+        trail = true;
+        split = Math.random() < 0.28;
+      } else if (tier < 0.88) {
+        speed = (1.8 + Math.random() * 4.0) * s;
+        decay = 0.013 + Math.random() * 0.010;
+        size = (1.1 + Math.random() * 1.5) * s;
+        trail = true;
+        split = false;
+      } else {
+        speed = (1.0 + Math.random() * 3.0) * s;
+        decay = 0.004 + Math.random() * 0.004;
+        size = (0.7 + Math.random() * 0.9) * s;
+        trail = false;
+        split = false;
+      }
       fxParts.push({
-        x: x, y: y,
+        x: x, y: y, px: x, py: y,
         vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed - 1.2 * s,
-        life: 1,
-        decay: 0.010 + Math.random() * 0.016,
-        hue: hue + rand(-14, 14),
-        size: (0.45 + Math.random() * 1.1) * s
+        vy: Math.sin(a) * speed - (tier > 0.88 ? 2.0 : 0.6) * s,
+        life: 1, decay: decay,
+        hue: hue + rand(-18, 18),
+        size: size, trail: trail, split: split,
+        tw: Math.random() * TAU,
+        g: tier > 0.88 ? 2.2 : 3.6
       });
     }
-    if (fxParts.length > 2600) fxParts.splice(0, fxParts.length - 2600);
+    if (fxParts.length > 2800) fxParts.splice(0, fxParts.length - 2800);
   }
 
   function updateFx(dt) {
+    // 慢一点的擦除，留下明显的拖尾光丝
     fxCtx.globalCompositeOperation = 'destination-out';
-    fxCtx.fillStyle = 'rgba(0,0,0,' + Math.min(0.55, dt * 6) + ')';
+    fxCtx.fillStyle = 'rgba(0,0,0,' + Math.min(0.34, dt * 3.4) + ')';
     fxCtx.fillRect(0, 0, fxW, fxH);
     fxCtx.globalCompositeOperation = 'lighter';
+    var s = Math.max(0.55, Math.min(fxW, fxH) / 900);
+    var gy = dt * (fxH / 900);
+
+    // 爆心闪白
+    for (var f = fxFlashes.length - 1; f >= 0; f--) {
+      var fl = fxFlashes[f];
+      fl.life -= dt * 4.2;
+      if (fl.life <= 0) { fxFlashes.splice(f, 1); continue; }
+      var fa = Math.max(fl.life, 0);
+      var rad = fl.r * (1.25 - fa * 0.35);
+      var gr = fxCtx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, rad);
+      gr.addColorStop(0, 'hsla(' + fl.hue + ',100%,94%,' + (fa * 0.95) + ')');
+      gr.addColorStop(0.28, 'hsla(' + fl.hue + ',100%,72%,' + (fa * 0.55) + ')');
+      gr.addColorStop(1, 'hsla(' + fl.hue + ',100%,60%,0)');
+      fxCtx.fillStyle = gr;
+      fxCtx.beginPath();
+      fxCtx.arc(fl.x, fl.y, rad, 0, TAU);
+      fxCtx.fill();
+    }
+
+    // 冲击波光环
+    for (var r = fxRings.length - 1; r >= 0; r--) {
+      var rg = fxRings[r];
+      rg.life -= dt * 3.0;
+      if (rg.life <= 0) { fxRings.splice(r, 1); continue; }
+      var ra = Math.max(rg.life, 0);
+      rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 9);
+      fxCtx.strokeStyle = 'hsla(' + rg.hue + ',100%,78%,' + (ra * 0.65) + ')';
+      fxCtx.lineWidth = (1.2 + 3.2 * ra) * s;
+      fxCtx.beginPath();
+      fxCtx.arc(rg.x, rg.y, rg.r, 0, TAU);
+      fxCtx.stroke();
+      fxCtx.strokeStyle = 'rgba(255,250,235,' + (ra * 0.45) + ')';
+      fxCtx.lineWidth = Math.max(0.8, 1.1 * s);
+      fxCtx.beginPath();
+      fxCtx.arc(rg.x, rg.y, rg.r * 0.92, 0, TAU);
+      fxCtx.stroke();
+    }
+
     for (var i = fxParts.length - 1; i >= 0; i--) {
       var p = fxParts[i];
       p.life -= p.decay;
       if (p.life <= 0) { fxParts.splice(i, 1); continue; }
-      p.vy += 2.4 * dt * (fxH / 900);
-      p.vx *= (1 - 0.9 * dt);
-      p.vy *= (1 - 0.5 * dt);
+      p.px = p.x; p.py = p.y;
+      p.vy += p.g * gy;
+      p.vx *= (1 - 0.55 * dt);
+      p.vy *= (1 - 0.35 * dt);
       p.x += p.vx * dt * 60;
       p.y += p.vy * dt * 60;
       var a = Math.max(p.life, 0);
-      fxCtx.fillStyle = 'hsla(' + p.hue + ',100%,' + (55 + a * 18) + '%,' + (a * 0.85) + ')';
+      // 尾段高频闪烁，像慢慢熄灭的火星
+      if (a < 0.38 && Math.sin(tAcc * 38 + p.tw) < -0.15) a *= 0.35;
+      var light = 60 + a * 30;
+      if (p.trail) {
+        fxCtx.strokeStyle = 'hsla(' + p.hue + ',100%,' + light + '%,' + (a * 0.6) + ')';
+        fxCtx.lineWidth = Math.max(0.8, p.size * (0.4 + a) * 0.9);
+        fxCtx.beginPath();
+        fxCtx.moveTo(p.px, p.py);
+        fxCtx.lineTo(p.x, p.y);
+        fxCtx.stroke();
+      }
+      fxCtx.fillStyle = 'hsla(' + p.hue + ',100%,' + light + '%,' + (a * 0.95) + ')';
       fxCtx.beginPath();
-      fxCtx.arc(p.x, p.y, p.size * (0.4 + a), 0, TAU);
+      fxCtx.arc(p.x, p.y, Math.max(0.8, p.size * (0.35 + a)), 0, TAU);
       fxCtx.fill();
+      // 二次裂变：主爆裂粒子中途炸出细碎星点
+      if (p.split && p.life < 0.46) {
+        p.split = false;
+        for (var c = 0; c < 4 && fxParts.length < 2800; c++) {
+          var ca = Math.random() * TAU, cs = (0.8 + Math.random() * 2.4) * s;
+          fxParts.push({
+            x: p.x, y: p.y, px: p.x, py: p.y,
+            vx: p.vx * 0.35 + Math.cos(ca) * cs,
+            vy: p.vy * 0.35 + Math.sin(ca) * cs,
+            life: 0.65, decay: 0.022 + Math.random() * 0.018,
+            hue: p.hue + rand(-12, 12),
+            size: Math.max(0.55, p.size * 0.55),
+            trail: false, split: false, tw: Math.random() * TAU, g: 3.2
+          });
+        }
+      }
     }
   }
 
@@ -568,9 +664,9 @@
     p.y = Math.min(Math.max(p.y, 0.5), H + 2);
     p.x = Math.min(Math.max(p.x, -9), 9);
     p.z = Math.min(Math.max(p.z, -9), 9);
-    burst(p.x, p.y, p.z, isMobile ? 60 : 110, rand(0.06, 0.16));
-    firework(e.clientX / window.innerWidth, e.clientY / window.innerHeight, 60, rand(30, 55));
-    bloomPulse = 1;
+    burst(p.x, p.y, p.z, isMobile ? 90 : 150, rand(0.06, 0.16));
+    firework(e.clientX / window.innerWidth, e.clientY / window.innerHeight, 90, rand(30, 55));
+    bloomPulse = 1.3;
   });
 
   function computeFit() {
@@ -1076,20 +1172,29 @@
       var now = performance.now();
       if (handState.lastGesture === 'fist' && g !== 'fist' && now - lastFxAt.open > 1400) {
         lastFxAt.open = now;
-        // 松拳 → 烟花
-        for (var i = 0; i < 3; i++) {
-          firework(rand(0.2, 0.8), rand(0.15, 0.45), isMobile ? 40 : 70, rand(28, 52));
+        // 松拳 → 满天礼花
+        var openPts = [[0.18, 0.26], [0.5, 0.17], [0.82, 0.27], [0.33, 0.42], [0.69, 0.40]];
+        for (var i = 0; i < openPts.length; i++) {
+          firework(openPts[i][0] + rand(-0.04, 0.04), openPts[i][1] + rand(-0.03, 0.03),
+                   isMobile ? 85 : 130, rand(28, 56));
         }
-        bloomPulse = 1;
+        burst(0, H * 0.66, 0, isMobile ? 60 : 100, rand(0.08, 0.16));
+        bloomPulse = 1.8;
       }
       if (g === 'victory' && handState.lastGesture !== 'victory' && now - lastFxAt.victory > 1800) {
         lastFxAt.victory = now;
         musicToggle();
+        firework(rand(0.25, 0.42), rand(0.22, 0.38), isMobile ? 90 : 140, rand(18, 38));
+        firework(rand(0.58, 0.78), rand(0.22, 0.38), isMobile ? 90 : 140, rand(130, 155));
+        bloomPulse = 1.4;
       }
       if (g === 'fist' && now - lastFxAt.fist > 1400) {
         lastFxAt.fist = now;
-        firework(rand(0.3, 0.7), rand(0.2, 0.5), isMobile ? 30 : 55, rand(35, 50));
-        bloomPulse = 1;
+        firework(rand(0.35, 0.65), rand(0.22, 0.40), isMobile ? 100 : 150, rand(36, 52));
+        firework(rand(0.18, 0.34), rand(0.30, 0.48), isMobile ? 75 : 110, rand(20, 40));
+        firework(rand(0.66, 0.82), rand(0.30, 0.48), isMobile ? 75 : 110, rand(130, 155));
+        burst(rand(-2, 2), H * 0.62, 0, isMobile ? 60 : 100, rand(0.06, 0.16));
+        bloomPulse = 1.6;
       }
       handState.lastGesture = g;
     }
@@ -1221,7 +1326,7 @@
     fsQuad.material = matComp;
     matComp.uniforms.tScene.value = rtScene.texture;
     matComp.uniforms.tBloom.value = rtBlurB.texture;
-    matComp.uniforms.uStrength.value = 0.62 + bloomPulse * 0.75 + explode * 0.30;
+    matComp.uniforms.uStrength.value = Math.min(1.95, 0.62 + bloomPulse * 0.75 + explode * 0.30);
     renderer.setRenderTarget(null);
     renderer.render(fsScene, fsCam);
   }
@@ -1258,6 +1363,7 @@
       detectHands(now || performance.now(), lm);
       return { gesture: hands.stable, ui: hands.uiName, hasHand: hands.hasHand, pendingN: hands.pendingN };
     },
-    state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist }; }
+    state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist }; },
+    fxState: function () { return { parts: fxParts.length, rings: fxRings.length, flashes: fxFlashes.length }; }
   };
 })();

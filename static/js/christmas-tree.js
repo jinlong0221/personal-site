@@ -1047,7 +1047,7 @@
       var w, done = false, timer;
       // 必须用普通后台线程：MediaPipe 内部要用 importScripts 加载 wasm，模块线程禁用它
       function start(attempt) {
-        try { w = new Worker('/js/christmas-tree-worker.js'); }
+        try { w = new Worker('/js/christmas-tree-worker.js?v=20261224m'); }
         catch (e) { reject(e); return; }
         timer = setTimeout(function () {
           try { w.terminate(); } catch (e) {}

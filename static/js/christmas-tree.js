@@ -854,6 +854,9 @@
     stable: 'none', pending: 'none', pendingSince: 0,
     lastSeen: 0, lastFrame: -1, lastDetectAt: 0,
     stableSince: 0, validSince: 0, quality: 0, inZone: false,
+    /* 主驾锁定：起手举一次手记住位置与大小，之后只认这只手，其他人伸手不接管 */
+    owner: { locked: false, lockFrames: 0, side: '', anchorX: 0.5, anchorY: 0.5,
+             anchorSize: 0.28, seenOther: false },
     uiName: '', uiActive: null, uiHint: ''
   };
   var GESTURE_CONFIRM_MS = 40;    // 按时间确认，不靠帧数（慢帧不拖成半秒）
@@ -963,6 +966,80 @@
              facing: facing, inZone: inZone, sizeOk: sizeOk, quality: quality };
   }
 
+  // 从画面里同时检出的多只手中挑出主驾那只；未锁定时等主驾举一次手定位置
+  function pickOwnerHand(list, now) {
+    if (!list || !list.length) { hands.owner.seenOther = false; return null; }
+    var o = hands.owner;
+    var cands = [];
+    for (var i = 0; i < list.length; i++) {
+      var lm = list[i];
+      if (!lm || lm.length < 21) continue;
+      var info = classify(lm, null);
+      cands.push({
+        lm: lm, info: info, size: dist3(lm[0], lm[9]),
+        usable: info.inZone && info.sizeOk && info.quality > 0.35
+      });
+    }
+    if (!cands.length) { hands.owner.seenOther = false; return null; }
+
+    if (!o.locked) {
+      // 起手定主驾：取最清晰、最靠中间的手，连续 3 帧稳定才锁定，避免误锁到乘客
+      cands.sort(function (a, b) {
+        return (b.info.quality - Math.abs(b.info.palm.x - 0.5) * 0.25) -
+               (a.info.quality - Math.abs(a.info.palm.x - 0.5) * 0.25);
+      });
+      var best = cands[0];
+      if (!best.usable) { o.lockFrames = 0; o.seenOther = true; return null; }
+      o.lockFrames++;
+      if (o.lockFrames >= 3) {
+        o.locked = true;
+        o.side = best.info.palm.x < 0.5 ? 'left' : 'right';
+        o.anchorX = best.info.palm.x;
+        o.anchorY = best.info.palm.y;
+        o.anchorSize = best.size;
+        o.lockFrames = 0;
+        o.seenOther = false;
+        lmSmooth = null; lmPrev = null;
+        toast('主驾已锁定 · 其他乘客的手不会响应', 2400);
+      }
+      return o.locked ? best.lm : null;
+    }
+
+    // 已锁定：只认位置与大小都贴近主驾的手，别人手靠得更近/更清楚也一律忽略
+    var match = null, bestScore = -1;
+    for (var j = 0; j < cands.length; j++) {
+      var c = cands[j];
+      if (!c.usable) continue;
+      var ratio = c.size / Math.max(o.anchorSize, 1e-4);
+      if (ratio < 0.55 || ratio > 1.75) continue;
+      var dx = Math.abs(c.info.palm.x - o.anchorX);
+      var dy = Math.abs(c.info.palm.y - o.anchorY);
+      if (dx > 0.30 || dy > 0.45) continue;
+      var sameSide = (c.info.palm.x < 0.5 ? 'left' : 'right') === o.side ? 0.25 : 0;
+      var score = c.info.quality + sameSide - dx * 1.6 - Math.abs(Math.log(ratio)) * 0.5;
+      if (score > bestScore) { bestScore = score; match = c; }
+    }
+    o.seenOther = !match;
+    if (!match) return null;
+    // 锚点缓慢跟随主驾手，允许自然挪动，但不会被别人手一点点带跑
+    o.anchorX += (match.info.palm.x - o.anchorX) * 0.06;
+    o.anchorY += (match.info.palm.y - o.anchorY) * 0.06;
+    o.anchorSize += (match.size - o.anchorSize) * 0.06;
+    return match.lm;
+  }
+
+  function resetOwner() {
+    var o = hands.owner;
+    o.locked = false; o.lockFrames = 0; o.side = '';
+    o.anchorX = 0.5; o.anchorY = 0.5; o.anchorSize = 0.28; o.seenOther = false;
+    hands.stable = 'none'; hands.pending = 'none'; hands.pendingSince = 0;
+    hands.stableSince = 0; hands.validSince = 0; hands.quality = 0; hands.inZone = false;
+    hands.hasHand = false; hands.lastSeen = 0;
+    handState.gesture = 'none'; handState.lastGesture = 'none';
+    lmSmooth = null; lmPrev = null;
+    ctrl.rotActive = false; ctrl.zoomActive = false; firedGesture = ''; fistWasHeld = false;
+  }
+
   async function enableHands() {
     if (hands.loading || hands.ready) return;
     var btn = $('btnHand');
@@ -992,7 +1069,7 @@
       var opts = {
         baseOptions: { modelAssetPath: '/vendor/christmas-tree/mediapipe/models/hand_landmarker.task', delegate: 'GPU' },
         runningMode: 'VIDEO',
-        numHands: 1,
+        numHands: 3,
         minHandDetectionConfidence: 0.3,
         minHandPresenceConfidence: 0.3,
         minTrackingConfidence: 0.3
@@ -1010,18 +1087,17 @@
       hands.stable = 'none'; hands.pending = 'none'; hands.pendingSince = 0;
       hands.lastSeen = 0; hands.lastFrame = -1; hands.lastDetectAt = 0;
       hands.uiName = ''; hands.uiActive = null; hands.uiHint = '';
-      hands.stableSince = 0; hands.validSince = 0; hands.quality = 0; hands.inZone = false;
+      resetOwner();
       lmSmooth = null; lmPrev = null; detectCost = 0; detectInterval = 28;
-      ctrl.rotActive = false; ctrl.zoomActive = false; firedGesture = ''; fistWasHeld = false;
       hands.ready = true;
       hands.on = true;
       btn.classList.remove('on');
       btn.classList.add('on');
       $('handDot').classList.remove('wait');
-      $('handState').textContent = '识别中';
-      if (window.__xmasUI) window.__xmasUI.setGesture('none', true);
+      $('handState').textContent = '主驾举手';
+      if (window.__xmasUI) window.__xmasUI.setGesture('none', true, 'lock-owner');
       $('hint').textContent = '跟手转树 · 捏合收放缩放 · 握拳炸开 · 比 ✌ 放烟花';
-      toast('张开手掌转动这棵树 · 捏合缩放 · 握拳炸开', 3600);
+      toast('请主驾举一次手，锁定后其他乘客的手不会响应', 4000);
     } catch (err) {
       console.warn('[hand]', err);
       if (window.__xmasUI) window.__xmasUI.setGesture(null, false);
@@ -1046,7 +1122,9 @@
     'no-hand': '没看到手 · 把手举到摄像头前',
     out: '手太远或太靠边 · 移到画面中间',
     low: '手掌正对屏幕 · 再靠近一点',
-    confirm: '稳住手势 · 正在识别'
+    confirm: '稳住手势 · 正在识别',
+    'lock-owner': '主驾举一次手 · 锁定后只认你的手',
+    'wait-owner': '等主驾出手 · 其他乘客的手不响应'
   };
 
   function setGestureUI(name, active, hintKey) {
@@ -1054,7 +1132,8 @@
     if (hands.uiName === name && hands.uiActive === active && hands.uiHint === key) return;
     hands.uiName = name; hands.uiActive = active; hands.uiHint = key;
     $('handGesture').textContent = GESTURE_NAMES[name] || '—';
-    $('handState').textContent = key === 'no-hand' ? '把手放进来' : '识别中';
+    $('handState').textContent = key === 'no-hand' ? '把手放进来'
+      : (key === 'lock-owner' ? '主驾举手' : (key === 'wait-owner' ? '等主驾' : '识别中'));
     if (window.__xmasUI) window.__xmasUI.setGesture(name, !!active, GESTURE_HINTS[key] || GESTURE_HINTS[name]);
   }
 
@@ -1099,7 +1178,11 @@
       }
     }
 
-    var raw = forced ? forcedLm : (res && res.landmarks && res.landmarks[0]);
+    // 单手注入（测试钩子）直接给；真实摄像头与多人注入都走主驾挑选逻辑
+    var isMulti = forced && Array.isArray(forcedLm) && forcedLm.length > 0 && Array.isArray(forcedLm[0]);
+    var raw = forced
+      ? (isMulti ? pickOwnerHand(forcedLm, now) : forcedLm)
+      : pickOwnerHand(res && res.landmarks, now);
     var dtMs = now - hands.lastDetectAt;
     hands.lastDetectAt = now;
     var lm = smoothLandmarks(raw, dtMs);
@@ -1146,7 +1229,10 @@
       hands.stableSince = 0; hands.validSince = 0; hands.quality = 0; hands.inZone = false;
       hands.label = 'none';
       handState.gesture = 'none';
-      setGestureUI('no-hand', true);
+      // 主驾未定区时提示举手；已锁定但只看见别人手时提示等主驾，绝不让别人接管
+      var waitKey = !hands.owner.locked ? 'lock-owner'
+        : (hands.owner.seenOther ? 'wait-owner' : 'no-hand');
+      setGestureUI('none', true, waitKey);
     }
   }
 
@@ -1360,7 +1446,14 @@
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
   });
 
-  $('btnHand').addEventListener('click', enableHands);
+  $('btnHand').addEventListener('click', function () {
+    if (hands.ready && hands.owner.locked) {
+      resetOwner();
+      $('handState').textContent = '主驾举手';
+      if (window.__xmasUI) window.__xmasUI.setGesture('none', true, 'lock-owner');
+      toast('请主驾再举一次手 · 重新锁定', 2600);
+    } else enableHands();
+  });
 
   /* =====================================================================
      手势 → 场景
@@ -1640,6 +1733,11 @@
   /* ---------------- 调试钩子（自动化测试用）---------------- */
   window.__tree = {
     simHand: function (gesture, x, y) {
+      var px = x == null ? 0.5 : x;
+      hands.owner.locked = gesture !== 'none';
+      hands.owner.side = px < 0.5 ? 'left' : 'right';
+      hands.owner.anchorX = px; hands.owner.anchorY = 0.5; hands.owner.anchorSize = 0.28;
+      hands.owner.seenOther = false;
       hands.ready = true;
       hands.hasHand = gesture !== 'none';
       hands.inZone = gesture !== 'none';
@@ -1668,8 +1766,13 @@
       return { gesture: hands.stable, pending: hands.pending, ui: hands.uiName, hasHand: hands.hasHand,
                quality: hands.quality, inZone: hands.inZone,
                validSince: hands.validSince, stableSince: hands.stableSince,
+               owner: { locked: hands.owner.locked, seenOther: hands.owner.seenOther,
+                        anchorX: hands.owner.anchorX, side: hands.owner.side },
+               palm: { x: hands.palm.x, y: hands.palm.y },
+               rot: { active: ctrl.rotActive, anchorX: ctrl.rotAnchorX, baseTheta: ctrl.rotBaseTheta },
                detectInterval: detectInterval, detectCost: detectCost };
     },
+    resetOwner: resetOwner,
     state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist,
                                   lastFx: { fist: lastFxAt.fist, open: lastFxAt.open, victory: lastFxAt.victory } }; },
     fxState: function () {

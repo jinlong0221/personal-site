@@ -1044,40 +1044,46 @@
 
   function initWorker(timeoutMs) {
     return new Promise(function (resolve, reject) {
-      var w;
+      var w, done = false, timer;
       // 必须用普通后台线程：MediaPipe 内部要用 importScripts 加载 wasm，模块线程禁用它
-      try { w = new Worker('/js/christmas-tree-worker.js'); }
-      catch (e) { reject(e); return; }
-      var done = false;
-      var timer = setTimeout(function () {
-        if (done) return;
-        done = true;
-        try { w.terminate(); } catch (e) {}
-        reject(new Error('worker timeout'));
-      }, timeoutMs);
-      function fail(err) {
-        if (done) return;
-        done = true; clearTimeout(timer);
-        try { w.terminate(); } catch (e) {}
-        reject(err instanceof Error ? err : new Error(String(err)));
-      }
-      w.onmessage = function (e) {
-        var d = e.data || {};
-        if (d.type === 'ready') {
+      function start(attempt) {
+        try { w = new Worker('/js/christmas-tree-worker.js'); }
+        catch (e) { reject(e); return; }
+        timer = setTimeout(function () {
+          try { w.terminate(); } catch (e) {}
+          if (attempt < 2) {
+            console.warn('[hand worker] 启动超时，自动重试');
+            start(attempt + 1);
+          } else {
+            done = true;
+            reject(new Error('worker timeout'));
+          }
+        }, timeoutMs);
+        function fail(err) {
           if (done) return;
           done = true; clearTimeout(timer);
-          hands.worker = w; hands.mode = 'worker'; hands.workerReady = true;
-          w.onmessage = onWorkerMessage;
-          w.onerror = onWorkerError;
-          resolve(true);
-        } else if (d.type === 'error') {
-          fail(new Error(d.message || 'worker init failed'));
+          try { w.terminate(); } catch (e) {}
+          reject(err instanceof Error ? err : new Error(String(err)));
         }
-      };
-      w.onerror = function (ev) {
-        fail(new Error((ev && ev.message) || 'worker error'));
-      };
-      try { w.postMessage({ type: 'init' }); } catch (e) { fail(e); }
+        w.onmessage = function (e) {
+          var d = e.data || {};
+          if (d.type === 'ready') {
+            if (done) return;
+            done = true; clearTimeout(timer);
+            hands.worker = w; hands.mode = 'worker'; hands.workerReady = true;
+            w.onmessage = onWorkerMessage;
+            w.onerror = onWorkerError;
+            resolve(true);
+          } else if (d.type === 'error') {
+            fail(new Error(d.message || 'worker init failed'));
+          }
+        };
+        w.onerror = function (ev) {
+          fail(new Error((ev && ev.message) || 'worker error'));
+        };
+        try { w.postMessage({ type: 'init' }); } catch (e) { fail(e); }
+      }
+      start(1);
     });
   }
 
@@ -1132,8 +1138,8 @@
 
       // 优先在后台线程加载模型，识别不占主线程；不支持/超时则自动退回主线程
       try {
-        // 首次加载 wasm+模型约 10MB，车机/慢网可能要 30–60 秒，超时给足避免误判回退
-        await initWorker(120000);
+        // 首次加载 wasm+模型约 10MB，慢网可能 30–60 秒；单次卡住会自动重建一次
+        await initWorker(45000);
       } catch (we) {
         console.warn('[hand worker fallback]', we && we.message ? we.message : we);
         hands.mode = 'main';

@@ -857,6 +857,8 @@
     /* 主驾锁定：起手举一次手记住位置与大小，之后只认这只手，其他人伸手不接管 */
     owner: { locked: false, lockFrames: 0, side: '', anchorX: 0.5, anchorY: 0.5,
              anchorSize: 0.28, seenOther: false },
+    /* 后台线程识别：mode = 'worker'（默认优先）或 'main'（不支持时自动退回） */
+    mode: 'main', worker: null, busy: false, workerReady: false, sim: false,
     uiName: '', uiActive: null, uiHint: ''
   };
   var GESTURE_CONFIRM_MS = 40;    // 按时间确认，不靠帧数（慢帧不拖成半秒）
@@ -868,18 +870,18 @@
   var firedGesture = '';       // 已触发过瞬时动作的手势，防止保持期间反复触发
   var fistWasHeld = false;     // 握拳已稳住触发过，等松拳稳住后放礼花
   var handIdleAt = 0;          // 手离开后延迟恢复自动旋转
-  // 仅用 2×2 像素极低开销保活，驱动车机浏览器持续解码摄像头新帧；不画骨骼、不发光
+  // 320×240 抓帧画布：后台识别时每 ~55ms 抓一帧传给 worker，顺带驱动车机持续解码；不画骨骼、不发光
   var keepCv = document.createElement('canvas');
-  keepCv.width = keepCv.height = 2;
-  var keepCtx = keepCv.getContext('2d');
+  keepCv.width = 320; keepCv.height = 240;
+  var keepCtx = keepCv.getContext('2d', { willReadFrequently: false });
   var lastKeep = 0;
   function keepVideoAlive(now) {
     if (now - lastKeep < 220) return;
     lastKeep = now;
-    try { keepCtx.drawImage(hands.video, 0, 0, 2, 2); } catch (e) {}
+    try { keepCtx.drawImage(hands.video, 0, 0, 320, 240); } catch (e) {}
   }
 
-  // 21 个关键点自适应低通：手静止时强平滑消抖，快速移动时减弱平滑以跟手
+  // 21 个关键点按时间常数低通：静止消抖、快移几乎零滞后，且不受识别帧率影响
   var lmSmooth = null, lmPrev = null;
   function smoothLandmarks(lm, dtMs) {
     if (!lm) { lmSmooth = null; lmPrev = null; return null; }
@@ -888,14 +890,14 @@
       lmPrev = lmSmooth.map(function (p) { return { x: p.x, y: p.y, z: p.z || 0 }; });
       return lmSmooth;
     }
-    // 取全部关键点最大位移：手指快速张开/握拳时也能立刻跟上，静止时强平滑消抖
     var move = 0;
     for (var j = 0; j < lm.length; j++) {
       var d = Math.abs(lm[j].x - lmPrev[j].x) + Math.abs(lm[j].y - lmPrev[j].y);
       if (d > move) move = d;
     }
     var speed = move / Math.max(dtMs, 16) * 1000;
-    var alpha = Math.min(0.95, Math.max(0.35, 0.35 + speed * 0.8));
+    var tau = Math.max(18, 85 - speed * 70); // 静止 ≈85ms，快移 ≈18ms
+    var alpha = 1 - Math.exp(-Math.max(dtMs, 16) / tau);
     for (var i = 0; i < lm.length; i++) {
       var s = lmSmooth[i], p = lm[i];
       s.x += (p.x - s.x) * alpha;
@@ -1040,6 +1042,70 @@
     ctrl.rotActive = false; ctrl.zoomActive = false; firedGesture = ''; fistWasHeld = false;
   }
 
+  function initWorker(timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var w;
+      // 必须用普通后台线程：MediaPipe 内部要用 importScripts 加载 wasm，模块线程禁用它
+      try { w = new Worker('/js/christmas-tree-worker.js'); }
+      catch (e) { reject(e); return; }
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        try { w.terminate(); } catch (e) {}
+        reject(new Error('worker timeout'));
+      }, timeoutMs);
+      function fail(err) {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        try { w.terminate(); } catch (e) {}
+        reject(err instanceof Error ? err : new Error(String(err)));
+      }
+      w.onmessage = function (e) {
+        var d = e.data || {};
+        if (d.type === 'ready') {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          hands.worker = w; hands.mode = 'worker'; hands.workerReady = true;
+          w.onmessage = onWorkerMessage;
+          w.onerror = onWorkerError;
+          resolve(true);
+        } else if (d.type === 'error') {
+          fail(new Error(d.message || 'worker init failed'));
+        }
+      };
+      w.onerror = function (ev) {
+        fail(new Error((ev && ev.message) || 'worker error'));
+      };
+      try { w.postMessage({ type: 'init' }); } catch (e) { fail(e); }
+    });
+  }
+
+  function onWorkerMessage(e) {
+    var d = e.data || {};
+    if (d.type === 'result') {
+      hands.busy = false;
+      if (hands.sim) return;
+      var cost = d.cost || 0;
+      detectCost = detectCost ? detectCost * 0.7 + cost * 0.3 : cost;
+      // 均衡顺滑：目标约 15–20 次/秒，不堆帧、不让车机发热
+      detectInterval = Math.max(50, Math.min(80, Math.round(Math.max(50, detectCost * 0.8 + 16))));
+      processResult(d.t, d.landmarks, false);
+    } else if (d.type === 'detect-error') {
+      hands.busy = false;
+      detectErrs++;
+      if (detectErrs === 6) { toast('手势识别连续出错，正在切换到稳定模式', 3200); fallbackCPU(); }
+    } else if (d.type === 'cpu-ready') {
+      hands.degraded = true;
+      toast('已切换稳定识别模式', 2600);
+    }
+  }
+
+  function onWorkerError(ev) {
+    console.warn('[hand worker]', ev && ev.message);
+    hands.busy = false;
+  }
+
   async function enableHands() {
     if (hands.loading || hands.ready) return;
     var btn = $('btnHand');
@@ -1064,31 +1130,39 @@
       $('handState').textContent = '正在加载手势模型…';
       $('handDot').classList.add('wait');
 
-      var mod = await import('/vendor/christmas-tree/mediapipe/vision_bundle.mjs');
-      var vision = await mod.FilesetResolver.forVisionTasks('/vendor/christmas-tree/mediapipe/wasm');
-      var opts = {
-        baseOptions: { modelAssetPath: '/vendor/christmas-tree/mediapipe/models/hand_landmarker.task', delegate: 'GPU' },
-        runningMode: 'VIDEO',
-        numHands: 3,
-        minHandDetectionConfidence: 0.3,
-        minHandPresenceConfidence: 0.3,
-        minTrackingConfidence: 0.3
-      };
+      // 优先在后台线程加载模型，识别不占主线程；不支持/超时则自动退回主线程
       try {
-        hands.landmarker = await mod.HandLandmarker.createFromOptions(vision, opts);
-      } catch (e) {
-        opts.baseOptions.delegate = 'CPU';
-        hands.landmarker = await mod.HandLandmarker.createFromOptions(vision, opts);
+        await initWorker(25000);
+      } catch (we) {
+        console.warn('[hand worker fallback]', we && we.message ? we.message : we);
+        hands.mode = 'main';
+        var mod = await import('/vendor/christmas-tree/mediapipe/vision_bundle.mjs');
+        var vision = await mod.FilesetResolver.forVisionTasks('/vendor/christmas-tree/mediapipe/wasm');
+        var opts = {
+          baseOptions: { modelAssetPath: '/vendor/christmas-tree/mediapipe/models/hand_landmarker.task', delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          numHands: 3,
+          minHandDetectionConfidence: 0.3,
+          minHandPresenceConfidence: 0.3,
+          minTrackingConfidence: 0.3
+        };
+        try {
+          hands.landmarker = await mod.HandLandmarker.createFromOptions(vision, opts);
+        } catch (e) {
+          opts.baseOptions.delegate = 'CPU';
+          hands.landmarker = await mod.HandLandmarker.createFromOptions(vision, opts);
+        }
+        hands.opts = opts;
+        hands.vision = vision;
+        hands.HandLandmarker = mod.HandLandmarker;
       }
-      hands.opts = opts;
-      hands.vision = vision;
-      hands.HandLandmarker = mod.HandLandmarker;
 
       hands.stable = 'none'; hands.pending = 'none'; hands.pendingSince = 0;
       hands.lastSeen = 0; hands.lastFrame = -1; hands.lastDetectAt = 0;
       hands.uiName = ''; hands.uiActive = null; hands.uiHint = '';
+      hands.sim = false;
       resetOwner();
-      lmSmooth = null; lmPrev = null; detectCost = 0; detectInterval = 28;
+      lmSmooth = null; lmPrev = null; detectCost = 0; detectInterval = 50;
       hands.ready = true;
       hands.on = true;
       btn.classList.remove('on');
@@ -1138,8 +1212,13 @@
   }
 
   async function fallbackCPU() {
-    if (!hands.opts || hands.opts.baseOptions.delegate === 'CPU' || hands.degraded) return;
+    if (hands.degraded) return;
     hands.degraded = true;
+    if (hands.mode === 'worker' && hands.worker) {
+      try { hands.worker.postMessage({ type: 'cpu' }); } catch (e) { console.warn('[hand cpu]', e); }
+      return;
+    }
+    if (!hands.opts || hands.opts.baseOptions.delegate === 'CPU') return;
     try {
       hands.opts.baseOptions.delegate = 'CPU';
       hands.landmarker = await hands.HandLandmarker.createFromOptions(hands.vision, hands.opts);
@@ -1149,40 +1228,52 @@
     }
   }
 
-  var detectCost = 0, detectInterval = 28; // 自适应推理耗时与间隔，避免慢设备拖垮 3D
+  var detectCost = 0, detectInterval = 50; // 后台推理耗时与节奏（均衡 15–20 次/秒）
 
-  function detectHands(now, forcedLm) {
-    if (!hands.ready) return;
-    var forced = arguments.length > 1;
-    if (!forced && hands.video.readyState < 2) return;
-    if (!forced && now - hands.last < detectInterval) return;
+  // 每帧只做轻量调度：后台线程跑推理，主线程不等待；不支持时退回主线程
+  function scheduleDetect(now) {
+    if (hands.sim || !hands.ready || hands.video.readyState < 2) return;
+    if (now - hands.last < detectInterval) return;
     // 车机摄像头偶发重复喂同一帧，不重复推理；超过 260ms 则强制尝试，防画面停更卡死
-    if (!forced && hands.lastFrame >= 0 && hands.video.currentTime === hands.lastFrame && now - hands.last < 260) return;
+    if (hands.lastFrame >= 0 && hands.video.currentTime === hands.lastFrame && now - hands.last < 260) return;
     hands.last = now;
-    if (!forced) hands.lastFrame = hands.video.currentTime;
-    var res;
-    if (!forced) {
-      keepVideoAlive(now);
-      var t0 = performance.now();
-      try {
-        res = hands.landmarker.detectForVideo(hands.video, now);
-        detectErrs = 0;
-        var cost = performance.now() - t0;
-        detectCost = detectCost ? detectCost * 0.7 + cost * 0.3 : cost;
-        // 推理快就跑密一点，慢就让出主线程给 3D 画面
-        detectInterval = Math.max(26, Math.min(90, Math.round(detectCost * 1.1 + 12)));
-      } catch (e) {
-        detectErrs++;
-        if (detectErrs === 6) { toast('手势识别连续出错，正在切换到稳定模式', 3200); fallbackCPU(); }
-        return;
-      }
+    hands.lastFrame = hands.video.currentTime;
+    keepVideoAlive(now);
+
+    if (hands.mode === 'worker' && hands.workerReady) {
+      if (hands.busy) return;
+      hands.busy = true;
+      createImageBitmap(keepCv).then(function (bmp) {
+        if (!hands.workerReady) { bmp.close(); hands.busy = false; return; }
+        hands.worker.postMessage({ type: 'detect', bitmap: bmp, t: performance.now() }, [bmp]);
+      }).catch(function (e) {
+        hands.busy = false;
+        console.warn('[hand frame]', e && e.message);
+      });
+      return;
     }
 
-    // 单手注入（测试钩子）直接给；真实摄像头与多人注入都走主驾挑选逻辑
-    var isMulti = forced && Array.isArray(forcedLm) && forcedLm.length > 0 && Array.isArray(forcedLm[0]);
+    // 主线程兜底路径
+    var t0 = performance.now();
+    try {
+      var res = hands.landmarker.detectForVideo(hands.video, now);
+      detectErrs = 0;
+      var cost = performance.now() - t0;
+      detectCost = detectCost ? detectCost * 0.7 + cost * 0.3 : cost;
+      detectInterval = Math.max(50, Math.min(80, Math.round(Math.max(50, detectCost * 0.8 + 16))));
+      processResult(now, res && res.landmarks ? res.landmarks : [], false);
+    } catch (e) {
+      detectErrs++;
+      if (detectErrs === 6) { toast('手势识别连续出错，正在切换到稳定模式', 3200); fallbackCPU(); }
+    }
+  }
+
+  // 处理结果：单手注入（测试钩子）直接给；真实摄像头与多人注入走主驾挑选
+  function processResult(now, landmarks, forced) {
+    var isMulti = forced && Array.isArray(landmarks) && landmarks.length > 0 && Array.isArray(landmarks[0]);
     var raw = forced
-      ? (isMulti ? pickOwnerHand(forcedLm, now) : forcedLm)
-      : pickOwnerHand(res && res.landmarks, now);
+      ? (isMulti ? pickOwnerHand(landmarks, now) : landmarks)
+      : pickOwnerHand(landmarks, now);
     var dtMs = now - hands.lastDetectAt;
     hands.lastDetectAt = now;
     var lm = smoothLandmarks(raw, dtMs);
@@ -1513,30 +1604,26 @@
     var zoomGesture = valid && gLive === 'pinch';
 
     if (rotGesture) {
-      // 起手对齐当前位置作为锚点：手不动树就不动，手移多少树转多少
+      // 起手对齐当前位置作为锚点：手不动树就不动，手移多少树转多少（只保留一层关键点平滑）
+      s.x = hands.palm.x; s.y = hands.palm.y;
       if (!ctrl.rotActive) {
-        s.x = hands.palm.x; s.y = hands.palm.y;
         ctrl.rotActive = true;
         ctrl.rotAnchorX = s.x; ctrl.rotAnchorY = s.y;
         ctrl.rotBaseTheta = theta; ctrl.rotBasePhi = phi;
-      } else {
-        s.x += (hands.palm.x - s.x) * Math.min(1, dt * 10);
-        s.y += (hands.palm.y - s.y) * Math.min(1, dt * 10);
       }
       var dx = s.x - ctrl.rotAnchorX, dy = s.y - ctrl.rotAnchorY;
-      var dz = Math.abs(dx) < 0.025 ? 0 : dx - (dx > 0 ? 0.025 : -0.025); // 微抖死区
+      var dz = Math.abs(dx) < 0.008 ? 0 : dx - (dx > 0 ? 0.008 : -0.008); // 极小死区，消抖交给关键点平滑
       var wantTheta = ctrl.rotBaseTheta + dz * 5.2;
       var wantPhi = Math.max(-0.22, Math.min(0.52, ctrl.rotBasePhi - dy * 0.85));
-      var maxStep = 2.6 * dt; // 单帧限幅，防手一晃树瞬移
-      var stepT = Math.max(-maxStep, Math.min(maxStep, (wantTheta - theta) * Math.min(1, dt * 10)));
+      var maxStep = 12 * dt; // 只挡极端瞬移，不拖慢正常手势
+      var stepT = Math.max(-maxStep, Math.min(maxStep, (wantTheta - theta) * Math.min(1, dt * 28)));
       theta += stepT;
-      phi += (wantPhi - phi) * Math.min(1, dt * 7);
+      phi += (wantPhi - phi) * Math.min(1, dt * 20);
       handIdleAt = now;
       guestureActive = true;
     } else {
       ctrl.rotActive = false;
-      s.x += (hands.palm.x - s.x) * Math.min(1, dt * 8);
-      s.y += (hands.palm.y - s.y) * Math.min(1, dt * 8);
+      s.x = hands.palm.x; s.y = hands.palm.y;
     }
 
     if (zoomGesture) {
@@ -1547,9 +1634,7 @@
         ctrl.zoomBaseDist = targetDist;
       }
       var delta = hands.pinchNow - ctrl.zoomAnchor;
-      var wantDist = Math.max(16, Math.min(58, ctrl.zoomBaseDist - delta * 65));
-      var stepD = Math.max(-55 * dt, Math.min(55 * dt, (wantDist - targetDist) * Math.min(1, dt * 12)));
-      targetDist += stepD;
+      targetDist = Math.max(16, Math.min(58, ctrl.zoomBaseDist - delta * 65));
       handIdleAt = now;
       userZoomed = true;
     } else {
@@ -1625,7 +1710,7 @@
     if (!handDriving) {
       if (!dragging && now > idleAt && !reduceMotion) theta += dt * 0.055;
     }
-    dist += (targetDist - dist) * Math.min(1, dt * (ctrl.zoomActive ? 5.5 : 3.2));
+    dist += (targetDist - dist) * Math.min(1, dt * (ctrl.zoomActive ? 16 : 5));
     var cy = Math.sin(phi) * dist;
     var cr = Math.cos(phi) * dist;
     camera.position.set(Math.sin(theta) * cr, TARGET_Y + cy, Math.cos(theta) * cr);
@@ -1638,7 +1723,7 @@
     var dt = Math.min(clock.getDelta(), 0.05);
     tAcc += dt;
 
-    if (hands.ready) detectHands(performance.now());
+    if (hands.ready) scheduleDetect(performance.now());
     applyHand(dt);
 
     [matTree, matGarland, matOrn, matFloor, matSnow, matSpark].forEach(function (m) {
@@ -1733,6 +1818,7 @@
   /* ---------------- 调试钩子（自动化测试用）---------------- */
   window.__tree = {
     simHand: function (gesture, x, y) {
+      hands.sim = true;
       var px = x == null ? 0.5 : x;
       hands.owner.locked = gesture !== 'none';
       hands.owner.side = px < 0.5 ? 'left' : 'right';
@@ -1762,7 +1848,8 @@
     explode: function (v) { explode = v; explodeTarget = v; },
     fx: function (x, y, n, hue) { firework(x, y, n || 120, hue == null ? 42 : hue); bloomPulse = 1; },
     detect: function (lm, now) {
-      detectHands(now || performance.now(), lm);
+      hands.sim = true;
+      processResult(now || performance.now(), lm, true);
       return { gesture: hands.stable, pending: hands.pending, ui: hands.uiName, hasHand: hands.hasHand,
                quality: hands.quality, inZone: hands.inZone,
                validSince: hands.validSince, stableSince: hands.stableSince,
@@ -1773,6 +1860,26 @@
                detectInterval: detectInterval, detectCost: detectCost };
     },
     resetOwner: resetOwner,
+    perf: function () {
+      return new Promise(function (resolve) {
+        var gaps = [], last = 0;
+        function tick(t) {
+          if (last) gaps.push(t - last);
+          last = t;
+          if (gaps.length < 30) requestAnimationFrame(tick);
+          else {
+            gaps.sort(function (a, b) { return a - b; });
+            resolve({
+              mode: hands.mode, workerReady: hands.workerReady, busy: hands.busy,
+              detectCost: Math.round(detectCost), detectInterval: detectInterval,
+              medianFrameMs: +gaps[Math.floor(gaps.length / 2)].toFixed(1),
+              p95FrameMs: +gaps[Math.floor(gaps.length * 0.95)].toFixed(1)
+            });
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    },
     state: function () { return { explode: explode, gesture: handState.gesture, theta: theta, dist: dist,
                                   lastFx: { fist: lastFxAt.fist, open: lastFxAt.open, victory: lastFxAt.victory } }; },
     fxState: function () {

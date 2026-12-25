@@ -1,6 +1,7 @@
 /* 圣诞树手势识别后台线程：把 MediaPipe 推理从主线程挪走，3D 画面不再被打断。
    仅接收 ImageBitmap 帧，回传 21 点坐标；不联网、不保存画面。 */
 let landmarker = null, vision = null, HandLandmarker = null, opts = null;
+self.postMessage({ type: 'boot' });
 
 async function create(delegate) {
   const o = {
@@ -29,9 +30,12 @@ self.onmessage = async function (e) {
   const d = e.data || {};
   try {
     if (d.type === 'init') {
+      self.postMessage({ type: 'progress', step: 'import' });
       const mod = await import('/vendor/christmas-tree/mediapipe/vision_bundle.mjs');
+      self.postMessage({ type: 'progress', step: 'wasm' });
       vision = await mod.FilesetResolver.forVisionTasks('/vendor/christmas-tree/mediapipe/wasm');
       HandLandmarker = mod.HandLandmarker;
+      self.postMessage({ type: 'progress', step: 'model' });
       // 后台线程固定用 CPU：避免与主线程 3D 的 WebGL 抢 GPU，车机/浏览器更稳；
       // 推理放后台，主线程始终满帧，识别频率由补间兜住
       const r = await create('CPU');

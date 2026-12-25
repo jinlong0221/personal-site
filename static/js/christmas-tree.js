@@ -1132,7 +1132,8 @@
 
       // 优先在后台线程加载模型，识别不占主线程；不支持/超时则自动退回主线程
       try {
-        await initWorker(25000);
+        // 首次加载 wasm+模型约 10MB，车机/慢网可能要 30–60 秒，超时给足避免误判回退
+        await initWorker(120000);
       } catch (we) {
         console.warn('[hand worker fallback]', we && we.message ? we.message : we);
         hands.mode = 'main';

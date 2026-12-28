@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-23",
-  "updatedAt": "2026-11-23 20:25",
+  "updated": "2026-12-28",
+  "updatedAt": "2026-12-28 09:32",
   "autoFetched": true,
   "source": {
     "name": "懂车帝销量榜",
@@ -18,17 +18,17 @@
   },
   "period": {
     "year": 2026,
-    "month": 10,
-    "label": "2026年10月",
-    "requestedMonth": 202610,
+    "month": 11,
+    "label": "2026年11月",
+    "requestedMonth": 202611,
     "periodMatched": true,
     "availableMonths": [
-      202605,
       202606,
       202607,
       202608,
       202609,
-      202610
+      202610,
+      202611
     ],
     "note": "期次取自接口返回的 sells_rank_month 清单，非本地日期推算。若 periodMatched 为 false，说明请求月份尚未发布，接口已静默回退，本文件记录的是它实际返回的期次。"
   },
@@ -86,6 +86,7 @@
       "MG4",
       "五菱宏光MINIEV",
       "奔腾小马",
+      "家越07",
       "星光730",
       "星光L",
       "缤果Pro",
@@ -224,7 +225,7 @@
     "maintenance": "纯新能源品牌下的新车型自动命中，零维护；只有混合品牌（MG/丰田/别克/哈弗/奇瑞/五菱等）推出新新能源车型时才需补 nevModels。排在出榜名次之前的车型若落入 UNK，脚本会拒绝写入并保留上一版，不会自动猜判。",
     "unkBelowCutoff": {
       "retail": 41,
-      "wholesale": 37
+      "wholesale": 41
     },
     "unkBelowCutoffNote": "名次在出榜名次之后的 UNK 数量（多为冷门燃油车或本站尚未收录的新能源车）。它们进不了 TOP50，故不阻断抓取；等榜单变长或排名变化时再补名单。"
   },
@@ -235,7 +236,7 @@
     "disclaimer": "零售口径：懂车帝未公开其上游数据来源，本站按其自身口径如实引用。厂商级数字已与乘联会官方零售数据交叉验证（特斯拉、零跑等纯新能源品牌的在售车型加总与官方厂商级数字逐位一致），但车型级数字未经官方逐条确认。本榜不等同于乘联会官方发布物，仅供横向比较参考。",
     "rankDataType": 11,
     "fetchedRows": 300,
-    "nevRowsFound": 172,
+    "nevRowsFound": 180,
     "rows": [
       {
         "rank": 1,
@@ -243,8 +244,8 @@
         "name": "星愿",
         "brand": "吉利银河",
         "seriesId": 20154,
-        "units": 50190,
-        "lastRank": 2,
+        "units": 58527,
+        "lastRank": 1,
         "priceRange": "6.18-9.18万",
         "energy": null,
         "matchRule": "brand"
@@ -255,8 +256,8 @@
         "name": "元UP",
         "brand": "比亚迪",
         "seriesId": 9689,
-        "units": 28514,
-        "lastRank": 3,
+        "units": 35836,
+        "lastRank": 2,
         "priceRange": "6.98-10.48万",
         "energy": null,
         "matchRule": "brand"
@@ -264,12 +265,12 @@
       {
         "rank": 3,
         "globalRank": 3,
-        "name": "零跑A10",
-        "brand": "零跑汽车",
-        "seriesId": 9267,
-        "units": 27247,
-        "lastRank": 4,
-        "priceRange": "6.58-9.28万",
+        "name": "Model Y",
+        "brand": "特斯拉",
+        "seriesId": 4363,
+        "units": 35339,
+        "lastRank": 65,
+        "priceRange": "26.35-36.90万",
         "energy": null,
         "matchRule": "brand"
       },
@@ -279,8 +280,8 @@
         "name": "五菱宏光MINIEV",
         "brand": "五菱汽车",
         "seriesId": 4499,
-        "units": 24518,
-        "lastRank": 16,
+        "units": 28711,
+        "lastRank": 4,
         "priceRange": "3.28-5.28万",
         "energy": "BEV",
         "matchRule": "model"
@@ -288,661 +289,646 @@
       {
         "rank": 5,
         "globalRank": 5,
-        "name": "长安启源Q05",
-        "brand": "长安启源",
-        "seriesId": 25634,
-        "units": 20022,
-        "lastRank": 5,
-        "priceRange": "6.99-10.99万",
+        "name": "零跑A10",
+        "brand": "零跑汽车",
+        "seriesId": 9267,
+        "units": 24036,
+        "lastRank": 3,
+        "priceRange": "6.58-9.28万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 6,
         "globalRank": 6,
-        "name": "奔腾小马",
-        "brand": "奔腾",
-        "seriesId": 8956,
-        "units": 17887,
-        "lastRank": 24,
-        "priceRange": "3.79-5.49万",
+        "name": "理想i6",
+        "brand": "理想汽车",
+        "seriesId": 25557,
+        "units": 21854,
+        "lastRank": 216,
+        "priceRange": "24.98-26.98万",
         "energy": null,
-        "matchRule": "model"
+        "matchRule": "brand"
       },
       {
         "rank": 7,
-        "globalRank": 8,
-        "name": "海豚",
-        "brand": "比亚迪",
-        "seriesId": 5008,
-        "units": 17160,
-        "lastRank": 7,
-        "priceRange": "9.18-11.78万",
+        "globalRank": 7,
+        "name": "长安启源Q05",
+        "brand": "长安启源",
+        "seriesId": 25634,
+        "units": 20384,
+        "lastRank": 5,
+        "priceRange": "7.99-10.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 8,
-        "globalRank": 9,
-        "name": "小鹏MONA L03",
-        "brand": "小鹏汽车",
-        "seriesId": 25225,
-        "units": 16563,
-        "lastRank": 25,
-        "priceRange": "12.38-15.68万",
+        "globalRank": 8,
+        "name": "小米澎程N90",
+        "brand": "小米汽车",
+        "seriesId": 25339,
+        "units": 20038,
+        "lastRank": 24,
+        "priceRange": "26.99-29.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 9,
+        "globalRank": 9,
+        "name": "Model 3",
+        "brand": "特斯拉",
+        "seriesId": 3762,
+        "units": 19252,
+        "lastRank": 293,
+        "priceRange": "23.55-33.95万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 10,
+        "globalRank": 11,
+        "name": "元PLUS",
+        "brand": "比亚迪",
+        "seriesId": 5248,
+        "units": 18650,
+        "lastRank": 28,
+        "priceRange": "10.98-14.99万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 11,
+        "globalRank": 12,
+        "name": "海豚",
+        "brand": "比亚迪",
+        "seriesId": 5008,
+        "units": 17902,
+        "lastRank": 8,
+        "priceRange": "9.18-11.78万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 12,
         "globalRank": 13,
+        "name": "长城H10",
+        "brand": "哈弗",
+        "seriesId": 26044,
+        "units": 16820,
+        "lastRank": 35,
+        "priceRange": "20.18-22.38万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 13,
+        "globalRank": 14,
+        "name": "缤果Pro",
+        "brand": "五菱汽车",
+        "seriesId": 26039,
+        "units": 16713,
+        "lastRank": 14,
+        "priceRange": "5.68-7.38万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 14,
+        "globalRank": 16,
+        "name": "小鹏MONA L03",
+        "brand": "小鹏汽车",
+        "seriesId": 25225,
+        "units": 15693,
+        "lastRank": 9,
+        "priceRange": "12.38-15.68万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 15,
+        "globalRank": 18,
+        "name": "AION i60",
+        "brand": "埃安",
+        "seriesId": 25643,
+        "units": 15078,
+        "lastRank": 16,
+        "priceRange": "8.28-12.98万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 16,
+        "globalRank": 19,
+        "name": "小鹏MONA L05",
+        "brand": "小鹏汽车",
+        "seriesId": 26149,
+        "units": 15050,
+        "lastRank": 0,
+        "priceRange": "13.95-17.18万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 17,
+        "globalRank": 20,
+        "name": "宋Pro DM",
+        "brand": "比亚迪",
+        "seriesId": 3504,
+        "units": 14896,
+        "lastRank": 18,
+        "priceRange": "9.58-12.99万",
+        "energy": "PHEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 18,
+        "globalRank": 21,
+        "name": "海狮06EV",
+        "brand": "比亚迪",
+        "seriesId": 25400,
+        "units": 14369,
+        "lastRank": 33,
+        "priceRange": "14.38-17.99万",
+        "energy": "BEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 19,
+        "globalRank": 22,
+        "name": "QQ3 EV",
+        "brand": "奇瑞QQ",
+        "seriesId": 25678,
+        "units": 14275,
+        "lastRank": 17,
+        "priceRange": "5.89-9.69万",
+        "energy": "BEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 20,
+        "globalRank": 23,
+        "name": "零跑B10",
+        "brand": "零跑汽车",
+        "seriesId": 9268,
+        "units": 14178,
+        "lastRank": 67,
+        "priceRange": "9.28-12.58万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 21,
+        "globalRank": 24,
         "name": "MG4",
         "brand": "MG",
         "seriesId": 5828,
-        "units": 15503,
+        "units": 13782,
         "lastRank": 13,
         "priceRange": "6.58-9.58万",
         "energy": null,
         "matchRule": "model"
       },
       {
-        "rank": 10,
-        "globalRank": 14,
-        "name": "缤果Pro",
-        "brand": "五菱汽车",
-        "seriesId": 26039,
-        "units": 15331,
-        "lastRank": 12,
-        "priceRange": "5.68-7.08万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 11,
-        "globalRank": 15,
-        "name": "小米澎程N70",
-        "brand": "小米汽车",
-        "seriesId": 26377,
-        "units": 14545,
-        "lastRank": 72,
-        "priceRange": "20.99-23.99万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 12,
-        "globalRank": 16,
-        "name": "AION i60",
-        "brand": "埃安",
-        "seriesId": 25643,
-        "units": 14158,
-        "lastRank": 35,
-        "priceRange": "9.88-13.18万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 13,
-        "globalRank": 17,
-        "name": "QQ3 EV",
-        "brand": "奇瑞QQ",
-        "seriesId": 25678,
-        "units": 14041,
-        "lastRank": 22,
-        "priceRange": "5.59-8.69万",
-        "energy": "BEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 14,
-        "globalRank": 18,
-        "name": "宋Pro DM",
-        "brand": "比亚迪",
-        "seriesId": 3504,
-        "units": 13928,
-        "lastRank": 17,
-        "priceRange": "9.58-12.99万",
-        "energy": "PHEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 15,
-        "globalRank": 21,
-        "name": "小米SU7",
-        "brand": "小米汽车",
-        "seriesId": 6187,
-        "units": 12954,
-        "lastRank": 9,
-        "priceRange": "21.99-30.39万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 16,
-        "globalRank": 24,
-        "name": "小米澎程N90",
-        "brand": "小米汽车",
-        "seriesId": 25339,
-        "units": 12587,
-        "lastRank": 102,
-        "priceRange": "26.99-29.99万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 17,
-        "globalRank": 26,
-        "name": "钛7 EV",
-        "brand": "方程豹",
-        "seriesId": 25994,
-        "units": 12152,
-        "lastRank": 14,
-        "priceRange": "19.98-23.48万",
-        "energy": "BEV",
-        "matchRule": "brand",
-        "seriesGroup": "钛7",
-        "seriesGroupTotal": 23663,
-        "seriesGroupMembers": 2,
-        "seriesGroupParts": [
-          {
-            "name": "钛7 EV",
-            "units": 12152,
-            "rank": 17
-          },
-          {
-            "name": "钛7 PHEV",
-            "units": 11511,
-            "rank": 21
-          }
-        ]
-      },
-      {
-        "rank": 18,
-        "globalRank": 27,
-        "name": "ID.AURA T6",
-        "brand": "大众",
-        "seriesId": 26052,
-        "units": 12032,
-        "lastRank": 496,
-        "priceRange": "12.99-16.69万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 19,
-        "globalRank": 28,
-        "name": "元PLUS",
-        "brand": "比亚迪",
-        "seriesId": 5248,
-        "units": 11954,
-        "lastRank": 66,
-        "priceRange": "10.98-14.99万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 20,
-        "globalRank": 29,
-        "name": "大唐EV",
-        "brand": "比亚迪",
-        "seriesId": 25934,
-        "units": 11658,
-        "lastRank": 30,
-        "priceRange": "23.99-30.99万",
-        "energy": "BEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 21,
-        "globalRank": 30,
-        "name": "钛7 PHEV",
-        "brand": "方程豹",
-        "seriesId": 25559,
-        "units": 11511,
-        "lastRank": 15,
-        "priceRange": "17.28-22.58万",
-        "energy": "PHEV",
-        "matchRule": "brand"
-      },
-      {
         "rank": 22,
-        "globalRank": 31,
-        "name": "深蓝S05",
-        "brand": "深蓝汽车",
-        "seriesId": 10213,
-        "units": 11411,
-        "lastRank": 23,
-        "priceRange": "11.09-14.29万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 23,
-        "globalRank": 32,
-        "name": "MG 07 EV",
-        "brand": "MG",
-        "seriesId": 26012,
-        "units": 11166,
-        "lastRank": 19,
-        "priceRange": "11.39-15.69万",
-        "energy": "BEV",
-        "matchRule": "suffix"
-      },
-      {
-        "rank": 24,
-        "globalRank": 33,
-        "name": "海狮06EV",
-        "brand": "比亚迪",
-        "seriesId": 25400,
-        "units": 11085,
-        "lastRank": 43,
-        "priceRange": "14.38-17.99万",
-        "energy": "BEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 25,
-        "globalRank": 35,
-        "name": "长城H10",
-        "brand": "哈弗",
-        "seriesId": 26044,
-        "units": 11006,
-        "lastRank": 51,
-        "priceRange": "20.18-22.38万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 26,
-        "globalRank": 36,
+        "globalRank": 25,
         "name": "零跑C10",
         "brand": "零跑汽车",
         "seriesId": 9307,
-        "units": 10802,
-        "lastRank": 40,
+        "units": 13409,
+        "lastRank": 36,
         "priceRange": "11.88-14.13万",
         "energy": null,
         "matchRule": "brand"
       },
       {
-        "rank": 27,
-        "globalRank": 40,
-        "name": "银河TT",
-        "brand": "吉利银河",
-        "seriesId": 26152,
-        "units": 10483,
-        "lastRank": 79,
-        "priceRange": "12.99-18.59万",
+        "rank": 23,
+        "globalRank": 27,
+        "name": "极狐 贝塔T1",
+        "brand": "ARCFOX极狐",
+        "seriesId": 25401,
+        "units": 13144,
+        "lastRank": 60,
+        "priceRange": "6.98-9.10万",
         "energy": null,
         "matchRule": "brand"
       },
       {
+        "rank": 24,
+        "globalRank": 28,
+        "name": "钛7 PHEV",
+        "brand": "方程豹",
+        "seriesId": 25559,
+        "units": 13032,
+        "lastRank": 30,
+        "priceRange": "17.28-22.58万",
+        "energy": "PHEV",
+        "matchRule": "brand",
+        "seriesGroup": "钛7",
+        "seriesGroupTotal": 25266,
+        "seriesGroupMembers": 2,
+        "seriesGroupParts": [
+          {
+            "name": "钛7 PHEV",
+            "units": 13032,
+            "rank": 24
+          },
+          {
+            "name": "钛7 EV",
+            "units": 12234,
+            "rank": 26
+          }
+        ]
+      },
+      {
+        "rank": 25,
+        "globalRank": 29,
+        "name": "奔腾小马",
+        "brand": "奔腾",
+        "seriesId": 8956,
+        "units": 12522,
+        "lastRank": 6,
+        "priceRange": "3.79-5.49万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 26,
+        "globalRank": 31,
+        "name": "钛7 EV",
+        "brand": "方程豹",
+        "seriesId": 25994,
+        "units": 12234,
+        "lastRank": 26,
+        "priceRange": "19.98-23.48万",
+        "energy": "BEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 27,
+        "globalRank": 32,
+        "name": "MG 07 EV",
+        "brand": "MG",
+        "seriesId": 26012,
+        "units": 11743,
+        "lastRank": 32,
+        "priceRange": "11.39-15.69万",
+        "energy": "BEV",
+        "matchRule": "suffix"
+      },
+      {
         "rank": 28,
-        "globalRank": 41,
+        "globalRank": 33,
         "name": "海鸥",
         "brand": "比亚迪",
         "seriesId": 5952,
-        "units": 10134,
-        "lastRank": 48,
+        "units": 11695,
+        "lastRank": 41,
         "priceRange": "6.39-9.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 29,
-        "globalRank": 42,
-        "name": "长安启源Q06",
-        "brand": "长安启源",
-        "seriesId": 26051,
-        "units": 10105,
-        "lastRank": 168,
-        "priceRange": "13.59-16.59万",
+        "globalRank": 34,
+        "name": "小米SU7",
+        "brand": "小米汽车",
+        "seriesId": 6187,
+        "units": 11605,
+        "lastRank": 21,
+        "priceRange": "21.99-30.39万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 30,
-        "globalRank": 43,
-        "name": "小米YU7",
-        "brand": "小米汽车",
-        "seriesId": 20041,
-        "units": 10037,
-        "lastRank": 27,
-        "priceRange": "23.35-38.99万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 31,
-        "globalRank": 45,
-        "name": "理想L6",
-        "brand": "理想汽车",
-        "seriesId": 5845,
-        "units": 9727,
-        "lastRank": 32,
-        "priceRange": "24.98万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 32,
-        "globalRank": 47,
-        "name": "海狮05DM",
+        "globalRank": 36,
+        "name": "海狮05EV",
         "brand": "比亚迪",
-        "seriesId": 20138,
-        "units": 9281,
-        "lastRank": 62,
-        "priceRange": "9.79-12.79万",
-        "energy": "PHEV",
+        "seriesId": 25139,
+        "units": 11423,
+        "lastRank": 53,
+        "priceRange": "11.78-14.59万",
+        "energy": "BEV",
         "matchRule": "brand",
         "seriesGroup": "海狮05",
-        "seriesGroupTotal": 18314,
+        "seriesGroupTotal": 19653,
         "seriesGroupMembers": 2,
         "seriesGroupParts": [
           {
-            "name": "海狮05DM",
-            "units": 9281,
-            "rank": 32
+            "name": "海狮05EV",
+            "units": 11423,
+            "rank": 30
           },
           {
-            "name": "海狮05EV",
-            "units": 9033,
-            "rank": 36
+            "name": "海狮05DM",
+            "units": 8230,
+            "rank": 46
           }
         ]
       },
       {
-        "rank": 33,
-        "globalRank": 48,
-        "name": "零跑A05",
-        "brand": "零跑汽车",
-        "seriesId": 26031,
-        "units": 9249,
-        "lastRank": 26,
-        "priceRange": "6.39-9.09万",
+        "rank": 31,
+        "globalRank": 38,
+        "name": "家越07",
+        "brand": "荣威",
+        "seriesId": 26077,
+        "units": 11327,
+        "lastRank": 0,
+        "priceRange": "11.98-14.98万",
         "energy": null,
-        "matchRule": "brand"
+        "matchRule": "model"
+      },
+      {
+        "rank": 32,
+        "globalRank": 39,
+        "name": "长城大狗",
+        "brand": "哈弗",
+        "seriesId": 4563,
+        "units": 11184,
+        "lastRank": 76,
+        "priceRange": "9.09-12.59万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 33,
+        "globalRank": 40,
+        "name": "ID.AURA T6",
+        "brand": "大众",
+        "seriesId": 26052,
+        "units": 11010,
+        "lastRank": 27,
+        "priceRange": "12.99-16.69万",
+        "energy": null,
+        "matchRule": "model"
       },
       {
         "rank": 34,
-        "globalRank": 50,
-        "name": "问界M6",
-        "brand": "AITO问界",
-        "seriesId": 25953,
-        "units": 9130,
-        "lastRank": 55,
-        "priceRange": "22.98-29.98万",
+        "globalRank": 41,
+        "name": "深蓝S05",
+        "brand": "深蓝汽车",
+        "seriesId": 10213,
+        "units": 10847,
+        "lastRank": 31,
+        "priceRange": "11.09-14.29万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 35,
-        "globalRank": 51,
-        "name": "铂智3X",
-        "brand": "丰田",
-        "seriesId": 8987,
-        "units": 9101,
-        "lastRank": 44,
-        "priceRange": "9.48-14.48万",
+        "globalRank": 43,
+        "name": "小米澎程N70",
+        "brand": "小米汽车",
+        "seriesId": 26377,
+        "units": 10506,
+        "lastRank": 15,
+        "priceRange": "20.99-23.99万",
         "energy": null,
-        "matchRule": "model"
+        "matchRule": "brand"
       },
       {
         "rank": 36,
-        "globalRank": 53,
-        "name": "海狮05EV",
-        "brand": "比亚迪",
-        "seriesId": 25139,
-        "units": 9033,
-        "lastRank": 59,
-        "priceRange": "11.78-14.59万",
-        "energy": "BEV",
+        "globalRank": 44,
+        "name": "银河TT",
+        "brand": "吉利银河",
+        "seriesId": 26152,
+        "units": 10491,
+        "lastRank": 40,
+        "priceRange": "12.99-18.59万",
+        "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 37,
-        "globalRank": 55,
-        "name": "蔚来ES8",
-        "brand": "蔚来",
-        "seriesId": 1616,
-        "units": 8735,
-        "lastRank": 34,
-        "priceRange": "38.28-44.68万",
+        "globalRank": 45,
+        "name": "长安启源Q06",
+        "brand": "长安启源",
+        "seriesId": 26051,
+        "units": 10403,
+        "lastRank": 42,
+        "priceRange": "13.59-16.59万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 38,
-        "globalRank": 57,
-        "name": "问界M9",
-        "brand": "AITO问界",
-        "seriesId": 6325,
-        "units": 8705,
-        "lastRank": 36,
-        "priceRange": "47.98-65.98万",
+        "globalRank": 46,
+        "name": "firefly萤火虫",
+        "brand": "firefly萤火虫",
+        "seriesId": 25116,
+        "units": 10367,
+        "lastRank": 69,
+        "priceRange": "11.98-18.18万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 39,
-        "globalRank": 58,
-        "name": "宋Ultra EV",
-        "brand": "比亚迪",
-        "seriesId": 25922,
-        "units": 8436,
-        "lastRank": 54,
-        "priceRange": "15.19-17.99万",
-        "energy": "BEV",
-        "matchRule": "brand",
-        "seriesGroup": "宋Ultra",
-        "seriesGroupTotal": 16844,
-        "seriesGroupMembers": 2,
-        "seriesGroupParts": [
-          {
-            "name": "宋Ultra EV",
-            "units": 8436,
-            "rank": 39
-          },
-          {
-            "name": "宋Ultra DM",
-            "units": 8408,
-            "rank": 40
-          }
-        ]
-      },
-      {
-        "rank": 40,
-        "globalRank": 59,
-        "name": "宋Ultra DM",
-        "brand": "比亚迪",
-        "seriesId": 26027,
-        "units": 8408,
-        "lastRank": 58,
-        "priceRange": "12.99-15.99万",
-        "energy": "PHEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 41,
-        "globalRank": 60,
-        "name": "极狐 贝塔T1",
-        "brand": "ARCFOX极狐",
-        "seriesId": 25401,
-        "units": 8347,
-        "lastRank": 74,
-        "priceRange": "6.98-9.10万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 42,
-        "globalRank": 61,
+        "globalRank": 47,
         "name": "极狐 阿尔法T7",
         "brand": "ARCFOX极狐",
         "seriesId": 26313,
-        "units": 8131,
-        "lastRank": 188,
+        "units": 10321,
+        "lastRank": 61,
         "priceRange": "13.28-16.88万",
         "energy": null,
         "matchRule": "brand"
       },
       {
+        "rank": 40,
+        "globalRank": 50,
+        "name": "大唐EV",
+        "brand": "比亚迪",
+        "seriesId": 25934,
+        "units": 10018,
+        "lastRank": 29,
+        "priceRange": "23.99-30.99万",
+        "energy": "BEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 41,
+        "globalRank": 52,
+        "name": "铂智3X",
+        "brand": "丰田",
+        "seriesId": 8987,
+        "units": 9251,
+        "lastRank": 51,
+        "priceRange": "9.48-14.48万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 42,
+        "globalRank": 53,
+        "name": "零跑A05",
+        "brand": "零跑汽车",
+        "seriesId": 26031,
+        "units": 9204,
+        "lastRank": 48,
+        "priceRange": "6.39-9.09万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
         "rank": 43,
-        "globalRank": 65,
-        "name": "Model Y",
-        "brand": "特斯拉",
-        "seriesId": 4363,
-        "units": 7807,
-        "lastRank": 1,
-        "priceRange": "26.35-36.90万",
+        "globalRank": 54,
+        "name": "小米YU7",
+        "brand": "小米汽车",
+        "seriesId": 20041,
+        "units": 9105,
+        "lastRank": 43,
+        "priceRange": "23.35-38.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 44,
-        "globalRank": 66,
-        "name": "缤果S",
-        "brand": "五菱汽车",
-        "seriesId": 25571,
-        "units": 7800,
-        "lastRank": 93,
-        "priceRange": "5.98-8.28万",
-        "energy": null,
-        "matchRule": "model"
+        "globalRank": 57,
+        "name": "宋Ultra DM",
+        "brand": "比亚迪",
+        "seriesId": 26027,
+        "units": 8802,
+        "lastRank": 59,
+        "priceRange": "12.99-15.99万",
+        "energy": "PHEV",
+        "matchRule": "brand"
       },
       {
         "rank": 45,
-        "globalRank": 67,
-        "name": "零跑B10",
-        "brand": "零跑汽车",
-        "seriesId": 9268,
-        "units": 7719,
-        "lastRank": 38,
-        "priceRange": "9.28-12.58万",
+        "globalRank": 60,
+        "name": "问界M9",
+        "brand": "AITO问界",
+        "seriesId": 6325,
+        "units": 8548,
+        "lastRank": 57,
+        "priceRange": "47.98-65.98万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 46,
-        "globalRank": 69,
-        "name": "firefly萤火虫",
-        "brand": "firefly萤火虫",
-        "seriesId": 25116,
-        "units": 7635,
-        "lastRank": 71,
-        "priceRange": "11.98-15.28万",
-        "energy": null,
+        "globalRank": 61,
+        "name": "海狮05DM",
+        "brand": "比亚迪",
+        "seriesId": 20138,
+        "units": 8230,
+        "lastRank": 47,
+        "priceRange": "9.79-12.79万",
+        "energy": "PHEV",
         "matchRule": "brand"
       },
       {
         "rank": 47,
-        "globalRank": 70,
-        "name": "华境S",
-        "brand": "华境",
-        "seriesId": 25695,
-        "units": 7507,
-        "lastRank": 69,
-        "priceRange": "14.98-19.68万",
+        "globalRank": 64,
+        "name": "理想L6",
+        "brand": "理想汽车",
+        "seriesId": 5845,
+        "units": 7826,
+        "lastRank": 45,
+        "priceRange": "24.98万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 48,
-        "globalRank": 72,
-        "name": "小鹏MONA M03",
-        "brand": "小鹏汽车",
-        "seriesId": 10170,
-        "units": 7160,
-        "lastRank": 98,
-        "priceRange": "11.98-15.18万",
-        "energy": null,
+        "globalRank": 68,
+        "name": "秦PLUS DM",
+        "brand": "比亚迪",
+        "seriesId": 4802,
+        "units": 7671,
+        "lastRank": 79,
+        "priceRange": "7.48-9.79万",
+        "energy": "PHEV",
         "matchRule": "brand"
       },
       {
         "rank": 49,
-        "globalRank": 73,
-        "name": "ID. ERA 5S",
-        "brand": "大众",
-        "seriesId": 26133,
-        "units": 7100,
-        "lastRank": 75,
-        "priceRange": "8.99-11.99万",
+        "globalRank": 69,
+        "name": "蔚来ES8",
+        "brand": "蔚来",
+        "seriesId": 1616,
+        "units": 7499,
+        "lastRank": 55,
+        "priceRange": "38.28-45.88万",
         "energy": null,
-        "matchRule": "model"
+        "matchRule": "brand"
       },
       {
         "rank": 50,
-        "globalRank": 74,
-        "name": "零跑C16",
-        "brand": "零跑汽车",
-        "seriesId": 10125,
-        "units": 7076,
-        "lastRank": 90,
-        "priceRange": "14.38-17.38万",
+        "globalRank": 71,
+        "name": "缤果S",
+        "brand": "五菱汽车",
+        "seriesId": 25571,
+        "units": 7252,
+        "lastRank": 66,
+        "priceRange": "5.98-8.28万",
         "energy": null,
-        "matchRule": "brand"
+        "matchRule": "model"
       }
     ],
     "brandTotals": [
       {
         "brand": "比亚迪",
-        "units": 195017
+        "units": 216684
       },
       {
         "brand": "吉利银河",
-        "units": 98779
+        "units": 106051
       },
       {
         "brand": "零跑汽车",
-        "units": 81176
+        "units": 82361
       },
       {
         "brand": "五菱汽车",
-        "units": 62854
+        "units": 65242
+      },
+      {
+        "brand": "特斯拉",
+        "units": 54591
       },
       {
         "brand": "小米汽车",
-        "units": 50123
-      },
-      {
-        "brand": "长安启源",
-        "units": 43872
+        "units": 51254
       },
       {
         "brand": "小鹏汽车",
-        "units": 35274
-      },
-      {
-        "brand": "方程豹",
-        "units": 34459
-      },
-      {
-        "brand": "埃安",
-        "units": 28658
-      },
-      {
-        "brand": "MG",
-        "units": 27896
+        "units": 45564
       },
       {
         "brand": "理想汽车",
-        "units": 27018
+        "units": 43799
+      },
+      {
+        "brand": "长安启源",
+        "units": 39844
+      },
+      {
+        "brand": "方程豹",
+        "units": 36240
       },
       {
         "brand": "哈弗",
-        "units": 24475
+        "units": 34927
       },
       {
         "brand": "ARCFOX极狐",
-        "units": 23370
+        "units": 34691
+      },
+      {
+        "brand": "MG",
+        "units": 28541
+      },
+      {
+        "brand": "埃安",
+        "units": 28240
       },
       {
         "brand": "AITO问界",
-        "units": 20308
-      },
-      {
-        "brand": "深蓝汽车",
-        "units": 19957
+        "units": 19987
       }
     ],
     "brandTotalsNote": "按本榜新能源车型加总，仅含排在抓取深度内的车型；在售车型数量多、有车型跌出深度的品牌会偏小，不代表该品牌官方总量。"
@@ -954,7 +940,7 @@
     "disclaimer": "批发口径：厂商级加总与乘联会官方批发数字逐位一致（特斯拉 93,579、零跑 101,267 等已逐位验证）。车型级以官方《2026年7月全国乘用车市场分析》中「批发超两万辆车型」18 款为样本抽样比对，12 款闭合（9 款逐位相等、3 款合并动力版本后相等），另 6 款存在差异，其中 4 款可归因于系列拆分与出口车型（JAECOO J5、MG ZS 为纯出口）、2 款（元UP、海豚）原因不明。因此本榜车型级数字仅供横向比较参考，不等同于乘联会官方发布物。",
     "rankDataType": 2,
     "fetchedRows": 300,
-    "nevRowsFound": 173,
+    "nevRowsFound": 178,
     "rows": [
       {
         "rank": 1,
@@ -962,8 +948,8 @@
         "name": "星愿",
         "brand": "吉利银河",
         "seriesId": 20154,
-        "units": 71337,
-        "lastRank": 2,
+        "units": 82270,
+        "lastRank": 1,
         "priceRange": "6.18-9.18万",
         "energy": null,
         "matchRule": "brand"
@@ -971,50 +957,50 @@
       {
         "rank": 2,
         "globalRank": 2,
-        "name": "元UP",
-        "brand": "比亚迪",
-        "seriesId": 9689,
-        "units": 48916,
-        "lastRank": 5,
-        "priceRange": "6.98-10.48万",
+        "name": "Model Y",
+        "brand": "特斯拉",
+        "seriesId": 4363,
+        "units": 55589,
+        "lastRank": 4,
+        "priceRange": "26.35-36.90万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 3,
         "globalRank": 3,
-        "name": "海豚",
+        "name": "元UP",
         "brand": "比亚迪",
-        "seriesId": 5008,
-        "units": 47296,
-        "lastRank": 3,
-        "priceRange": "9.18-11.78万",
+        "seriesId": 9689,
+        "units": 51136,
+        "lastRank": 2,
+        "priceRange": "6.98-10.48万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 4,
         "globalRank": 4,
-        "name": "Model Y",
-        "brand": "特斯拉",
-        "seriesId": 4363,
-        "units": 38567,
-        "lastRank": 1,
-        "priceRange": "26.35-36.90万",
-        "energy": null,
-        "matchRule": "brand"
+        "name": "五菱宏光MINIEV",
+        "brand": "五菱汽车",
+        "seriesId": 4499,
+        "units": 46137,
+        "lastRank": 8,
+        "priceRange": "3.28-5.28万",
+        "energy": "BEV",
+        "matchRule": "model"
       },
       {
         "rank": 5,
         "globalRank": 5,
-        "name": "MG4",
-        "brand": "MG",
-        "seriesId": 5828,
-        "units": 35876,
-        "lastRank": 10,
-        "priceRange": "6.58-9.58万",
+        "name": "海鸥",
+        "brand": "比亚迪",
+        "seriesId": 5952,
+        "units": 42985,
+        "lastRank": 7,
+        "priceRange": "6.39-9.99万",
         "energy": null,
-        "matchRule": "model"
+        "matchRule": "brand"
       },
       {
         "rank": 6,
@@ -1022,35 +1008,35 @@
         "name": "长安启源Q05",
         "brand": "长安启源",
         "seriesId": 25634,
-        "units": 35023,
-        "lastRank": 7,
-        "priceRange": "6.99-10.99万",
+        "units": 41608,
+        "lastRank": 6,
+        "priceRange": "7.99-10.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 7,
         "globalRank": 7,
-        "name": "海鸥",
+        "name": "元PLUS",
         "brand": "比亚迪",
-        "seriesId": 5952,
-        "units": 32287,
-        "lastRank": 4,
-        "priceRange": "6.39-9.99万",
+        "seriesId": 5248,
+        "units": 35547,
+        "lastRank": 11,
+        "priceRange": "10.98-14.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 8,
         "globalRank": 8,
-        "name": "五菱宏光MINIEV",
-        "brand": "五菱汽车",
-        "seriesId": 4499,
-        "units": 31402,
-        "lastRank": 60,
-        "priceRange": "3.28-5.28万",
-        "energy": "BEV",
-        "matchRule": "model"
+        "name": "海豚",
+        "brand": "比亚迪",
+        "seriesId": 5008,
+        "units": 34969,
+        "lastRank": 3,
+        "priceRange": "9.18-11.78万",
+        "energy": null,
+        "matchRule": "brand"
       },
       {
         "rank": 9,
@@ -1058,8 +1044,8 @@
         "name": "宋Pro DM",
         "brand": "比亚迪",
         "seriesId": 3504,
-        "units": 31259,
-        "lastRank": 11,
+        "units": 30467,
+        "lastRank": 9,
         "priceRange": "9.58-12.99万",
         "energy": "PHEV",
         "matchRule": "brand"
@@ -1067,371 +1053,341 @@
       {
         "rank": 10,
         "globalRank": 10,
-        "name": "零跑A10",
-        "brand": "零跑汽车",
-        "seriesId": 9267,
-        "units": 30687,
-        "lastRank": 13,
-        "priceRange": "6.58-9.28万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 11,
-        "globalRank": 11,
-        "name": "元PLUS",
-        "brand": "比亚迪",
-        "seriesId": 5248,
-        "units": 30240,
-        "lastRank": 17,
-        "priceRange": "10.98-14.99万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 12,
-        "globalRank": 12,
         "name": "Model 3",
         "brand": "特斯拉",
         "seriesId": 3762,
-        "units": 29262,
-        "lastRank": 6,
+        "units": 30140,
+        "lastRank": 12,
         "priceRange": "23.55-33.95万",
         "energy": null,
         "matchRule": "brand"
       },
       {
-        "rank": 13,
-        "globalRank": 13,
-        "name": "银河星舰7 EM-i",
-        "brand": "吉利银河",
-        "seriesId": 24788,
-        "units": 25476,
-        "lastRank": 15,
-        "priceRange": "8.78-12.38万",
-        "energy": "PHEV",
+        "rank": 11,
+        "globalRank": 12,
+        "name": "零跑A10",
+        "brand": "零跑汽车",
+        "seriesId": 9267,
+        "units": 28610,
+        "lastRank": 10,
+        "priceRange": "6.58-9.28万",
+        "energy": null,
         "matchRule": "brand"
       },
       {
+        "rank": 12,
+        "globalRank": 13,
+        "name": "MG4",
+        "brand": "MG",
+        "seriesId": 5828,
+        "units": 27975,
+        "lastRank": 5,
+        "priceRange": "6.58-9.58万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 13,
+        "globalRank": 14,
+        "name": "缤果Pro",
+        "brand": "五菱汽车",
+        "seriesId": 26039,
+        "units": 23203,
+        "lastRank": 20,
+        "priceRange": "5.68-7.38万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
         "rank": 14,
-        "globalRank": 16,
-        "name": "小鹏MONA L03",
-        "brand": "小鹏汽车",
-        "seriesId": 25225,
-        "units": 20637,
-        "lastRank": 27,
-        "priceRange": "12.38-15.68万",
+        "globalRank": 15,
+        "name": "理想i6",
+        "brand": "理想汽车",
+        "seriesId": 25557,
+        "units": 21854,
+        "lastRank": 259,
+        "priceRange": "24.98-26.98万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 15,
         "globalRank": 17,
-        "name": "QQ3 EV",
-        "brand": "奇瑞QQ",
-        "seriesId": 25678,
-        "units": 19764,
-        "lastRank": 19,
-        "priceRange": "5.59-8.69万",
-        "energy": "BEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 16,
-        "globalRank": 20,
-        "name": "缤果Pro",
-        "brand": "五菱汽车",
-        "seriesId": 26039,
-        "units": 18905,
-        "lastRank": 16,
-        "priceRange": "5.68-7.08万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 17,
-        "globalRank": 21,
         "name": "钛7 PHEV",
         "brand": "方程豹",
         "seriesId": 25559,
-        "units": 18122,
-        "lastRank": 20,
+        "units": 21672,
+        "lastRank": 21,
         "priceRange": "17.28-22.58万",
         "energy": "PHEV",
         "matchRule": "brand",
         "seriesGroup": "钛7",
-        "seriesGroupTotal": 30274,
+        "seriesGroupTotal": 33906,
         "seriesGroupMembers": 2,
         "seriesGroupParts": [
           {
             "name": "钛7 PHEV",
-            "units": 18122,
-            "rank": 17
+            "units": 21672,
+            "rank": 15
           },
           {
             "name": "钛7 EV",
-            "units": 12152,
-            "rank": 31
+            "units": 12234,
+            "rank": 34
           }
         ]
       },
       {
-        "rank": 18,
-        "globalRank": 22,
+        "rank": 16,
+        "globalRank": 18,
+        "name": "QQ3 EV",
+        "brand": "奇瑞QQ",
+        "seriesId": 25678,
+        "units": 21060,
+        "lastRank": 17,
+        "priceRange": "5.89-9.69万",
+        "energy": "BEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 17,
+        "globalRank": 19,
         "name": "深蓝S05",
         "brand": "深蓝汽车",
         "seriesId": 10213,
-        "units": 17631,
-        "lastRank": 14,
+        "units": 20997,
+        "lastRank": 22,
         "priceRange": "11.09-14.29万",
         "energy": null,
         "matchRule": "brand"
       },
       {
-        "rank": 19,
-        "globalRank": 25,
-        "name": "奔腾小马",
-        "brand": "奔腾",
-        "seriesId": 8956,
-        "units": 16439,
-        "lastRank": 29,
-        "priceRange": "3.79-5.49万",
+        "rank": 18,
+        "globalRank": 20,
+        "name": "小鹏MONA L03",
+        "brand": "小鹏汽车",
+        "seriesId": 25225,
+        "units": 20604,
+        "lastRank": 16,
+        "priceRange": "12.38-15.68万",
         "energy": null,
-        "matchRule": "model"
+        "matchRule": "brand"
+      },
+      {
+        "rank": 19,
+        "globalRank": 21,
+        "name": "银河星舰7 EM-i",
+        "brand": "吉利银河",
+        "seriesId": 24788,
+        "units": 20418,
+        "lastRank": 13,
+        "priceRange": "8.78-12.38万",
+        "energy": "PHEV",
+        "matchRule": "brand"
       },
       {
         "rank": 20,
-        "globalRank": 26,
-        "name": "海狮06EV",
-        "brand": "比亚迪",
-        "seriesId": 25400,
-        "units": 15937,
-        "lastRank": 38,
-        "priceRange": "14.38-17.99万",
-        "energy": "BEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 21,
-        "globalRank": 29,
-        "name": "AION i60",
-        "brand": "埃安",
-        "seriesId": 25643,
-        "units": 15291,
-        "lastRank": 35,
-        "priceRange": "9.88-13.18万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 22,
-        "globalRank": 33,
-        "name": "零跑C10",
-        "brand": "零跑汽车",
-        "seriesId": 9307,
-        "units": 14622,
-        "lastRank": 50,
-        "priceRange": "11.88-14.13万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 23,
-        "globalRank": 34,
-        "name": "小米澎程N70",
-        "brand": "小米汽车",
-        "seriesId": 26377,
-        "units": 14558,
-        "lastRank": 96,
-        "priceRange": "20.99-23.99万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 24,
-        "globalRank": 35,
-        "name": "银河E5",
-        "brand": "吉利银河",
-        "seriesId": 10026,
-        "units": 14194,
-        "lastRank": 40,
-        "priceRange": "9.18-16.48万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 25,
-        "globalRank": 36,
-        "name": "大唐EV",
-        "brand": "比亚迪",
-        "seriesId": 25934,
-        "units": 14000,
-        "lastRank": 37,
-        "priceRange": "23.99-30.99万",
-        "energy": "BEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 26,
-        "globalRank": 39,
-        "name": "探索06 C-DM",
-        "brand": "奇瑞",
-        "seriesId": 8974,
-        "units": 13065,
-        "lastRank": 69,
-        "priceRange": "11.99-13.99万",
-        "energy": "PHEV",
-        "matchRule": "suffix"
-      },
-      {
-        "rank": 27,
-        "globalRank": 41,
-        "name": "小米SU7",
-        "brand": "小米汽车",
-        "seriesId": 6187,
-        "units": 12984,
-        "lastRank": 24,
-        "priceRange": "21.99-30.39万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 28,
-        "globalRank": 42,
-        "name": "秦PLUS DM",
-        "brand": "比亚迪",
-        "seriesId": 4802,
-        "units": 12776,
-        "lastRank": 119,
-        "priceRange": "7.48-9.79万",
-        "energy": "PHEV",
-        "matchRule": "brand"
-      },
-      {
-        "rank": 29,
-        "globalRank": 43,
+        "globalRank": 22,
         "name": "小米澎程N90",
         "brand": "小米汽车",
         "seriesId": 25339,
-        "units": 12589,
-        "lastRank": 131,
+        "units": 20038,
+        "lastRank": 43,
         "priceRange": "26.99-29.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
-        "rank": 30,
-        "globalRank": 44,
-        "name": "宋Ultra EV",
+        "rank": 21,
+        "globalRank": 23,
+        "name": "AION i60",
+        "brand": "埃安",
+        "seriesId": 25643,
+        "units": 19606,
+        "lastRank": 29,
+        "priceRange": "8.28-12.98万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 22,
+        "globalRank": 25,
+        "name": "银河E5",
+        "brand": "吉利银河",
+        "seriesId": 10026,
+        "units": 17536,
+        "lastRank": 35,
+        "priceRange": "9.18-16.48万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 23,
+        "globalRank": 26,
+        "name": "零跑B10",
+        "brand": "零跑汽车",
+        "seriesId": 9268,
+        "units": 17532,
+        "lastRank": 53,
+        "priceRange": "9.28-12.58万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 24,
+        "globalRank": 27,
+        "name": "海狮06EV",
         "brand": "比亚迪",
-        "seriesId": 25922,
-        "units": 12500,
-        "lastRank": 25,
-        "priceRange": "15.19-17.99万",
+        "seriesId": 25400,
+        "units": 17421,
+        "lastRank": 26,
+        "priceRange": "14.38-17.99万",
         "energy": "BEV",
-        "matchRule": "brand",
-        "seriesGroup": "宋Ultra",
-        "seriesGroupTotal": 22400,
-        "seriesGroupMembers": 2,
-        "seriesGroupParts": [
-          {
-            "name": "宋Ultra EV",
-            "units": 12500,
-            "rank": 30
-          },
-          {
-            "name": "宋Ultra DM",
-            "units": 9900,
-            "rank": 46
-          }
-        ]
+        "matchRule": "brand"
+      },
+      {
+        "rank": 25,
+        "globalRank": 28,
+        "name": "长城H10",
+        "brand": "哈弗",
+        "seriesId": 26044,
+        "units": 16820,
+        "lastRank": 55,
+        "priceRange": "20.18-22.38万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 26,
+        "globalRank": 29,
+        "name": "小鹏MONA L05",
+        "brand": "小鹏汽车",
+        "seriesId": 26149,
+        "units": 16553,
+        "lastRank": 348,
+        "priceRange": "13.95-17.18万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 27,
+        "globalRank": 30,
+        "name": "零跑C10",
+        "brand": "零跑汽车",
+        "seriesId": 9307,
+        "units": 16310,
+        "lastRank": 33,
+        "priceRange": "11.88-14.13万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 28,
+        "globalRank": 31,
+        "name": "海狮05EV",
+        "brand": "比亚迪",
+        "seriesId": 25139,
+        "units": 16285,
+        "lastRank": 52,
+        "priceRange": "11.78-14.59万",
+        "energy": "BEV",
+        "matchRule": "brand"
+      },
+      {
+        "rank": 29,
+        "globalRank": 33,
+        "name": "MG 07 EV",
+        "brand": "MG",
+        "seriesId": 26012,
+        "units": 14911,
+        "lastRank": 121,
+        "priceRange": "11.39-15.69万",
+        "energy": "BEV",
+        "matchRule": "suffix"
+      },
+      {
+        "rank": 30,
+        "globalRank": 38,
+        "name": "大唐EV",
+        "brand": "比亚迪",
+        "seriesId": 25934,
+        "units": 14050,
+        "lastRank": 36,
+        "priceRange": "23.99-30.99万",
+        "energy": "BEV",
+        "matchRule": "brand"
       },
       {
         "rank": 31,
+        "globalRank": 39,
+        "name": "长城大狗",
+        "brand": "哈弗",
+        "seriesId": 4563,
+        "units": 14048,
+        "lastRank": 64,
+        "priceRange": "9.09-12.59万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 32,
+        "globalRank": 41,
+        "name": "ZEEKR 7X",
+        "brand": "极氪",
+        "seriesId": 9778,
+        "units": 13778,
+        "lastRank": 63,
+        "priceRange": "22.98-26.98万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 33,
+        "globalRank": 44,
+        "name": "极狐 贝塔T1",
+        "brand": "ARCFOX极狐",
+        "seriesId": 25401,
+        "units": 13144,
+        "lastRank": 85,
+        "priceRange": "6.98-9.10万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 34,
         "globalRank": 48,
         "name": "钛7 EV",
         "brand": "方程豹",
         "seriesId": 25994,
-        "units": 12152,
-        "lastRank": 32,
+        "units": 12234,
+        "lastRank": 48,
         "priceRange": "19.98-23.48万",
         "energy": "BEV",
         "matchRule": "brand"
       },
       {
-        "rank": 32,
-        "globalRank": 49,
-        "name": "缤果S",
-        "brand": "五菱汽车",
-        "seriesId": 25571,
-        "units": 12049,
-        "lastRank": 92,
-        "priceRange": "5.98-8.28万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 33,
-        "globalRank": 50,
-        "name": "ID.AURA T6",
-        "brand": "大众",
-        "seriesId": 26052,
-        "units": 12027,
-        "lastRank": 566,
-        "priceRange": "12.99-16.69万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 34,
-        "globalRank": 52,
-        "name": "海狮05EV",
-        "brand": "比亚迪",
-        "seriesId": 25139,
-        "units": 11651,
-        "lastRank": 82,
-        "priceRange": "11.78-14.59万",
-        "energy": "BEV",
-        "matchRule": "brand",
-        "seriesGroup": "海狮05",
-        "seriesGroupTotal": 21106,
-        "seriesGroupMembers": 2,
-        "seriesGroupParts": [
-          {
-            "name": "海狮05EV",
-            "units": 11651,
-            "rank": 34
-          },
-          {
-            "name": "海狮05DM",
-            "units": 9455,
-            "rank": 50
-          }
-        ]
-      },
-      {
         "rank": 35,
-        "globalRank": 53,
-        "name": "零跑B10",
-        "brand": "零跑汽车",
-        "seriesId": 9268,
-        "units": 11623,
-        "lastRank": 23,
-        "priceRange": "9.28-12.58万",
+        "globalRank": 52,
+        "name": "小米SU7",
+        "brand": "小米汽车",
+        "seriesId": 6187,
+        "units": 11605,
+        "lastRank": 41,
+        "priceRange": "21.99-30.39万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 36,
         "globalRank": 55,
-        "name": "长城H10",
-        "brand": "哈弗",
-        "seriesId": 26044,
-        "units": 11006,
-        "lastRank": 74,
-        "priceRange": "20.18-22.38万",
+        "name": "零跑A05",
+        "brand": "零跑汽车",
+        "seriesId": 26031,
+        "units": 11370,
+        "lastRank": 78,
+        "priceRange": "6.39-9.09万",
         "energy": null,
-        "matchRule": "model"
+        "matchRule": "brand"
       },
       {
         "rank": 37,
@@ -1439,259 +1395,260 @@
         "name": "海狮07EV",
         "brand": "比亚迪",
         "seriesId": 6068,
-        "units": 10880,
-        "lastRank": 41,
+        "units": 10855,
+        "lastRank": 56,
         "priceRange": "18.18-23.18万",
         "energy": "BEV",
         "matchRule": "brand"
       },
       {
         "rank": 38,
-        "globalRank": 59,
-        "name": "铂智3X",
-        "brand": "丰田",
-        "seriesId": 8987,
-        "units": 10578,
-        "lastRank": 75,
-        "priceRange": "9.48-14.48万",
-        "energy": null,
-        "matchRule": "model"
+        "globalRank": 57,
+        "name": "哈弗猛龙PHEV",
+        "brand": "哈弗",
+        "seriesId": 9113,
+        "units": 10601,
+        "lastRank": 83,
+        "priceRange": "13.08-17.38万",
+        "energy": "PHEV",
+        "matchRule": "suffix"
       },
       {
         "rank": 39,
-        "globalRank": 61,
-        "name": "理想L6",
-        "brand": "理想汽车",
-        "seriesId": 5845,
-        "units": 10415,
-        "lastRank": 61,
-        "priceRange": "24.98万",
+        "globalRank": 58,
+        "name": "小米澎程N70",
+        "brand": "小米汽车",
+        "seriesId": 26377,
+        "units": 10506,
+        "lastRank": 34,
+        "priceRange": "20.99-23.99万",
         "energy": null,
         "matchRule": "brand"
       },
       {
         "rank": 40,
-        "globalRank": 62,
-        "name": "长安启源Q06",
-        "brand": "长安启源",
-        "seriesId": 26051,
-        "units": 10405,
-        "lastRank": 63,
-        "priceRange": "13.59-16.59万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 41,
-        "globalRank": 63,
-        "name": "ZEEKR 7X",
-        "brand": "极氪",
-        "seriesId": 9778,
-        "units": 10359,
-        "lastRank": 44,
-        "priceRange": "22.98-26.98万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 42,
-        "globalRank": 64,
-        "name": "长城大狗",
-        "brand": "哈弗",
-        "seriesId": 4563,
-        "units": 10355,
-        "lastRank": 66,
-        "priceRange": "9.09-12.39万",
-        "energy": null,
-        "matchRule": "model"
-      },
-      {
-        "rank": 43,
-        "globalRank": 66,
+        "globalRank": 59,
         "name": "银河TT",
         "brand": "吉利银河",
         "seriesId": 26152,
-        "units": 10225,
-        "lastRank": 83,
+        "units": 10491,
+        "lastRank": 66,
         "priceRange": "12.99-18.59万",
         "energy": null,
         "matchRule": "brand"
       },
       {
-        "rank": 44,
-        "globalRank": 67,
-        "name": "小米YU7",
-        "brand": "小米汽车",
-        "seriesId": 20041,
-        "units": 10037,
-        "lastRank": 49,
-        "priceRange": "23.35-38.99万",
+        "rank": 41,
+        "globalRank": 60,
+        "name": "firefly萤火虫",
+        "brand": "firefly萤火虫",
+        "seriesId": 25116,
+        "units": 10430,
+        "lastRank": 96,
+        "priceRange": "11.98-18.18万",
         "energy": null,
         "matchRule": "brand"
       },
       {
+        "rank": 42,
+        "globalRank": 61,
+        "name": "极狐 阿尔法T7",
+        "brand": "ARCFOX极狐",
+        "seriesId": 26313,
+        "units": 10321,
+        "lastRank": 89,
+        "priceRange": "13.28-16.88万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 43,
+        "globalRank": 62,
+        "name": "零跑Lafa5",
+        "brand": "零跑汽车",
+        "seriesId": 25682,
+        "units": 10294,
+        "lastRank": 75,
+        "priceRange": "8.88-12.88万",
+        "energy": null,
+        "matchRule": "brand"
+      },
+      {
+        "rank": 44,
+        "globalRank": 63,
+        "name": "ID.AURA T6",
+        "brand": "大众",
+        "seriesId": 26052,
+        "units": 10166,
+        "lastRank": 50,
+        "priceRange": "12.99-16.69万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
         "rank": 45,
-        "globalRank": 68,
-        "name": "海豹06EV",
+        "globalRank": 65,
+        "name": "唐EV",
         "brand": "比亚迪",
-        "seriesId": 25238,
-        "units": 10000,
-        "lastRank": 139,
-        "priceRange": "10.98-15.59万",
+        "seriesId": 3077,
+        "units": 10010,
+        "lastRank": 297,
+        "priceRange": "18.79-23.99万",
         "energy": "BEV",
         "matchRule": "brand"
       },
       {
         "rank": 46,
+        "globalRank": 66,
+        "name": "探索06 C-DM",
+        "brand": "奇瑞",
+        "seriesId": 8974,
+        "units": 9788,
+        "lastRank": 39,
+        "priceRange": "11.99-13.99万",
+        "energy": "PHEV",
+        "matchRule": "suffix"
+      },
+      {
+        "rank": 47,
+        "globalRank": 68,
+        "name": "铂智3X",
+        "brand": "丰田",
+        "seriesId": 8987,
+        "units": 9750,
+        "lastRank": 59,
+        "priceRange": "9.48-14.48万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 48,
+        "globalRank": 69,
+        "name": "缤果S",
+        "brand": "五菱汽车",
+        "seriesId": 25571,
+        "units": 9737,
+        "lastRank": 49,
+        "priceRange": "5.98-8.28万",
+        "energy": null,
+        "matchRule": "model"
+      },
+      {
+        "rank": 49,
         "globalRank": 70,
         "name": "宋Ultra DM",
         "brand": "比亚迪",
         "seriesId": 26027,
-        "units": 9900,
-        "lastRank": 73,
+        "units": 9664,
+        "lastRank": 70,
         "priceRange": "12.99-15.99万",
         "energy": "PHEV",
         "matchRule": "brand"
       },
       {
-        "rank": 47,
-        "globalRank": 72,
-        "name": "风云A9",
-        "brand": "奇瑞风云",
-        "seriesId": 24729,
-        "units": 9636,
-        "lastRank": 107,
-        "priceRange": "10.69-12.69万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 48,
-        "globalRank": 74,
-        "name": "问界M6",
-        "brand": "AITO问界",
-        "seriesId": 25953,
-        "units": 9544,
-        "lastRank": 62,
-        "priceRange": "22.98-29.98万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
-        "rank": 49,
-        "globalRank": 75,
-        "name": "零跑Lafa5",
-        "brand": "零跑汽车",
-        "seriesId": 25682,
-        "units": 9486,
-        "lastRank": 103,
-        "priceRange": "8.88-12.28万",
-        "energy": null,
-        "matchRule": "brand"
-      },
-      {
         "rank": 50,
-        "globalRank": 76,
-        "name": "海狮05DM",
-        "brand": "比亚迪",
-        "seriesId": 20138,
-        "units": 9455,
-        "lastRank": 56,
-        "priceRange": "9.79-12.79万",
-        "energy": "PHEV",
+        "globalRank": 73,
+        "name": "小米YU7",
+        "brand": "小米汽车",
+        "seriesId": 20041,
+        "units": 9105,
+        "lastRank": 67,
+        "priceRange": "23.35-38.99万",
+        "energy": null,
         "matchRule": "brand"
       }
     ],
     "brandTotals": [
       {
         "brand": "比亚迪",
-        "units": 371796
+        "units": 368616
       },
       {
         "brand": "吉利银河",
-        "units": 149732
+        "units": 159309
       },
       {
         "brand": "零跑汽车",
-        "units": 101445
+        "units": 107022
       },
       {
         "brand": "五菱汽车",
-        "units": 82222
+        "units": 99460
       },
       {
         "brand": "特斯拉",
-        "units": 67829
+        "units": 85729
       },
       {
         "brand": "长安启源",
-        "units": 61909
-      },
-      {
-        "brand": "小米汽车",
-        "units": 50168
+        "units": 65443
       },
       {
         "brand": "小鹏汽车",
-        "units": 47526
+        "units": 56367
       },
       {
-        "brand": "MG",
-        "units": 43897
+        "brand": "小米汽车",
+        "units": 51254
       },
       {
         "brand": "方程豹",
-        "units": 42870
+        "units": 48962
       },
       {
-        "brand": "埃安",
-        "units": 40027
-      },
-      {
-        "brand": "深蓝汽车",
-        "units": 30390
-      },
-      {
-        "brand": "极氪",
-        "units": 30229
-      },
-      {
-        "brand": "哈弗",
-        "units": 29880
+        "brand": "MG",
+        "units": 46429
       },
       {
         "brand": "理想汽车",
-        "units": 27811
+        "units": 43839
+      },
+      {
+        "brand": "哈弗",
+        "units": 41469
+      },
+      {
+        "brand": "埃安",
+        "units": 37947
+      },
+      {
+        "brand": "ARCFOX极狐",
+        "units": 34691
+      },
+      {
+        "brand": "深蓝汽车",
+        "units": 32627
       }
     ],
     "brandTotalsNote": "按本榜新能源车型加总，仅含排在抓取深度内的车型；在售车型数量多、有车型跌出深度的品牌会偏小，不代表该品牌官方总量。"
   },
   "crossCheck": {
-    "status": "stale",
-    "verifiedPeriod": "2026年8月",
-    "verifiedOn": "2026-09-19",
+    "status": "current",
+    "verifiedPeriod": "2026年11月",
+    "verifiedOn": "2026-12-28",
     "method": "取「在售车型全部进入榜单」的纯新能源品牌，把其车型销量加总，与乘联分会官方发布的厂商级新能源数字逐位比对。",
     "officialSource": "中国汽车流通协会乘用车市场信息联席分会（乘联分会）官方发布的厂商新能源销量",
     "items": [
       {
         "brand": "特斯拉",
         "caliber": "retail",
-        "official": 50047,
-        "autoSum": null,
-        "note": "Model Y 29,260 + Model 3 20,787，2 款全部在榜",
-        "result": "skipped"
+        "official": 54591,
+        "autoSum": 54591,
+        "note": "Model Y 35,339 + Model 3 19,252，2 款全部在榜",
+        "result": "match",
+        "diff": 0
       },
       {
         "brand": "特斯拉",
         "caliber": "wholesale",
-        "official": 86166,
-        "autoSum": 67829,
-        "note": "Model Y 55,697 + Model 3 30,469，2 款全部在榜",
-        "result": "mismatch",
-        "diff": -18337
+        "official": 85729,
+        "autoSum": 85729,
+        "note": "Model Y 55,589 + Model 3 30,140，2 款全部在榜",
+        "result": "match",
+        "diff": 0
       }
     ],
-    "staleHint": "当前期次（2026年10月）与锚点核对期次（2026年8月）不一致，上述比对结果已失效，请用新期次的乘联分会官方厂商数字重新核对后再更新 ANCHORS。"
+    "staleHint": null
   },
   "notes": [
     "榜单每行按懂车帝的「车系（series_id）」粒度原样呈现，各行数字不做合并、不做拆分、不做推算。其他平台按动力版本拆分统计时，同一车系的数字可能对不上，这是统计粒度不同，不是错误。",

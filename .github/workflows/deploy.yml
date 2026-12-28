@@ -444,6 +444,11 @@ jobs:
         continue-on-error: true
         run: python3 scripts/guard_prerendered_blocks.py
 
+      # 在所有生成器之后拉齐版本，不让新增检查阻断定时发布。
+      - name: Align local script preload URLs
+        continue-on-error: true
+        run: python3 scripts/sync_preload_refs.py --write
+
       - name: Build Hugo
         run: hugo --gc
 
@@ -492,6 +497,10 @@ jobs:
       # 改写后内置自校验：凡可解析本地资源仍带日期版本、或已哈希与文件不符 → 构建失败阻断。
       - name: Hash ?v cache-bust (content-based auto versioning)
         run: python3 scripts/bump_v_hash.py public
+
+      - name: Check final resource references (informational)
+        continue-on-error: true
+        run: python3 scripts/guard_dup_refs.py --root public
 
       - name: Build Pagefind index
         run: npx pagefind --site public --verbose

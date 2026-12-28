@@ -77,8 +77,9 @@ def process_file(path, check_only=False):
         return False
     with open(path, "r", encoding="utf-8") as f:
         html = f.read()
-    if MARKER in html:
-        return False  # 已注入，跳过
+    # 天气页生成器可能已写入注册脚本，但未带本脚本的注释标记。
+    if re.search(r'''<script\b[^>]*\ssrc\s*=\s*["'](?:/|(?:\.\./)*)js/pwa-register\.js(?:\?v=[\w.-]+)?["']''', html, re.I):
+        return False
     idx = html.rfind("</head>")
     if idx == -1:
         idx = html.lower().rfind("</head>")

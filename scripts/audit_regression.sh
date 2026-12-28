@@ -108,6 +108,8 @@ run "A36 预渲染区块留存"               "$PY3" scripts/guard_prerendered_b
 # 但预留写在页内样式里，一次「顺手清理 CSS」就能删掉 —— 删掉后页面不报错、
 # 不会变白，只是 CLS 悄悄涨回去，没有任何既有守卫会响。这个守卫堵的就是它。
 run "A37 异步填充容器布局预留"          "$PY3" scripts/guard_layout_reserve.py
+run "A39 资源引用与去重自测" "$PY3" scripts/guard_dup_refs.py --selftest
+run "A39b 全站重复引用与关键脚本" "$PY3" scripts/guard_dup_refs.py
 run "A11 标题四字段一致"             "$PY3" scripts/sync_titles.py --check
 
 # A12 只做「提示」不计入成败：新闻 JSON 的引号残留由 CI 的 unify_quotes --ci 自动清洗，

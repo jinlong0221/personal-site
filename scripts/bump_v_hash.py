@@ -113,6 +113,13 @@ def attr_val(attrs, name):
     return m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else m.group(4))
 
 
+def sri_link(attrs):
+    # 预加载和实际引用须使用相同的请求模式与校验值，否则浏览器不能复用。
+    rel = (attr_val(attrs, 'rel') or '').lower().split()
+    kind = (attr_val(attrs, 'as') or '').lower().rstrip('/')
+    return 'stylesheet' in rel or ('preload' in rel and kind in ('script', 'style'))
+
+
 def inject_sri(text, fpath, root, cache_sri):
     """对同域 <script src>/<link rel=stylesheet href> 注入 integrity="sha384-…" + crossorigin。
     跨域(CDN/统计)/内联/data:/已含 integrity 的标签跳过。返回 (new_text, added, skipped)。
@@ -130,9 +137,8 @@ def inject_sri(text, fpath, root, cache_sri):
             path = attr_val(attrs, "src")
             if not path:
                 return m.group(0)
-        else:  # link：仅样式表需要 SRI；其他 rel（preload/icon…）不参与
-            rel = attr_val(attrs, "rel")
-            if not rel or "stylesheet" not in rel.lower():
+        else:
+            if not sri_link(attrs):
                 return m.group(0)
             path = attr_val(attrs, "href")
             if not path:
@@ -148,11 +154,11 @@ def inject_sri(text, fpath, root, cache_sri):
             integ = sha384_of(real)
             cache_sri[real] = integ
         new_attrs = attrs.rstrip()
-        if not new_attrs.endswith(" "):
-            new_attrs += " "
-        prefix = "" if new_attrs.startswith(" ") else " "
+        if tag == 'link':
+            new_attrs = new_attrs.removesuffix('/').rstrip()
+        cors = '' if re.search(r'\scrossorigin(?:\s|=|$)', new_attrs, re.I) else ' crossorigin="anonymous"'
         added += 1
-        return "<" + m.group(1) + prefix + new_attrs + 'integrity="' + integ + '" crossorigin="anonymous">'
+        return '<' + m.group(1) + new_attrs + ' integrity="' + integ + '"' + cors + '>'
 
     return SRI_TAG_RE.sub(repl, text), added, skipped
 
@@ -277,8 +283,7 @@ def verify(root):
                 if tag == "script":
                     path = attr_val(attrs, "src")
                 else:
-                    rel = attr_val(attrs, "rel")
-                    if not rel or "stylesheet" not in rel.lower():
+                    if not sri_link(attrs):
                         continue
                     path = attr_val(attrs, "href")
                 if not path:

@@ -33,10 +33,12 @@ except Exception:  # pragma: no cover - CI 已有 Pillow（guard_images.py 依�
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
-DESIGN_REF = 'css/design-system.css?v=20261213'
-CSS_REF = 'css/site-ux.css?v=20261215'
-JS_REF = 'js/site-ux.js?v=20261215'
-DESIGN_TAG = '<link href="{p}css/design-system.css?v=20261213" rel="stylesheet">'
+from v_param import version_for
+
+# 版本号只用于生成 URL，不用于判断某个资源是否已挂载。
+DESIGN_REF = 'css/design-system.css?v=' + version_for('static/css/design-system.css')
+CSS_REF = 'css/site-ux.css?v=' + version_for('static/css/site-ux.css')
+JS_REF = 'js/site-ux.js?v=' + version_for('static/js/site-ux.js')
 CSS_TAG = '<link href="{p}{css}" rel="stylesheet">'
 JS_TAG = '<script src="{p}{js}" defer></script>'
 
@@ -47,9 +49,45 @@ SKIP_FILES = {
 SKIP_PREFIX = ("shesi-",)
 
 IMG_RE = re.compile(r"<img\b[^>]*>", re.I)
-DESIGN_ANY_RE = re.compile(r'(<link[^>]*href=")(?:\.\./)*css/design-system\.css\?v=20261213(")', re.I)
-CSS_ANY_RE = re.compile(r'<link[^>]*href="(?:\.\./)*css/site-ux\.css\?v=20261215"[^>]*>\s*', re.I)
-JS_ANY_RE = re.compile(r'<script[^>]*src="(?:\.\./)*js/site-ux\.js\?v=20261215"[^>]*>.*?</script>\s*', re.I | re.S)
+from sync_preload_refs import Tags, STAMP
+
+
+def clean_managed(text, rel):
+    # 只匹配生成器管理的标签，保留最后一个样式声明所在的层叠顺序。
+    # 不碰条件样式、预加载、注释、内联脚本、外站同名文件和任意业务查询参数。
+    tags = Tags(text)
+    if tags.documents > 1:
+        raise ValueError('多个 HTML 根节点，拒绝写回 ' + rel)
+    edits = []
+    seen = set()
+    for start, raw, kind, url, preload, attrs in reversed(tags.refs):
+        if preload:
+            continue
+        path = re.sub(r'^(?:/|(?:\.\.?/)*)', '', STAMP.sub('', url))
+        if url.startswith('//'):
+            continue
+        end = start + len(raw)
+        if kind == 'style' and path in ('css/design-system.css', 'css/site-ux.css', 'css/style.css'):
+            if set(attrs) != {'href', 'rel'} or attrs['rel'].lower() != 'stylesheet':
+                continue
+            if path == 'css/style.css' and path not in seen:
+                seen.add(path)
+                continue
+        elif kind == 'script' and path in ('js/site-ux.js', 'js/pwa-register.js', 'js/bookmark.js'):
+            if set(attrs) != {'src', 'defer'} or not text.startswith('</script>', end):
+                continue
+            end += len('</script>')
+            if path != 'js/site-ux.js' and path not in seen:
+                seen.add(path)
+                continue
+        else:
+            continue
+        if text.startswith('\n', end):
+            end += 1
+        edits.append((start, end))
+    for start, end in edits:
+        text = text[:start] + text[end:]
+    return text
 MAIN_OPEN_RE = re.compile(r"<main\b[^>]*>", re.I)
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 H1_RE = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.I | re.S)
@@ -139,17 +177,13 @@ def inject_chrome(text, rel):
     p = rel_prefix(rel)
 
     # 先归一化：旧版本可能写错了相对层级，这里统一重写成正确的 p。
-    text = DESIGN_ANY_RE.sub(lambda m: m.group(1) + p + "css/design-system.css?v=20261213" + m.group(2), text)
-    text = CSS_ANY_RE.sub("", text)
-    text = JS_ANY_RE.sub("", text)
+    text = clean_managed(text, rel)
     text = re.sub(r'(<div class="breadcrumb"[^>]*>\s*<a href=")(?:\.\./)*index\.html(")',
                   lambda m: m.group(1) + p + "index.html" + m.group(2), text)
     text = re.sub(r'(<div class="footer-updated">.*?<a href=")(?:\.\./)*changelog\.html(")',
                   lambda m: m.group(1) + p + "changelog.html" + m.group(2), text)
 
-    head_add = ""
-    if DESIGN_REF not in text:
-        head_add += DESIGN_TAG.format(p=p) + "\n"
+    head_add = CSS_TAG.format(p=p, css=DESIGN_REF) + "\n"
     head_add += CSS_TAG.format(p=p, css=CSS_REF) + "\n"
     js = JS_TAG.format(p=p, js=JS_REF)
     idx = text.rfind("</head>")

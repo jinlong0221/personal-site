@@ -498,6 +498,11 @@ jobs:
       - name: Hash ?v cache-bust (content-based auto versioning)
         run: python3 scripts/bump_v_hash.py public
 
+      # 加密旅行外壳在首次源码检查之后才进入 public，需对最终文件再核对一次。
+      - name: Check final inline script allowlist (informational)
+        continue-on-error: true
+        run: python3 scripts/guard_csp_hashes.py
+
       - name: Check final resource references (informational)
         continue-on-error: true
         run: python3 scripts/guard_dup_refs.py --root public

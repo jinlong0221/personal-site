@@ -113,7 +113,9 @@ def rel_day(v):
         d = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
     except ValueError:
         return str(v)
-    days = (datetime.date.today() - d).days
+    # 新闻日期按北京时间刊发，不能让 UTC 构建机在凌晨回写前一天的标签。
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+    days = (today - d).days
     if days <= 0:
         return "今天"
     if days == 1:

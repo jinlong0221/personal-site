@@ -436,12 +436,12 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
       <p class="rd-intro">这是龙兄的个人读书记录。每一条都是真读过的书，短评是当时的真实感受——不硬凑深刻，也不替没读过的书背书。书目与作者以封面 / 出版社信息为准；星级只代表我个人喜欢的程度，仅供参考。</p>
 
       <!-- 读书记录网格：用 section[data-ac] 包裹，避免被自动折叠脚本收起 -->
-      <section data-ac data-ac-default="open" data-ac-body=".rd-grid" data-ac-items=".rd-card" data-ac-head=".rd-name">
+      <section data-ac-state="open" class="lx-ac" data-ac data-ac-default="open" data-ac-body=".rd-grid" data-ac-items=".rd-card" data-ac-head=".rd-name">
         <h2 class="rd-section-title">全部读书记录</h2>
-        <div class="rd-grid">
+        <div class="rd-grid lx-ac-body">
 
           <article class="rd-card">
-            <div class="rd-name">《人类简史》</div>
+            <div class="rd-name lx-ac-head lx-ac-head-click">《人类简史》<button type="button" class="lx-ac-toggle" aria-expanded="true"><span class="lx-ac-count">8</span><span class="lx-ac-label">收起</span><span class="lx-ac-arrow" aria-hidden="true">▴</span></button></div>
             <div class="rd-author">尤瓦尔·赫拉利</div>
             <div class="rd-stars" aria-label="评分 5 星">★★★★★</div>
             <p class="rd-review">把人类历史讲成一个大故事，「想象的共同体」这个说法让我重新看待身边的很多事。</p>
@@ -610,7 +610,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 }
 </script>
 <script src="js/bookmark.js?v=20260816" defer></script>
-<script src="js/auto-collapse.js?v=20260824" defer></script>
+<script src="js/auto-collapse.js?v=20261228" defer></script>
 <script defer src="/js/obfuscate-email.js?v=20260901"></script>
 
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->

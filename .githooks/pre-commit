@@ -120,6 +120,19 @@ echo "[pre-commit] 检查配图（缺失 / 比例 / 透明烤黑底）..."
   exit 1
 }
 
+echo "[pre-commit] 检查链接嵌套（<a> 套 <a>）..."
+# 2026-12-28 事故：console.html 的品牌卡里有脚注链接 <a href="#sources">，
+# 嵌在卡片自身的 <a> 里 —— HTML 规范不允许，浏览器执行 adoption agency
+# algorithm 把外层卡片提前闭合并复制一份，卡片里的描述与标签被甩到卡片外，
+# 索尼/世嘉两张卡在页面上被撕成三块。不报控制台错，只能靠规范检查发现。
+# 全站扫描很快（纯文本扫描），每次提交都跑得起。
+"$PY3" scripts/guard_nested_anchor.py >/dev/null 2>&1 || {
+  echo "❌ 存在 <a> 套 <a>（HTML 规范违规，浏览器会拆解 DOM）："
+  "$PY3" scripts/guard_nested_anchor.py
+  echo "   修法参考 scripts/fix_console_card_links.py 的卡片链接化写法"
+  exit 1
+}
+
 echo "[pre-commit] 检查板块新闻主题（防错板 / 防跑题）..."
 # 2026-09-21 事故：自动任务把「文玩手串」写成金价/品牌金店稿。
 # 2026-09-22 事故：本板已收窄为「星月菩提」单一品种，自动更新却整天在写沉香。

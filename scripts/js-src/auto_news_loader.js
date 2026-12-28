@@ -14,7 +14,12 @@
   window.toggleHomeSection = function (el) {
     var wrap = el && el.closest ? el.closest('.home-collapsible') : null;
     if (!wrap) return;
+    var willOpen = !wrap.classList.contains('open');
     wrap.classList.toggle('open');
+    // aria-expanded 同步（读屏/键盘用户的状态播报）；header 的 role/tabindex
+    // 由 app.js 的 syncCollapsibleA11y 在页面初始化时补齐。
+    var hdr = wrap.querySelector('.home-collapsible-header');
+    if (hdr) hdr.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   };
 
   // 全局 API：新闻条目「展开详情 / 收起详情」
@@ -49,6 +54,9 @@
     'sheyang':   'sheyang-news.json',
     'marvel':   'marvel-news.json',
     'apple':    'apple-news.json',
+    // 2026-12-28 补上：养生板块页一直有「每日自动更新」容器，
+    // 但这里少了对应条目 → fetch 直接 return，容器永远空着。
+    'herbs':    'herbs-news.json',
   };
 
   // 获取当前页面对应的 JSON 文件
@@ -94,7 +102,7 @@
         tagHtml += '<span class="news-tag ' + esc(t.class || 'default') + '">' + esc(t.text) + '</span>';
       });
       let link = safeUrl(item.url)
-        ? '<a href="' + esc(item.url) + '" target="_blank" rel="noopener" style="font-size:0.78rem;margin-left:6px;">🔗原文</a>'
+        ? '<a href="' + esc(item.url) + '" target="_blank" rel="noopener" class="news-orig">🔗原文</a>'
         : '';
 
       // 摘要压成单行：摘要的定位是「一眼看完」，带换行会把它变成小正文
@@ -149,13 +157,70 @@
   }
 
   // 主函数
+  // 把一份新闻数据渲染进页面并展开折叠区
+  // 抽成函数：预埋数据（同步）与后台取回的数据（异步）共用同一套渲染逻辑，
+  // 保证两条路径产出的 DOM 完全一致，替换时不会出现结构跳变。
+  function applyNews(data) {
+    if (!data || !data.news || data.news.length === 0) return false;
+
+    // 同步"最后更新时间"为新闻实际更新日期，避免与「实时」徽标矛盾。
+    // 显示成相对天数（今天/昨天/N 天前）而不是死日期——死日期看着像静态快照，
+    // 相对天数会自己跨天变化，且精确日期仍挂在 title 上。
+    var updEl = document.getElementById('lastNewsUpdate');
+    if (updEl && data.updated) {
+      var paintUpd = function () {
+        updEl.textContent = relDay(data.updated);
+        updEl.title = '板块资讯更新日：' + data.updated;
+      };
+      paintUpd();
+      // 页面开着过夜再切回来时要重算，否则会一直停在「今天」
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) paintUpd();
+      });
+    }
+    // FSD 页「中国落地现状」状态卡日期也跟随 JSON 的 updated，避免正文写死冻结。
+    // 只对带 cnStatusDate 的页面生效（目前仅 FSD 页有），其余板块不受影响。
+    var cnStatusEl = document.getElementById('cnStatusDate');
+    if (cnStatusEl && data.updated) {
+      cnStatusEl.textContent = '状态更新：' + data.updated;
+    }
+
+    var container = document.getElementById('autoNewsBody');
+    var countEl  = document.getElementById('autoNewsCount');
+    if (!container) return false;
+    if (countEl) countEl.textContent = data.news.length + '条';
+    renderNews(container, data.news);
+    // 显示整个折叠区域（保留 grid 折叠动画：display:grid + 添加 open 类）
+    var wrapper = document.getElementById('hc-auto-news');
+    if (wrapper) {
+      wrapper.style.display = 'grid';
+      wrapper.classList.add('open');
+      var hdr = wrapper.querySelector('.home-collapsible-header');
+      if (hdr) hdr.setAttribute('aria-expanded', 'true');
+    }
+    return true;
+  }
+
   function loadAutoNews() {
+    const container = document.getElementById('autoNewsBody');
+    if (!container) return;  // 页面没有容器
+
+    // ① 预埋内容（构建期 scripts/prebuild_news.py 渲染进页面的 HTML）：
+    //    容器上带 data-updated，记录预埋时那批数据的日期。
+    //
+    //    这里**刻意不再渲染一遍**。早前版本是把一份 JSON 预埋进来、
+    //    运行时再同步渲染，但「数据什么时候到」和「DOM 什么时候变」是两件事：
+    //    预埋只解决了前者，容器仍要等 JS 接手才展开，那 0.4 秒的
+    //    grid-template-rows 动画把下方内容顶得上下抖 —— console.html 单这一项
+    //    就贡献 0.242 CLS（消融实验：拦掉本脚本后 0.2509 → 0.0089）。
+    //
+    //    现在预埋的**就是渲染好的最终 HTML**，容器初始即展开，
+    //    首绘 = 最终态，JS 一个字节都不动 → 位移归零。
+    const wrapper = document.getElementById('hc-auto-news');
+    const inlineUpdated = wrapper ? wrapper.getAttribute('data-updated') : null;
+
     const jsonFile = getJsonFile();
     if (!jsonFile) return;  // 当前页面不需要自动新闻
-
-    const container = document.getElementById('autoNewsBody');
-    const countEl   = document.getElementById('autoNewsCount');
-    if (!container) return;  // 页面没有容器
 
     fetch(jsonFile + '?t=' + Math.floor(Date.now() / 600000)) // 10 分钟窗口戳：同窗口内浏览器/CDN 直接命中缓存，不再每次击穿
       .then(function (r) {
@@ -163,34 +228,35 @@
         return r.json();
       })
       .then(function (data) {
-        // 同步"最后更新时间"为新闻实际更新日期，避免与「实时」徽标矛盾。
-        // 显示成相对天数（今天/昨天/N 天前）而不是死日期——死日期看着像静态快照，
-        // 相对天数会自己跨天变化，且精确日期仍挂在 title 上。
-        var updEl = document.getElementById('lastNewsUpdate');
-        if (updEl && data.updated) {
-          var paintUpd = function () {
-            updEl.textContent = relDay(data.updated);
-            updEl.title = '板块资讯更新日：' + data.updated;
-          };
-          paintUpd();
-          // 页面开着过夜再切回来时要重算，否则会一直停在「今天」
-          document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) paintUpd();
-          });
-        }
-        if (!data.news || data.news.length === 0) return;
-        if (countEl) countEl.textContent = data.news.length + '条';
-        renderNews(container, data.news);
-        // 显示整个折叠区域（保留 grid 折叠动画：display:grid + 添加 open 类）
-        var wrapper = document.getElementById('hc-auto-news');
-        if (wrapper) {
-          wrapper.style.display = 'grid';
-          wrapper.classList.add('open');
-        }
+        // 与预埋版本一致（同一批数据）就不动 DOM —— 免得白渲染一遍造成二次位移。
+        // 数据确实更新了（updated 变了）才替换，此时高度变化是真实的内容更新。
+        if (inlineUpdated && data.updated && data.updated === inlineUpdated) return;
+        applyNews(data);
       })
       .catch(function (e) {
         console.log('[auto_news] 加载失败:', jsonFile, e);
       });
+  }
+
+  // ── Node 构建期复用（2026-12-28）────────────────────────────────────
+  // 板块页的新闻区块改成**构建期预渲染**：容器初始就展开、内容已经渲染好，
+  // 首次绘制即最终状态 —— 消掉了「display:none → grid + .open」那 0.4 秒
+  // grid-template-rows 动画造成的整段位移（实测 console.html 单这一项就
+  // 贡献 0.242 CLS，整页 0.2509 → 0.0089）。
+  //
+  // 预渲染必须与运行时渲染**逐字节一致**，否则 JS 一渲染就把高度改了，
+  // 位移照旧。所以这里把渲染函数原样导出给 scripts/render_news_html.cjs，
+  // 由它用**同一份源码**渲染 —— 不在 Python 里另写一套 Markdown 规则。
+  // 浏览器里 module 未定义，这段整体跳过，行为不变。
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      renderNews: renderNews,
+      detailHtml: detailHtml,
+      md: md,
+      esc: esc,
+      safeUrl: safeUrl
+    };
+    return;   // Node 环境到此为止，不碰 document
   }
 
   // DOM 就绪后执行

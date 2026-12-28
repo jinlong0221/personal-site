@@ -17,7 +17,14 @@
  *
  * 3. 尊重系统「减少动态」偏好：命中就直接不启用，内容照常显示。
  *
- * 4. 只动 transform / opacity，不改尺寸也不改占位 → 不产生布局抖动。
+ * 4. 只动 opacity，不改尺寸也不改占位 → 不产生布局抖动。
+ *
+ *    ⚠️ 2026-12-28 订正：本条原来写的是「只动 transform / opacity → 不产生布局抖动」，
+ *    那是个认知偏差 —— transform 的**平移**（translateY）同样会改变元素在视口里的位置，
+ *    Chrome 的 layout-shift 会照单全收计入 CLS。实测 console.html 首屏卡片墙
+ *    （.card-console.reveal）仅这一项就贡献 0.0569 CLS，整页被推到 0.29（限值 0.1）。
+ *    现在入场只淡入、不位移，hover 抬升（translateY(-6px)）保留 ——
+ *    那是用户主动交互触发的，hasRecentInput 会标记，不计入 CLS。
  *
  * 5. 🔴 悬浮 UI（搜索弹层 / 图片灯箱 / 返回顶部）绝不能标 .reveal。
  *    它们平时 display:none，观察器永远看不到 → 永远拿不到 .in → 点开时是透明的，

@@ -63,6 +63,17 @@ run "A2  overflow-x 安全 (sticky)"   "$PY3" scripts/guard_overflow.py
 run "A3  主题变量作用域"             "$PY3" scripts/guard_theme_scope.py
 run "A4  CSP 卫生"                   "$PY3" scripts/guard_csp_hygiene.py
 run "A4b CSP 内联脚本哈希白名单一致性"  "$PY3" scripts/guard_csp_hashes.py
+# 链接嵌套（2026-12-28）：<a> 里再套 <a> 违反 HTML 规范，浏览器会执行
+# adoption agency algorithm 把外层链接提前闭合并复制一份 —— console.html 的
+# 索尼/世嘉两张品牌卡因此在页面上被撕成三块（描述与标签掉到卡片外）。
+# 这类畸形 DOM 不报控制台错，只能靠规范检查发现。
+run "A4c 链接嵌套 (<a> 套 <a>)"        "$PY3" scripts/guard_nested_anchor.py
+# 构建期预渲染与源一致（2026-12-28）：
+#   新闻区块与折叠态改成构建期预渲染进 HTML 后，仓库里的 static 页与
+#   *-news.json / 折叠判定之间就有了「谁新谁旧」的关系。--check 只体检不改，
+#   红了就说明该重跑 scripts/prebuild_news.py / prebuild_collapse.py。
+run "A4d 构建期预渲染与源一致"          "$PY3" scripts/prebuild_news.py --check
+run "A4e 构建期折叠态预渲染与源一致"    "$PY3" scripts/prebuild_collapse.py --check
 run "A5  ?v 缓存版本一致"            "$PY3" scripts/guard_v_param.py
 run "A6  编辑器注入元数据"           "$PY3" scripts/guard_editor_noise.py
 run "A8  深色容器文字对比度"         "$PY3" scripts/guard_dark_container_text.py

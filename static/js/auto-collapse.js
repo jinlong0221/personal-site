@@ -172,14 +172,23 @@
     body.classList.add('lx-ac-body');
     head.classList.add('lx-ac-head', 'lx-ac-head-click');
 
-    var toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'lx-ac-toggle';
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML =
-      (showCount ? '<span class="lx-ac-count"></span>' : '') +
-      '<span class="lx-ac-label"></span>' +
-      '<span class="lx-ac-arrow" aria-hidden="true"></span>';
+    // 幂等接管（2026-12-28）：构建期已由 scripts/prebuild_collapse.py 把最终状态
+    // 写进了 HTML（容器带 lx-ac / data-ac-state，头部带 .lx-ac-toggle 按钮）。
+    // 这里如果照旧新建按钮再 appendChild，等于在首绘之后又改一次 DOM ——
+    // 折叠体塌缩的那一下会造成整页下移，移动端实测 console.html CLS 0.3188（限值 0.1）。
+    // 所以先找已有的按钮，找到就复用，绝不重复插入。
+    var toggle = head.querySelector('.lx-ac-toggle');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'lx-ac-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML =
+        (showCount ? '<span class="lx-ac-count"></span>' : '') +
+        '<span class="lx-ac-label"></span>' +
+        '<span class="lx-ac-arrow" aria-hidden="true"></span>';
+      head.appendChild(toggle);
+    }
 
     var label = toggle.querySelector('.lx-ac-label');
     var arrow = toggle.querySelector('.lx-ac-arrow');
@@ -194,7 +203,7 @@
       if (countBadge) countBadge.textContent = String(count);
     }
 
-    head.appendChild(toggle);
+    // 按钮已在上面的分支里插入（或复用构建期预渲染的那一个），这里不再 append。
     setState(collapsed ? 'collapsed' : 'open');
 
     function toggleState() {

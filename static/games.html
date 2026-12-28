@@ -320,7 +320,7 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
   <div class="breadcrumb" id="breadcrumb" role="navigation" aria-label="面包屑导航"><a href="index.html">首页</a><span class="sep">›</span><span class="crumb-cat">游戏影游</span><span class="sep">›</span><span class="current">玩过的游戏</span></div>
 
 <!-- 正在玩 -->
-<section data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
+<section data-ac-state="open" data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
 <div class="section-title"><span class="icon">🎮</span><span>正在玩</span><span class="count">1</span></div>
 <div class="games-grid">
 <a href="games/paradize.html" class="game-card">
@@ -344,9 +344,9 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
 </section>
 
 <!-- 已通关 -->
-<section data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
-<div class="section-title"><span class="icon">✅</span><span>已通关</span><span class="count">7</span></div>
-<div class="games-grid">
+<section data-ac-state="collapsed" class="lx-ac" data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
+<div class="section-title lx-ac-head lx-ac-head-click"><span class="icon">✅</span><span>已通关</span><span class="count">7</span><button type="button" class="lx-ac-toggle" aria-expanded="false"><span class="lx-ac-label">展开</span><span class="lx-ac-arrow" aria-hidden="true">▾</span></button></div>
+<div class="games-grid lx-ac-body">
 <a href="games/wukong.html" class="game-card">
 <picture>
 <source media="(max-width:600px)" srcset="img/games/wukong-cover@480w.webp">
@@ -470,7 +470,7 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
 </section>
 
 <!-- 暂停/搁置 -->
-<section data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
+<section data-ac-state="open" data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
 <div class="section-title"><span class="icon">⏸️</span><span>暂停/搁置</span><span class="count">0</span></div>
 <div class="games-grid">
 <div class="empty-state">
@@ -481,7 +481,7 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
 </section>
 
 <!-- 弃坑 -->
-<section data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
+<section data-ac-state="open" data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
 <div class="section-title"><span class="icon">❌</span><span>弃坑</span><span class="count">0</span></div>
 <div class="games-grid">
 <div class="empty-state">
@@ -492,12 +492,12 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
 </section>
 
 <!-- 关注 / 资料（公开资料整理，非本人实玩评测） -->
-<section data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
-<div class="section-title"><span class="icon">🎯</span><span>关注 / 资料</span><span class="count">12</span></div>
+<section data-ac-state="collapsed" class="lx-ac" data-ac data-ac-body=".games-grid" data-ac-items=".game-card" data-ac-head=".section-title" data-ac-count="false">
+<div class="section-title lx-ac-head lx-ac-head-click"><span class="icon">🎯</span><span>关注 / 资料</span><span class="count">12</span><button type="button" class="lx-ac-toggle" aria-expanded="false"><span class="lx-ac-label">展开</span><span class="lx-ac-arrow" aria-hidden="true">▾</span></button></div>
 <div class="follow-banner">
   📌 以下为<strong>公开资料整理</strong>，<strong>非本人实玩评测</strong>。数据来自各游戏官方网站与权威媒体，截至 <strong>2026-09</strong> 核验；发售日、定价与平台以官方最新公告为准。仅作资讯参考，<strong>不构成任何购买建议</strong>。
 </div>
-<div class="games-grid">
+<div class="games-grid lx-ac-body">
 
   <a href="games/gta6.html" class="game-card follow-card">
     <picture>
@@ -843,7 +843,7 @@ body{margin:0;background:var(--gbg);color:var(--gt);font-family:-apple-system, B
   ]
 }
 </script>
-<script defer src="js/auto-collapse.js?v=20260824"></script>
+<script defer src="js/auto-collapse.js?v=20261228"></script>
 <script src="js/bookmark.js?v=20260816" defer></script>
 <script defer src="/js/obfuscate-email.js?v=20260901"></script>
 

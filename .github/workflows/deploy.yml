@@ -372,6 +372,33 @@ jobs:
       - name: Inject responsive <picture> into static pages
         run: python3 scripts/inject_responsive_img.py
 
+      # ── 构建期预渲染（2026-12-28 移动端性能攻坚）────────────────────────
+      # 为什么必须放在所有注入器之后、hugo 之前：
+      #   ① 注入器（site_ux_inject / inject_responsive_img）会改写 static 页，
+      #      预渲染必须以它们改完之后的页面为基准，否则会被覆盖；
+      #   ② 预渲染改的是 static/*.html，hugo 构建时才会把它们拷进 public/。
+      #
+      # 预渲染新闻区块（scripts/prebuild_news.py）：
+      #   板块页「每日自动更新」原本是 display:none 的空容器，要等
+      #   auto_news_loader.js 取到 JSON 才展开，且展开走 0.4s 的
+      #   grid-template-rows 动画 —— 这段动画把下方内容顶得上下抖，
+      #   console.html 单这一项就贡献 0.242 CLS（消融实验实测：
+      #   拦掉该脚本后 0.2509 → 0.0089）。这里把内容在构建期渲染好写进页面，
+      #   容器初始即展开，首绘 = 最终态。渲染用的是站点自己的 renderNews
+      #   （scripts/render_news_html.cjs 直接 require auto_news_loader.js），
+      #   不另写一套 Markdown 规则，保证与运行时逐字节一致。
+      #
+      # 预渲染折叠态（scripts/prebuild_collapse.py）：
+      #   卡片墙类折叠区（data-ac）在 HTML 里是展开的，要等 auto-collapse.js
+      #   执行完才塌缩，塌缩瞬间下方内容整体上移 → CLS。改为构建期就把最终
+      #   状态（lx-ac 类 / data-ac-state / 折叠键按钮）写进 HTML，
+      #   JS 改为幂等接管，不再二次改 DOM。
+      - name: Pre-render news blocks (build-time HTML, kills CLS)
+        run: python3 scripts/prebuild_news.py
+
+      - name: Pre-render collapse state (build-time HTML, kills CLS)
+        run: python3 scripts/prebuild_collapse.py
+
       - name: Build Hugo
         run: hugo --gc
 
@@ -434,6 +461,33 @@ jobs:
           cname: longxiong.vip
           user_name: github-actions
           user_email: actions@github.com
+
+      # 预渲染产物回写 main（2026-12-28）
+      #
+      # 为什么要回写：上面两步把新闻区块与折叠态预渲染进了 static/*.html，
+      # 但部署只推 public/ 到 gh-pages —— 仓库里的 static 页就落后于线上了
+      # 读者看到的和仓库里存的不是同一份，下一个人 pull 下来会以为改坏了。
+      # 回写一次，仓库与线上就对齐了。
+      #
+      # 几条纪律：
+      #  · 只 add static/ —— 构建产物 public/ 不进仓库；
+      #  · [skip ci] —— 这次提交不能再触发一轮 CI，否则自激循环；
+      #  · continue-on-error —— 推送冲突（本地自动化同时在推 main）不许
+      #    把已经成功的部署拖成失败，冲突了就等下一次部署补上；
+      #  · 没有差异就不提交，不制造空提交。
+      - name: Commit pre-rendered pages back to main
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A static/
+          if git diff --cached --quiet; then
+            echo "预渲染产物与仓库一致，无需回写"
+          else
+            git commit -m "🔄 构建期预渲染同步：新闻区块与折叠态回写 [skip ci]"
+            git push origin HEAD:main || echo "回写 main 失败（可能有并发推送），不阻断部署"
+          fi
 
       # 同步发布到腾讯云 COS（2026-09-02 新增，可选）
       #

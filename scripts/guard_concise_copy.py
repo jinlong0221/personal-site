@@ -94,6 +94,28 @@ def is_redirect_shell(src: str) -> bool:
     return False
 
 
+def remove_element(src: str, element_id: str) -> str:
+    """把 id="element_id" 的元素整块去掉（含配对的闭标签）。
+
+    用于把「数据驱动区」排除在本守卫的判据之外 —— 那类区域有自己专管的守卫，
+    混进来只会让这个守卫天天报一堆它管不了的东西。
+    """
+    m = re.search(r'<(\w+)[^>]*\bid="%s"' % re.escape(element_id), src)
+    if not m:
+        return src
+    tag = m.group(1)
+    start = m.start()
+    depth = 0
+    for t in re.finditer(r'<(/?)%s\b[^>]*?(/?)>' % tag, src[start:], re.I):
+        if t.group(1) == "/":
+            depth -= 1
+            if depth == 0:
+                return src[:start] + " " + src[start + t.end():]
+        elif not t.group(2):
+            depth += 1
+    return src
+
+
 def analyse(path: str):
     """返回 (正文段落列表, 参与去重的段落集合)"""
     src = open(path, encoding="utf-8", errors="ignore").read()
@@ -104,6 +126,14 @@ def analyse(path: str):
     # 去掉「📌 资料说明」固定块
     body = re.sub(r'📌\s*资料说明.*?(?=<div class="section-label">|<!-- related|</main>)',
                   " ", body, flags=re.S)
+    # 去掉「每日自动更新」新闻区（2026-12-28）：
+    #   板块页的新闻区块改成构建期预渲染后，那 8 条新闻的摘要与详情正文就**真的在
+    #   HTML 里**了，于是被本守卫当成「人工撰写的正文段落」—— 摘要动辄 270~350 字，
+    #   全部撞上「单段超 260 字」。
+    #   但新闻稿是自动化生成的、长度由 scripts/guard_news_length.py 专管
+    #   （summary 60~160 字、单段、不超长），本守卫管的是人工文案的口水话与重复，
+    #   两者不是一回事 —— 排除掉，别让一个守卫报另一个守卫的活。
+    body = remove_element(body, "autoNewsBody")
     paras = []
     for m in re.finditer(r"<p\b[^>]*>(.*?)</p>", body, flags=re.S):
         t = strip_tags(m.group(1))

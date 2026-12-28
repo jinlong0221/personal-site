@@ -514,12 +514,12 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
     <section class="cal-overview" id="overviewCard" aria-live="polite"></section>
 
     <!-- 实用工具 -->
-    <section class="cal-tools" data-ac data-ac-body="#calToolsBody" data-ac-head=".cal-sec-title" data-ac-default="open" data-ac-count="false">
+    <section data-ac-state="open" class="cal-tools lx-ac" data-ac data-ac-body="#calToolsBody" data-ac-head=".cal-sec-title" data-ac-default="open" data-ac-count="false">
       <header class="cal-sec">
         <span class="cal-sec-kicker">实用历法工具</span>
-        <h2 class="cal-sec-title">实用工具</h2>
+        <h2 class="cal-sec-title lx-ac-head lx-ac-head-click">实用工具<button type="button" class="lx-ac-toggle" aria-expanded="true"><span class="lx-ac-label">收起</span><span class="lx-ac-arrow" aria-hidden="true">▴</span></button></h2>
       </header>
-      <div class="cal-tools-body" id="calToolsBody">
+      <div class="cal-tools-body lx-ac-body" id="calToolsBody">
       <div class="tool-tabs" role="tablist">
         <button type="button" class="tool-tab active" data-tab="convert">公历↔农历互查</button>
         <button type="button" class="tool-tab" data-tab="zodiac">生肖年龄</button>
@@ -571,10 +571,10 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
     </section>
 
     <!-- 整年视图 -->
-    <section class="cal-yearview" data-ac data-ac-body="#yearGrid" data-ac-head=".cal-sec-title" data-ac-items="#yearGrid > *" data-ac-default="open" data-ac-count="false">
+    <section data-ac-state="open" class="cal-yearview lx-ac" data-ac data-ac-body="#yearGrid" data-ac-head=".cal-sec-title" data-ac-items="#yearGrid > *" data-ac-default="open" data-ac-count="false">
       <header class="cal-sec">
         <span class="cal-sec-kicker">全年概览</span>
-        <h2 class="cal-sec-title">整年视图</h2>
+        <h2 class="cal-sec-title lx-ac-head lx-ac-head-click">整年视图<button type="button" class="lx-ac-toggle" aria-expanded="true"><span class="lx-ac-label">收起</span><span class="lx-ac-arrow" aria-hidden="true">▴</span></button></h2>
       </header>
       <div class="year-nav">
         <button type="button" id="yearPrev">← 上一年</button>
@@ -582,7 +582,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
         <button type="button" id="yearNext">下一年 →</button>
         <button type="button" id="yearToday" class="today-btn">今年</button>
       </div>
-      <div class="year-grid" id="yearGrid"></div>
+      <div class="year-grid lx-ac-body" id="yearGrid"></div>
       <p class="year-note" id="yearNote"></p>
     </section>
 
@@ -1823,7 +1823,7 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 </script>
 
 <script src="js/bookmark.js?v=20260816" defer></script>
-<script src="js/auto-collapse.js?v=20260824" defer></script>
+<script src="js/auto-collapse.js?v=20261228" defer></script>
 <script defer src="/js/obfuscate-email.js?v=20260901"></script>
 
 <!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->

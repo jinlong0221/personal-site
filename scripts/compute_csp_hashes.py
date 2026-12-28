@@ -88,21 +88,30 @@ def rewrite_csp(path, new_hashes):
     直接崩。修正为：只移除旧的 'sha256-...' 哈希与 'unsafe-inline'，其余既有令牌
     （'self'、'unsafe-eval'、外链域名等）原样保留，再追加当前全站哈希。
 
-    匹配锚定在 CSP 的 meta `content="..."` 属性内，绝不会误伤 HTML 注释里的
+    匹配锚定在 CSP 的 meta 标签内，绝不会误伤 HTML 注释里的
     `script-src` 字样（旧版单行/跨行正则都曾踩这个坑导致整页 CSP 错乱）。
+
+    2026-12-28 修正：原先的正则要求 meta 上 `Content-Security-Policy` 属性出现在
+    `content` 属性之前（`<meta http-equiv=... content="...">`），而站内 static 页
+    存在 `content` 在前、`http-equiv` 在后的写法（`<meta content="..." http-equiv=...>`），
+    这类页面会被静默跳过注入 —— 其 CSP 永远缺哈希 → 内联脚本被浏览器拦截。
+    现改为：先定位含 Content-Security-Policy 的整个 meta 标签，再在标签内部取 content。
     """
     try:
         s = open(path, encoding="utf-8").read()
     except Exception:
         return False
-    # 只匹配 CSP meta 的 content 属性
-    meta_pat = re.compile(
-        r'(<meta\b[^>]*Content-Security-Policy[^>]*content=")([^"]*)(")',
-        re.IGNORECASE)
-    mm = meta_pat.search(s)
-    if not mm:
+    # 先定位 meta 标签本身（属性顺序不限），再在标签内取 content="..."
+    meta_tag_re = re.compile(r"<meta\b[^>]*Content-Security-Policy[^>]*>", re.IGNORECASE)
+    content_re = re.compile(r'content\s*=\s*"([^"]*)"', re.IGNORECASE)
+    tm = meta_tag_re.search(s)
+    if not tm:
         return False
-    csp = mm.group(2)
+    tag = tm.group(0)
+    cm2 = content_re.search(tag)
+    if not cm2:
+        return False
+    csp = cm2.group(1)
     csp_pat = re.compile(r"(script-src[ \t]+)([^;\n]*)(;)", re.IGNORECASE)
     cm = csp_pat.search(csp)
     if not cm:
@@ -120,7 +129,8 @@ def rewrite_csp(path, new_hashes):
     if new_value == cm.group(2):
         return False
     new_csp = csp_pat.sub(lambda mc: mc.group(1) + new_value + mc.group(3), csp, count=1)
-    new = s[:mm.start(2)] + new_csp + s[mm.start(3):]
+    new_tag = tag[:cm2.start(1)] + new_csp + tag[cm2.end(1):]
+    new = s[:tm.start()] + new_tag + s[tm.end():]
     open(path, "w", encoding="utf-8").write(new)
     return True
 

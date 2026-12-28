@@ -5,11 +5,15 @@ const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const path = require('path');
 
-const PUBLIC = path.join(__dirname, '..', 'public');
-const BASE = 'http://localhost:8099';
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const PUBLIC = process.env.CSP_PUBLIC || path.join(__dirname, '..', 'public');
+const BASE = process.env.CSP_BASE || 'http://localhost:8099';
+const CHROME = process.env.CSP_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CSP_RE = /Content Security Policy|Refused to (execute|run|load|connect)|violates the following Content Security Policy|because it violates.*CSP/i;
-const SCRIPT_REFUSE_RE = /Refused to execute inline script|Refused to run the JavaScript URL|because it violates the following Content Security Policy directive: "script-src/i;
+// Chrome 两种 script-src 拒绝文案都要覆盖，否则这个守卫会「查了个寂寞」：
+//   旧版：Refused to execute inline script because it violates the following Content Security Policy directive: "script-src ..."
+//   新版：Executing inline script violates the following Content Security Policy directive 'script-src ...'
+// 注意 directive 后的引号：旧版是双引号 "script-src，新版是单引号 'script-src —— 只写死一种会漏报。
+const SCRIPT_REFUSE_RE = /Refused to execute inline script|Refused to run the JavaScript URL|violates the following Content Security Policy directive ['"]script-src/i;
 const IMG_REFUSE_RE = /img-src/i;
 
 function walk(dir, out) {

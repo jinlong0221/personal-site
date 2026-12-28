@@ -114,7 +114,13 @@
   }
 
   /* ---------------- 首次进入：吃 URL 上的 hash ---------------- */
-  var h = (window.location.hash || '').replace(/^#tab-/, '');
+  // 首绘之前的那一段（HTML 里紧跟两个 radio 的内联脚本）已经按 hash 定好了
+  // 「显示哪一半 / 哪个二级分栏」，并把结果挂在 window.__lxAppleTab 上。
+  // 这里优先用它 —— hash 的解析只有一处，不会两边各写一份而漂移。
+  // 它不存在（内联脚本被 CSP 拦掉 / 未定义）时退回自己解析。
+  var h = (typeof window.__lxAppleTab === 'string')
+    ? window.__lxAppleTab
+    : (window.location.hash || '').replace(/^#tab-/, '');
   if (HALVES[h]) go(h, false);
   else if (SUBS[h]) go(h, false);
   else go('now', false);

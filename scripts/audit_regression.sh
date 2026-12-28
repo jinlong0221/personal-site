@@ -93,6 +93,21 @@ run "A28 来源核验日防覆盖标记"        "$PY3" scripts/guard_source_date
 run "A29 彩票数据新鲜度/真实开奖日"   "$PY3" scripts/guard_lottery_freshness.py -q
 run "A30 CSS 变量循环引用"            "$PY3" scripts/guard_css_var_cycle.py -q
 run "A35 全局设计系统合规"            "$PY3" scripts/guard_design_system.py
+
+# A36 预渲染区块留存（源码级、无浏览器、毫秒级）：
+# 构建期预渲染（prebuild_dynamic.py）把「运行时才填上的数据区块」写进
+# static/*.html，CLS 从 0.417 降到 0.0068。但那些是**生成物** —— 任何一个
+# 改写整页的脚本都可能悄悄冲掉它们，站点不会报错、不会变白，只是悄悄退回
+# 「等 JS 接手才展开」，CLS 涨回去且没有任何守卫会响。这个守卫堵的就是这个洞。
+run "A36 预渲染区块留存"               "$PY3" scripts/guard_prerendered_blocks.py
+
+# A37 异步填充容器的布局预留（源码级、无浏览器、毫秒级）：
+# fitness-share.html 的标签条与每日计划是运行时由 JS 填进空容器的，
+# 容器首绘高 0px → 脚本一跑把页尾信息块顶出视口 → CLS 0.1457（超 0.1 限值）。
+# 修法是给容器预留 min-height，让页尾从首绘起就落在折线以下。
+# 但预留写在页内样式里，一次「顺手清理 CSS」就能删掉 —— 删掉后页面不报错、
+# 不会变白，只是 CLS 悄悄涨回去，没有任何既有守卫会响。这个守卫堵的就是它。
+run "A37 异步填充容器布局预留"          "$PY3" scripts/guard_layout_reserve.py
 run "A11 标题四字段一致"             "$PY3" scripts/sync_titles.py --check
 
 # A12 只做「提示」不计入成败：新闻 JSON 的引号残留由 CI 的 unify_quotes --ci 自动清洗，
@@ -121,6 +136,22 @@ if [ "$WITH_ARTIFACT" = "1" ]; then
   run "C0  构建 (hugo --gc --minify)"    hugo --gc --minify --baseURL "http://127.0.0.1:8932/" -d /tmp/lx_audit_pub
   run "A9  冒烟解析"                     "$PY3" scripts/smoke_test.py /tmp/lx_audit_pub
   run "B2  产物骨架/H1/页尾"             "$PY3" scripts/audit_live_artifact.py --root /tmp/lx_audit_pub
+  # A38 节流性能实测（LCP / FCP / TBT / CLS）—— 移动端「真实网络」下的硬指标。
+  #
+  # 为什么要有这一项（audit_cls.py 量不了这个）：
+  #   audit_cls.py **不节流**，量的是「本地服务器上的布局稳定性」，守 CLS 正好；
+  #   但 LCP/TBT 是网络与主线程的函数，不节流测出来的数没有意义
+  #   （本机 localhost 上 apple.html 的 LCP 是 0.2s，真实用户侧是 1.2s）。
+  #   这一支节流到 Lighthouse 移动端默认档：Slow 4G（150ms RTT / 1.6384Mbps）
+  #   + CPU 4× 降速，且**强制走 gzip 通道**（见 audit_lcp.py 文件头：
+  #   上一轮「LCP 2.8s 不达标」就是量了未压缩的本地服务器得到的假数字）。
+  #
+  # 阈值取 Web Vitals 的「良好」线：LCP ≤ 2.5s、CLS ≤ 0.1、TBT ≤ 600ms。
+  # 浏览器装不上时脚本优雅跳过并返回 0，不阻断部署。
+  run "A38 节流性能实测 (LCP/FCP/TBT/CLS)"  "$PY3" scripts/audit_lcp.py \
+        --serve /tmp/lx_audit_pub \
+        --pages "index.html,apple.html,console.html,zisha.html,global.html,bracelet.html,chinajoy.html,weather.html,herbs.html,about.html" \
+        --fail-lcp-over 2.5 --fail-cls-over 0.1 --fail-tbt-over 600
 else
   echo ""
   echo "  (产物级未跑：加 --with-artifact 走完整 CI 镜像链；默认只跑只读源码项，避免陈旧 public/ 误报)"

@@ -5,7 +5,7 @@ prebuild_news.py — 构建期把「每日自动更新」区块预渲染成静�
 
 背景（2026-12-28，移动端性能攻坚）：
   板块页（apple / bracelet / chinajoy / console / health-tea / herbs / marvel /
-  tesla / zisha 共 9 页）的新闻区块原本长这样：
+  tesla / zisha / tesla-fsd 共 10 页）的新闻区块原本长这样：
 
       <div class="home-collapsible" id="hc-auto-news" style="display:none;...">
         <div class="home-collapsible-header" ...>每日自动更新</div>
@@ -49,19 +49,49 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static")
 RENDERER = os.path.join(ROOT, "scripts", "render_news_html.cjs")
 
-# 页面 → 新闻 JSON（与 auto_news_loader.js 的 PAGE_MAP 一致；
-# herbs 页此前不在 JS 的 PAGE_MAP 里，新闻区一直是空的，预渲染顺带补上）
-PAGE_MAP = {
-    "apple": "apple-news.json",
-    "bracelet": "bracelet-news.json",
-    "chinajoy": "chinajoy-news.json",
-    "console": "console-news.json",
-    "health-tea": "health-tea-news.json",
-    "herbs": "herbs-news.json",
-    "marvel": "marvel-news.json",
-    "tesla": "tesla-news.json",
-    "zisha": "zisha-news.json",
-}
+# 页面清单读 scripts/news_pages.json（与 render_news_html.cjs 共用同一份）。
+# 注意 html 可能是子目录路径（如 tesla/fsd.html），json 同层。
+MANIFEST = os.path.join(ROOT, "scripts", "news_pages.json")
+LOADER_JS = os.path.join(STATIC, "js", "auto_news_loader.js")
+
+
+def load_manifest():
+    with open(MANIFEST, encoding="utf-8") as f:
+        data = json.load(f)
+    return data["pages"]
+
+
+def runtime_page_map():
+    """从 static/js/auto_news_loader.js 里抠出运行时真正的 PAGE_MAP。
+
+    那份才是浏览器读的清单 —— 预渲染清单必须与它一致，否则会出现
+    「预渲染了但运行时不去取」或「运行时去取但没预渲染」的错位。
+    只抠出 '键': '值' 形式的简单字面量，够用且不引入 JS 解析器。
+    """
+    src = open(LOADER_JS, encoding="utf-8").read()
+    m = re.search(r"PAGE_MAP\s*=\s*\{(.*?)\}", src, re.DOTALL)
+    if not m:
+        return {}
+    out = {}
+    for k, v in re.findall(r"['\"]([\w-]+)['\"]\s*:\s*['\"]([^'\"]+)['\"]", m.group(1)):
+        out[k] = v
+    return out
+
+
+def cross_check(pages):
+    """预渲染清单 vs 运行时清单 —— 对不上就直接报错，别让错位悄悄上线。"""
+    rt = runtime_page_map()
+    if not rt:
+        return "无法从 auto_news_loader.js 解析出 PAGE_MAP（跳过交叉校验）"
+    problems = []
+    for page, meta in pages.items():
+        if page not in rt:
+            problems.append("%s：运行时 PAGE_MAP 里没有这一项" % page)
+        elif os.path.basename(meta["json"]) != rt[page]:
+            problems.append("%s：清单写 %s，运行时写 %s"
+                            % (page, os.path.basename(meta["json"]), rt[page]))
+    return "；".join(problems) if problems else ""
+
 
 CONTAINER_RE = re.compile(r'<div([^>]*\bid="hc-auto-news"[^>]*)>')
 BODY_RE = re.compile(
@@ -135,8 +165,8 @@ def patch_tag(tag_text, updated):
             + tag_text[m.end():])
 
 
-def process(page, info, check_only):
-    html_path = os.path.join(STATIC, page + ".html")
+def process(page, meta, info, check_only):
+    html_path = os.path.join(STATIC, meta["html"])
     if not os.path.isfile(html_path):
         return None, "页面不存在"
     src = open(html_path, encoding="utf-8").read()
@@ -150,7 +180,7 @@ def process(page, info, check_only):
     for n in root.iter_descendants():
         nid = n.attr("id")
         if nid in ("hc-auto-news", "autoNewsBody", "autoNewsCount",
-                   "lastNewsUpdate") and nid not in nodes:
+                   "lastNewsUpdate", "cnStatusDate") and nid not in nodes:
             nodes[nid] = n
     for need in ("hc-auto-news", "autoNewsBody"):
         if need not in nodes:
@@ -184,6 +214,15 @@ def process(page, info, check_only):
                 ' title="板块资讯更新日：%s">' % info["updated"]
             edits.append((upd.start, upd.end, new_head))
 
+    # ⑤ FSD 页的「中国落地现状」状态卡日期。
+    #    运行时 applyNews() 会把它刷成 JSON 的 updated；预渲染后 JS 发现
+    #    updated 没变就直接 return，applyNews 根本不跑 —— 这里不预埋，
+    #    页面就会一直停在写死的旧日期（2026-12-20 vs JSON 的 2026-12-28）。
+    #    文本变了宽度也会变，所以这既是正确性问题，也是位移问题。
+    cn = nodes.get("cnStatusDate")
+    if cn is not None and cn.close_start is not None:
+        edits.append((cn.end, cn.close_start, "状态更新：%s" % info["updated"]))
+
     # 从后往前应用，避免偏移失效
     for start, end, rep in sorted(edits, key=lambda e: e[0], reverse=True):
         src = src[:start] + rep + src[end:]
@@ -198,14 +237,29 @@ def process(page, info, check_only):
 def main():
     check_only = "--check" in sys.argv
     print("预渲染新闻区块 → 页面（%s）" % ("体检" if check_only else "写入"))
+    pages = load_manifest()
+
+    # 清单 vs 运行时：错位就是 bug（预渲染了但运行时不去取，或反过来）
+    bad = cross_check(pages)
+    if bad:
+        print("  [FAIL] 清单与 auto_news_loader.js 不一致：%s" % bad)
+        return 2
+
     rendered = render_all()
+    # 渲染器产出但清单里没有 → 说明清单漏了页面，直接报错不静默跳过
+    orphan = sorted(set(rendered) - set(pages))
+    if orphan:
+        print("  [FAIL] 渲染器产出但清单缺项：%s" % "、".join(orphan))
+        return 2
+
     todo = 0
-    for page in sorted(PAGE_MAP):
+    for page in sorted(pages):
+        meta = pages[page]
         info = rendered.get(page)
         if not info:
-            print("  [SKIP] %-12s 渲染器未产出" % page)
+            print("  [SKIP] %-12s 渲染器未产出（%s）" % (page, meta["json"]))
             continue
-        ok, msg = process(page, info, check_only)
+        ok, msg = process(page, meta, info, check_only)
         if ok is None:
             print("  [SKIP] %-12s %s" % (page, msg))
             continue

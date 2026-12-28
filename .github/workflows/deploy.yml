@@ -144,6 +144,14 @@ jobs:
         run: python3 scripts/guard_css_var_cycle.py
       - name: Guard CSP hygiene
         run: python3 scripts/guard_csp_hygiene.py
+      # 2026-12-28：运行时才填内容的页面（fitness-share.html 的标签条与每日计划），
+      # 容器首绘高 0px → 脚本一跑把页尾信息块顶出视口 → CLS 0.1457（超 0.1 限值）。
+      # 修法是给容器预留 min-height；但预留写在页内样式里，一次「顺手清理 CSS」
+      # 就能删掉，删掉后页面不报错、不会变白，只是 CLS 悄悄涨回去 ——
+      # 这类静默回退必须有守卫会响。此守卫只读源码、不需要浏览器，且只在
+      # 人工改 CSS 时才会红，不会被「按时间节点更新」的自动链路触发。
+      - name: Guard layout reservation (async-filled containers)
+        run: python3 scripts/guard_layout_reserve.py
       # 2026-11-23：多个自动任务并发 push，各自 bump ?v 改一半 → 同资源出现两个版本号，
       # 曾导致部署失败（c0dfb91）。构建前先统一版本号（幂等；一致时零改动），再跑守卫。
       # CI 里改的是检出副本、不回写仓库；根治并发仍需各任务提交前跑 sync_v_param.py。
@@ -399,6 +407,43 @@ jobs:
       - name: Pre-render collapse state (build-time HTML, kills CLS)
         run: python3 scripts/prebuild_collapse.py
 
+      # 预渲染运行时填充的静态数据区块（scripts/prebuild_dynamic.py）：
+      #   global.html 的 #glPeople 首绘是空的（0 高度），运行时取到 JSON 后
+      #   填入 2 张人物卡、容器长到 321px，把下面的 #glFeed 整体顶下 321px，
+      #   .page-meta / .lx-related / #glNote 全被挤出视口 —— 实测单这一项
+      #   就是 0.417 CLS（Web Vitals 的「良好」限值是 0.1）。
+      #   这里把人物卡、筛选按钮的条数、「更新至…」日期、概览盒、说明文字
+      #   在构建期写进 HTML，首绘即最终态 → 位移归零。
+      #
+      #   为什么**不**预渲染 #glFeed 本身：global.json 有 217 条、378KB，
+      #   渲染成 HTML 是 255KB（gzip 后 157KB），而这个 JSON 运行时本来
+      #   就必须下载（筛选功能要用）—— 预渲染等于把下载量翻倍，与本轮
+      #   「移动端性能攻坚」的目标背道而驰。脚本里有体积上限守卫
+      #   （max_bytes），抓到超限容器直接报错而不是硬塞进去。
+      #
+      #   位置：所有注入器之后、hugo 之前 —— 注入器会改写 static 页，预渲染
+      #   必须以它们改完之后的页面为基准；而预渲染改的是 static/*.html，
+      #   hugo 构建时才会把它们拷进 public/。
+      #
+      #   需要真实浏览器（Playwright 驱动系统已装的 Chrome，不下载浏览器）。
+      #   找不到浏览器时脚本**优雅跳过并返回 0**，绝不阻断自动部署 ——
+      #   龙兄原话：「所有按照时间节点更新的，千万不能有网站改动，
+      #   就有出错的可能。」降级后仓库里已有预渲染内容，运行时 JS 照常渲染。
+      - name: Pre-render dynamic data blocks (build-time HTML, kills CLS)
+        run: python3 scripts/prebuild_dynamic.py
+
+      # 预渲染区块「还在不在」的源码级复查（毫秒级、不需要浏览器）。
+      # 预渲染内容是生成物，任何改写整页的脚本都可能悄悄冲掉它们 ——
+      # 站点不会报错、不会变白，只是悄悄退回「等 JS 接手才展开」，
+      # CLS 涨回去且没有任何守卫会响。这个守卫就是那个会响的东西。
+      #
+      # 之所以是 continue-on-error（不阻断）：这是「部署之后才发现的问题」
+      # 类型，拦下它等于让当天的内容发不出去 —— 龙兄原话「所有按照时间
+      # 节点更新的，千万不能有网站改动，就有出错的可能」。它负责响，不负责拦。
+      - name: Guard pre-rendered blocks still present (informational)
+        continue-on-error: true
+        run: python3 scripts/guard_prerendered_blocks.py
+
       - name: Build Hugo
         run: hugo --gc
 
@@ -461,6 +506,65 @@ jobs:
           cname: longxiong.vip
           user_name: github-actions
           user_email: actions@github.com
+
+      # 移动端布局稳定性实测（CLS / LCP）——2026-12-28 新增。
+      #
+      # 为什么放在**部署之后**、而且是 step 级 continue-on-error：
+      #   CLS/LCP 是运行时指标，只有真跑一次浏览器才量得到；但它受网络与
+      #   第三方脚本影响，任何抖动都可能让这一项变红 —— 而它一变红，
+      #   整个 job 就失败，当天的新内容就发不上去了。
+      #   龙兄原话：「所有按照时间节点更新的，千万不能有网站改动，
+      #   就有出错的可能。」所以这条闸**排在部署之后**：它报警不拦上线，
+      #   只把问题摆到 CI 日志里等人处理。站点已上线，这一步红不红都不影响。
+      #
+      # 口径（scripts/audit_cls.py）：
+      #   · 视口 412×823（移动端常见机型），不节流 —— 量的是布局稳定性，
+      #     不是实验室分数；
+      #   · 屏蔽第三方请求（统计/广告 CDN）：外部资源到达顺序不可控，
+      #     会让同一页跑出不同结果，进了 CI 就是随机红灯。本站的字体、
+      #     图片都在本地，屏蔽不影响本站布局的测量；
+      #   · CLS 取 PerformanceObserver('layout-shift') 累计值，排除
+      #     hadRecentInput；限值 0.1（Web Vitals「良好」）。
+      #
+      # 页面清单固定 13 页：全站 212 页要 15 分钟，CI 里不现实；固定清单
+      # 也避免「新页面还没修好就先报红」。新页面随时往里加。
+      - name: Mobile CLS/LCP audit (after deploy, non-blocking)
+        continue-on-error: true
+        run: |
+          python3 scripts/audit_cls.py \
+            --serve public \
+            --block-external \
+            --pages "index.html,global.html,status-history.html,apple.html,apple-history.html,ev-charge.html,weather.html,herbs.html,console.html,zisha.html,tesla/fsd.html,marvel.html,fitness-share.html" \
+            --fail-over 0.1 \
+            --json cls-audit.json
+
+      # 移动端「真实网络」性能实测（LCP / FCP / TBT / CLS）—— 2026-12-28 新增。
+      #
+      # 与上面那条的区别：audit_cls.py **不节流**，量的是「本地服务器上的布局
+      # 稳定性」（快、稳、可重复，守 CLS 正好）；但 LCP/TBT 是**网络与主线程**
+      # 的函数，不节流测出来的数没有意义（本机 localhost 上 apple.html 的
+      # LCP 只有 0.2s，真实用户侧是 1.2s）。这一支节流到 Lighthouse 移动端
+      # 默认档：Slow 4G（150ms RTT / 1.6384Mbps）+ CPU 4× 降速。
+      #
+      # 🔴 服务器强制走 gzip：上一轮「apple.html LCP 2.8s 不达标」的结论就是
+      #    量了**未压缩**的本地服务器得到的假数字（线上 GitHub Pages 本来就开
+      #    gzip/brotli）。同一页面同一节流档位：未压缩 2.83s / 开 gzip 1.18s。
+      #    口径写死在 audit_lcp.py 里，避免再测出假数字。
+      #
+      # 阈值 = Web Vitals「良好」线：LCP ≤ 2.5s、CLS ≤ 0.1、TBT ≤ 600ms。
+      # 同样排在部署之后 + continue-on-error：它报警不拦上线 ——
+      # 龙兄原话：「所有按照时间节点更新的，千万不能有网站改动，
+      # 就有出错的可能。」站点已上线，这一步红不红都不影响当天内容发出去。
+      - name: Mobile throttled perf audit (after deploy, non-blocking)
+        continue-on-error: true
+        run: |
+          python3 scripts/audit_lcp.py \
+            --serve public \
+            --pages "index.html,apple.html,console.html,zisha.html,global.html,bracelet.html,chinajoy.html,weather.html,herbs.html,about.html" \
+            --fail-lcp-over 2.5 \
+            --fail-cls-over 0.1 \
+            --fail-tbt-over 600 \
+            --json lcp-audit.json
 
       # 预渲染产物回写 main（2026-12-28）
       #

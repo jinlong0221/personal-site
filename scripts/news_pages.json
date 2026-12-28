@@ -1,0 +1,22 @@
+{
+  "_comment": [
+    "板块新闻「每日自动更新」区块的页面清单 —— prebuild_news.py 与 render_news_html.cjs 共用。",
+    "html = 页面在 static/ 下的相对路径；json = 对应的新闻数据文件（在 static/ 下的相对路径）。",
+    "新增页面时必须同步 static/js/auto_news_loader.js 的 PAGE_MAP（运行时真正读的那份），",
+    "prebuild_news.py --check 会交叉校验两份清单，漏改会直接报错。",
+    "sheyang 不在清单里：射阳天气页的 #autoNewsBody 由 auto_typhoon_loader.js 填（实时台风数据），",
+    "不是每日更新的板块新闻，预渲染不了也不该预渲染。"
+  ],
+  "pages": {
+    "apple":      { "html": "apple.html",          "json": "apple-news.json" },
+    "bracelet":   { "html": "bracelet.html",       "json": "bracelet-news.json" },
+    "chinajoy":   { "html": "chinajoy.html",       "json": "chinajoy-news.json" },
+    "console":    { "html": "console.html",        "json": "console-news.json" },
+    "health-tea": { "html": "health-tea.html",     "json": "health-tea-news.json" },
+    "herbs":      { "html": "herbs.html",          "json": "herbs-news.json" },
+    "marvel":     { "html": "marvel.html",         "json": "marvel-news.json" },
+    "tesla":      { "html": "tesla.html",          "json": "tesla-news.json" },
+    "zisha":      { "html": "zisha.html",          "json": "zisha-news.json" },
+    "fsd":        { "html": "tesla/fsd.html",      "json": "tesla/fsd-news.json" }
+  }
+}

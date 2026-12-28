@@ -469,6 +469,17 @@ def render_page(feed: dict) -> str:
     page = splice(page, MS_START, MS_END, ms_html)
     page = splice(page, RC_START, RC_END, recent_html)
 
+    # ── 摘要块：构建期就写进页面（2026-12-28）────────────────────────
+    # 为什么：页面里 #clSummary 原本只有一行占位「正在统计更新记录…」，
+    # 等 js/changelog.js 拿到 feed 才替换成真摘要（163px 高）——首绘后长高
+    # 163px，把下方「版本里程碑」整块顶下去 → CLS 0.1091（超 0.1 限值）。
+    # 摘要的每个数字都来自本脚本刚算出的 feed["stats"]，与页面其余内容
+    # **同一个数据源、同一次构建**，所以不存在「预渲染导致数据过期」的问题
+    # （龙兄红线：更新日期与内容必须真实）。
+    # 运行时 changelog.js 仍会用同一份 stats 覆盖一次，输出与此处逐字相同
+    # → DOM 被替换但布局不动，位移归零。
+    page = splice_summary(page, render_summary(feed["stats"]))
+
     # 「最后更新」拆两个 span：#changelogUpdated 只放日期（scripts/sync_update_time.py
     # 的兜底同步正则只认 \d{4}-\d{2}-\d{2}，写进时刻它就不认了），
     # 精确时刻另放 #clLastStamp，互不打架。
@@ -497,6 +508,26 @@ def splice(page: str, start: str, end: str, inner: str) -> str:
     return page[:i + len(start)] + "\n        " + inner + "\n        " + page[j:]
 
 
+# #clSummary 容器的开始/结束标记（页面里没有 HTML 注释标记，用 id 属性定位）
+SUM_OPEN = '<div class="cl-summary" id="clSummary">'
+SUM_CLOSE = "</div>"
+
+
+def splice_summary(page: str, inner: str) -> str:
+    """把摘要 HTML 写进 #clSummary 容器，替换掉占位行。
+
+    容器里原本只有 <p class="cl-sum-lead">正在统计更新记录…</p>，
+    里面没有嵌套 div，用「开始标记 → 第一个 </div>」定位即可。
+    """
+    i = page.find(SUM_OPEN)
+    if i < 0:
+        raise SystemExit("! 页面缺少 #clSummary 容器，先修 static/changelog.html")
+    j = page.find(SUM_CLOSE, i + len(SUM_OPEN))
+    if j < 0:
+        raise SystemExit("! #clSummary 容器没有闭合")
+    return page[:i + len(SUM_OPEN)] + "\n    " + inner + "\n  " + page[j:]
+
+
 # ─────────────────────────── 入口 ───────────────────────────
 
 def main() -> int:
@@ -521,6 +552,15 @@ def main() -> int:
             if mark not in page:
                 print(f"  ! changelog.html 缺少标记 {mark}")
                 return 1
+        # 摘要块必须在构建期就写进页面（首绘不能是「正在统计更新记录…」占位行，
+        # 否则 JS 到位后长高 163px 把下方区块顶下去 → CLS 0.1091）。
+        if "正在统计更新记录" in page:
+            print("  ! changelog.html 的 #clSummary 还是占位行，"
+                  "需重跑 build_changelog_feed.py（首绘会被顶出视口 → CLS 超标）")
+            return 1
+        if SUM_OPEN not in page:
+            print("  ! changelog.html 缺少 #clSummary 容器")
+            return 1
         print(f"  ✅ changelog feed 与源数据同步（{stats['total']} 条）")
         return 0
 

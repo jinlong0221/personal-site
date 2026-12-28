@@ -6,7 +6,7 @@
 <!-- 安全加固①：内容安全策略（meta CSP）。本站基线 + 高德/腾讯两家地图所需域名。
      注意：本页 script-src 额外放开了 unsafe-eval，因为高德地图 JS 组件内部用 eval/Function 动态构造代码，
      不放开则定位插件与检索组件加载不出来（实测报 EvalError）。仅本页放开，不影响站内其他页面。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://hm.baidu.com https://events.vercount.one https://map.qq.com https://apis.map.qq.com https://webapi.amap.com https://*.amap.com 'sha256-/DikL6yz7FYGu2kXzg4aHWw3/kO9X1AcIj6Vwsgu5tQ=' 'sha256-3UQrjKUfCrANKdrvbVG6EaLjhKBYxYcqJQ2uChGU8k0=' 'sha256-5T+Xiz2WcsfXQE7fXkzrVRfBfDpy7CEypvjFUHL+5mg=' 'sha256-8xc/UWnSexMfznWXgJyxFw/O0lDey6VVfsGLOL6RDXw=' 'sha256-9LDlDfthM1sI6CfLSl5sHrc1GaqzlaCKQgcajmkm7+8=' 'sha256-BpiQhDw4tn9wz2HWrxV6f84hAy9TzllxNV1tqUJbs0o=' 'sha256-KfDcq+rc62govxXDCXKSiBzY84b6t8UDc8ZgUgYcGNU=' 'sha256-M27vlAoqPtHj30x/q+xQvfBsC1e/oz7+zMMFL650hBo=' 'sha256-MZnUWpJEOEC2FMnFvypDIRpkQf5coyt+QMt9ufwViGw=' 'sha256-P5Bo3Txg5t+xJHGXw9jOWsicxfpKfk/O4zShSXxhb6Q=' 'sha256-Ppa9I5drkgH0c2DerQ4yRwMKky/x+vARXUdpihljofQ=' 'sha256-R44Ze4fIJguAAxsHxCBN9fqHPuqnFPwAt6xRdOoLy3M=' 'sha256-ULxiW7hUsC9AZab5HMOvt70dIS+NkOdnNVkXGf6drdE=' 'sha256-WkU3nPWBtzer2N6WhvIIOUIS89AIYmd+bOyOT/tupQs=' 'sha256-aykidqSFLbyOrkQWlaZGykHZ4jL9FjoAOcNEAkjV3Rk=' 'sha256-bH7/KuSy+oVYK0rf9ytDcHKWZmLCDC+KIA6Asbi13wQ=' 'sha256-cejpmYUxxvfS61zyHH20BfGVq6tQiqqMy0i0/K7MM9E=' 'sha256-cz9oMr2xvCPbpLBhnADgUiZuGXwZPwEs9IfJk4olNFA=' 'sha256-dhPB9UhOXpiaXomT3i7W+OCXnklCEXB1jQvAO7si8BU=' 'sha256-eLd9YE/1mD5364cMssZznFn/blGXyLNr9NunVD0zJ8g=' 'sha256-eQQzZqRkKiVvsb4TiE23ydtNwdD5w6HRK5xLVKFvKqo=' 'sha256-es95DyF9p7tgWfUGHU9dihlXMpricT9x6lriy7z7XpA=' 'sha256-gcRLUPLnj2tX2XTx/Jf06k8eD4R+mISRLcQqsYs7zAk=' 'sha256-iXMLOGmGHQSkGaT73snBiefUokitqqZtWGoe9TZwyuA=' 'sha256-jolQ6nJtUHJfxtaOE9J7497X1UqnDXh/3DMTvyDBoVQ=' 'sha256-kUmXjSNBiOTjJm+P3jKwiyxvq36DbYDPDszHDltH5DM=' 'sha256-l1amj+P4qPBj8F11XnFvvmpZ8RTuQhnmxP5W6mSg6Io=' 'sha256-lLcngCaAGzHjF8BCAHX8/Yk1Y6K++0I5aDCaseIg30Q=' 'sha256-p+Zj+zsbhNmLYrM5AJyqRx+ROtr8hQmtLIhQ8eD45+4=' 'sha256-pg++50rO/0h3D/5bio4+1wda/QpYNUhsKFqmTHZyJEQ=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-utSZslvYwyKHaXjF25Um+9qoDE019tWI9n+FKvVW39Y=' 'sha256-yYPA8u2xbt5vXkig2EF/xOWczSVjMFnUa3PCXIMZXys=' 'sha256-ydyMH0q10qHX5RxEQ/Ln0U7p7PAq5Ke4r/qgz5/CrHE=' 'sha256-yuBKcxGLFLC6v3AYilzgGXs8dVCyZ2DiGm9SeT/ynQ4='; style-src 'self' 'unsafe-inline' https://map.qq.com https://webapi.amap.com https://*.amap.com; img-src 'self' data: https://api.qrserver.com https://avatars.githubusercontent.com https://*.githubusercontent.com https://hm.baidu.com https://*.map.qq.com https://*.gtimg.com https://map.qq.com https://*.qq.com https://webapi.amap.com https://*.amap.com https://*.autonavi.com https://longxiong.vip; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.github.com https://apis.map.qq.com https://*.map.qq.com https://*.gtimg.com https://*.qq.com https://restapi.amap.com https://*.amap.com https://*.autonavi.com https://events.vercount.one; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://hm.baidu.com https://events.vercount.one https://map.qq.com https://apis.map.qq.com https://webapi.amap.com https://*.amap.com 'sha256-/DikL6yz7FYGu2kXzg4aHWw3/kO9X1AcIj6Vwsgu5tQ=' 'sha256-/Js5uCAFRVpAlKHkIbEvqRth4lV4DbmVbGrmVNIaW94=' 'sha256-3UQrjKUfCrANKdrvbVG6EaLjhKBYxYcqJQ2uChGU8k0=' 'sha256-5T+Xiz2WcsfXQE7fXkzrVRfBfDpy7CEypvjFUHL+5mg=' 'sha256-8xc/UWnSexMfznWXgJyxFw/O0lDey6VVfsGLOL6RDXw=' 'sha256-9LDlDfthM1sI6CfLSl5sHrc1GaqzlaCKQgcajmkm7+8=' 'sha256-BpiQhDw4tn9wz2HWrxV6f84hAy9TzllxNV1tqUJbs0o=' 'sha256-KfDcq+rc62govxXDCXKSiBzY84b6t8UDc8ZgUgYcGNU=' 'sha256-M27vlAoqPtHj30x/q+xQvfBsC1e/oz7+zMMFL650hBo=' 'sha256-MZnUWpJEOEC2FMnFvypDIRpkQf5coyt+QMt9ufwViGw=' 'sha256-NwNjVowZsVL/RDtA63NYaU3DQNZ42dcjBD1CX/G6Teg=' 'sha256-P5Bo3Txg5t+xJHGXw9jOWsicxfpKfk/O4zShSXxhb6Q=' 'sha256-Ppa9I5drkgH0c2DerQ4yRwMKky/x+vARXUdpihljofQ=' 'sha256-R44Ze4fIJguAAxsHxCBN9fqHPuqnFPwAt6xRdOoLy3M=' 'sha256-ULxiW7hUsC9AZab5HMOvt70dIS+NkOdnNVkXGf6drdE=' 'sha256-WkU3nPWBtzer2N6WhvIIOUIS89AIYmd+bOyOT/tupQs=' 'sha256-aykidqSFLbyOrkQWlaZGykHZ4jL9FjoAOcNEAkjV3Rk=' 'sha256-bH7/KuSy+oVYK0rf9ytDcHKWZmLCDC+KIA6Asbi13wQ=' 'sha256-cejpmYUxxvfS61zyHH20BfGVq6tQiqqMy0i0/K7MM9E=' 'sha256-cz9oMr2xvCPbpLBhnADgUiZuGXwZPwEs9IfJk4olNFA=' 'sha256-dhPB9UhOXpiaXomT3i7W+OCXnklCEXB1jQvAO7si8BU=' 'sha256-eLd9YE/1mD5364cMssZznFn/blGXyLNr9NunVD0zJ8g=' 'sha256-es95DyF9p7tgWfUGHU9dihlXMpricT9x6lriy7z7XpA=' 'sha256-gcRLUPLnj2tX2XTx/Jf06k8eD4R+mISRLcQqsYs7zAk=' 'sha256-iXMLOGmGHQSkGaT73snBiefUokitqqZtWGoe9TZwyuA=' 'sha256-jolQ6nJtUHJfxtaOE9J7497X1UqnDXh/3DMTvyDBoVQ=' 'sha256-kUmXjSNBiOTjJm+P3jKwiyxvq36DbYDPDszHDltH5DM=' 'sha256-l1amj+P4qPBj8F11XnFvvmpZ8RTuQhnmxP5W6mSg6Io=' 'sha256-lLcngCaAGzHjF8BCAHX8/Yk1Y6K++0I5aDCaseIg30Q=' 'sha256-p+Zj+zsbhNmLYrM5AJyqRx+ROtr8hQmtLIhQ8eD45+4=' 'sha256-pg++50rO/0h3D/5bio4+1wda/QpYNUhsKFqmTHZyJEQ=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' 'sha256-utSZslvYwyKHaXjF25Um+9qoDE019tWI9n+FKvVW39Y=' 'sha256-yYPA8u2xbt5vXkig2EF/xOWczSVjMFnUa3PCXIMZXys=' 'sha256-ydyMH0q10qHX5RxEQ/Ln0U7p7PAq5Ke4r/qgz5/CrHE=' 'sha256-yuBKcxGLFLC6v3AYilzgGXs8dVCyZ2DiGm9SeT/ynQ4='; style-src 'self' 'unsafe-inline' https://map.qq.com https://webapi.amap.com https://*.amap.com; img-src 'self' data: https://api.qrserver.com https://avatars.githubusercontent.com https://*.githubusercontent.com https://hm.baidu.com https://*.map.qq.com https://*.gtimg.com https://map.qq.com https://*.qq.com https://webapi.amap.com https://*.amap.com https://*.autonavi.com https://longxiong.vip; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.github.com https://apis.map.qq.com https://*.map.qq.com https://*.gtimg.com https://*.qq.com https://restapi.amap.com https://*.amap.com https://*.autonavi.com https://events.vercount.one; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob:">
 <!-- 安全加固②：Referrer 策略 -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- 安全加固③：防 iframe 点击劫持 -->
@@ -211,10 +211,15 @@ body.ev-map-free .ev-map-pane{border-color:var(--gold);box-shadow:0 0 0 2px rgba
   body.ev-map-free .ev-map-pane{height:62vh;min-height:min(300px,78vh)}
 }
 @media(max-width:560px){.ev-list{grid-template-columns:1fr}}
-body:not(.ev-has-map) .ev-map-pane{display:none}
-/* 没有位置就没有地图：此时左列是空的，还按 42% 占着位会让列表挤在右边一半，
-   所以直接取消分栏，让列表占满宽度。定位成功后 .ev-has-map 回来，分栏自动恢复。 */
-body:not(.ev-has-map) .ev-split{display:block}
+/* 地图栏不再「先藏起来、加载完再撑开」。
+   原来这里是 body:not(.ev-has-map) .ev-map-pane{display:none}：
+   地图就绪的那一刻整块 38vh（桌面 420px）的地图栏凭空出现，
+   下面的卡片列表被整体下推 300 多像素 —— 实测本页移动端 CLS = 0.2663（限值 0.1）。
+   现在改成：地图栏从首绘起就占着它那份高度（里面先显示「地图加载中…」），
+   地图就绪后原地替换，高度不变 → 位移归零。
+   地图确实来不了时（无 Key / 定位失败），脚本会往同一格里写明原因，
+   不是留一个空框 —— 原来那句「留个空框比不给更难看」的顾虑由文案兜住。
+   同理，分栏也不再因为「暂时没地图」就取消（否则列表宽度会从半屏跳回整屏）。 */
 /* 「回到地图」：地图不再吸顶后，往下翻列表会看不见地图，用它一键跳回。
    放左下角胶囊位，避开右下角已有的「回顶部」「快捷入口」两个圆按钮，避免挤在一起误点。
    颜色硬编码深底+亮字，不跟主题走 —— 浅色页面下 var(--text) 是深色字，
@@ -305,6 +310,9 @@ body:not(.ev-has-map) .ev-to-map{display:none}
 .ev-info-price{color:var(--gold)}
 .ev-info a{color:var(--gold);text-decoration:none}
 .ev-map-fail{padding:36px 20px;text-align:center;font-size:.85rem;color:var(--text-muted);line-height:1.9}
+/* 地图加载中的占位：与地图同高，占住位置不让下面的列表被顶下去 */
+.ev-map-loading{padding:36px 20px;text-align:center;font-size:.85rem;color:var(--text-muted);line-height:1.9}
+.ev-map-loading span{font-size:.78rem;color:var(--text-muted);opacity:.85}
 </style>
 
 <link rel="canonical" href="https://longxiong.vip/ev-charge.html">
@@ -518,7 +526,7 @@ body:not(.ev-has-map) .ev-to-map{display:none}
   <div class="ev-split">
     <div class="ev-col-map">
       <div class="ev-map-pane" id="evMapPane">
-        <div id="evMap"></div>
+        <div id="evMap"><div class="ev-map-loading">🗺️ 地图加载中…<br><span>下面的充电站列表不受影响</span></div></div>
         <!-- 地图上的操作按钮（配色全部硬编码深底亮字，原因见上面那段 CSS 注释）。
              ± 缩放：两端都给，不用去记「Ctrl/Cmd + 滚轮」。
              「拖地图」：手机上默认把单指滑动让给页面，点它才切成拖地图；

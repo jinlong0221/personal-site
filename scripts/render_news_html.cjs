@@ -34,18 +34,11 @@ const ROOT = path.dirname(__dirname);
 const STATIC = path.join(ROOT, 'static');
 const LOADER = path.join(STATIC, 'js', 'auto_news_loader.js');
 
-// 与 static/js/auto_news_loader.js 的 PAGE_MAP 保持一致
-const PAGE_MAP = {
-  'apple': 'apple-news.json',
-  'bracelet': 'bracelet-news.json',
-  'chinajoy': 'chinajoy-news.json',
-  'console': 'console-news.json',
-  'health-tea': 'health-tea-news.json',
-  'herbs': 'herbs-news.json',
-  'marvel': 'marvel-news.json',
-  'tesla': 'tesla-news.json',
-  'zisha': 'zisha-news.json',
-};
+// 页面清单读 scripts/news_pages.json（与 prebuild_news.py 共用同一份，避免两边漂移）。
+// 注意 html 路径可能是子目录（如 tesla/fsd.html），json 同层 —— 早前这里写死
+// 「文件名 + static/ 根目录」，子目录页就找不到数据了。
+const PAGE_MAP = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'news_pages.json'), 'utf8')).pages;
 
 function main() {
   // 站点脚本在浏览器里会给 window 挂两个全局 API（折叠/详情），Node 里没有 window。
@@ -61,15 +54,15 @@ function main() {
   }
 
   const out = {};
-  for (const [page, jf] of Object.entries(PAGE_MAP)) {
-    const jsonPath = path.join(STATIC, jf);
+  for (const [page, meta] of Object.entries(PAGE_MAP)) {
+    const jsonPath = path.join(STATIC, meta.json);
     if (!fs.existsSync(jsonPath)) {
-      console.error('  [跳过] %s：缺少 %s', page, jf);
+      console.error('  [跳过] %s：缺少 %s', page, meta.json);
       continue;
     }
     const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
     if (!data || !Array.isArray(data.news) || !data.news.length) {
-      console.error('  [跳过] %s：%s 里没有 news 数组', page, jf);
+      console.error('  [跳过] %s：%s 里没有 news 数组', page, meta.json);
       continue;
     }
     // renderNews 只需要一个能接住 innerHTML 的对象
@@ -79,6 +72,8 @@ function main() {
       html: container.innerHTML,
       updated: data.updated || '',
       count: data.news.length,
+      pageHtml: meta.html,
+      json: meta.json,
     };
     console.log('  %s：%d 条，HTML %d 字节', page, data.news.length, container.innerHTML.length);
   }

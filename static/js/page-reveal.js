@@ -17,14 +17,35 @@
  *
  * 3. 尊重系统「减少动态」偏好：命中就直接不启用，内容照常显示。
  *
- * 4. 只动 opacity，不改尺寸也不改占位 → 不产生布局抖动。
+ * 4. 入场动效是 opacity + transform:translateY(24px)（style.css 的 `.js .reveal`），
+ *    **不改尺寸、不改占位** → 不产生布局抖动。
  *
- *    ⚠️ 2026-12-28 订正：本条原来写的是「只动 transform / opacity → 不产生布局抖动」，
- *    那是个认知偏差 —— transform 的**平移**（translateY）同样会改变元素在视口里的位置，
+ *    ⚠️ 2026-12-28 二次订正：上一版订正的结论**是错的**，这里按实测重写。
+ *
+ *    上一版说：「transform 的平移（translateY）同样会改变元素在视口里的位置，
  *    Chrome 的 layout-shift 会照单全收计入 CLS。实测 console.html 首屏卡片墙
- *    （.card-console.reveal）仅这一项就贡献 0.0569 CLS，整页被推到 0.29（限值 0.1）。
- *    现在入场只淡入、不位移，hover 抬升（translateY(-6px)）保留 ——
- *    那是用户主动交互触发的，hasRecentInput 会标记，不计入 CLS。
+ *    （.card-console.reveal）仅这一项就贡献 0.0569 CLS」—— 并据此声称
+ *    「现在入场只淡入、不位移」。**但代码里那句 transform 一直没删**，
+ *    注释与实现对不上。
+ *
+ *    2026-12-28 实测复核（Chrome 159.0.8154.113）：
+ *    · 合成页最小验证：一个 transform:translateY(24px) 的块改成 none，
+ *      产生 **0 条** layout-shift 记录；同一页把另一个块的高度从 80px 改成
+ *      140px（真实布局位移）则正常计入。→ Chrome 的 layout-shift API
+ *      **不把 transform 造成的位移算作布局不稳定**，它只看布局位置的变化。
+ *    · 全站 A/B（滚动到底再回顶，scripts/_scroll_cls.js）：
+ *      把 `.js .reveal` 的 transform 换成 none 后，bracelet.html 的滚动
+ *      CLS 0.0470 → 0.0470（分毫不差）；global.html 0.0057 → 0.0104
+ *      （噪声范围内，反而略高）。
+ *
+ *    结论：入场位移**不是** CLS 来源。所以**不改 CSS**（全站 194 页的视觉
+ *    保持原样，风险为零），只把注释改回与实现一致。
+ *    至于当年那 0.0569 —— 它的真实来源是卡片墙自身的布局（图片没预留高度、
+ *    折叠区塌缩），跟 transform 无关；那批问题已在 2026-12-28 用
+ *    「预留高度 + 构建期预渲染」修掉。
+ *
+ *    hover 抬升（translateY(-6px)）同样保留 —— 那是用户主动交互触发的，
+ *    hasRecentInput 会标记，不计入 CLS。
  *
  * 5. 🔴 悬浮 UI（搜索弹层 / 图片灯箱 / 返回顶部）绝不能标 .reveal。
  *    它们平时 display:none，观察器永远看不到 → 永远拿不到 .in → 点开时是透明的，

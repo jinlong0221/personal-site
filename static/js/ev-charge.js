@@ -1523,7 +1523,9 @@
     if (!HAS_KEY) return;   // 无 Key 时地图栏整体隐藏，不初始化
     var el = $('evMap');
     mapGuard().then(function () {
-      if (el.querySelector('.ev-map-fail')) el.innerHTML = '';
+      // 先清掉 HTML 里预置的「地图加载中…」占位，再让地图 SDK 接管这一格。
+      // 占位与地图等高，清掉它不会改变高度 → 下方列表不会位移。
+      if (el.querySelector('.ev-map-loading') || el.querySelector('.ev-map-fail')) el.innerHTML = '';
       return P.drawMap(el, list);
     }).catch(function (e) {
       el.innerHTML = '<div class="ev-map-fail">地图组件暂不可用（' + esc(e && e.message ? e.message : '未知原因') +
@@ -1537,8 +1539,15 @@
    * 现在按城市取：取得到就给，取不到就给空态 + 城市快选，让用户自己挑。 */
   function renderFallback(reason) {
     state.fallback = true;
-    // 没有位置 = 没有地图可画。留个空框比不给更难看，这里直接收起来（CSS 靠 .ev-has-map 控制）。
+    // 没有位置 = 没有地图可画。地图栏的位置从首绘起就留着了（见 ev-charge.html 里的说明），
+    // 这里把「地图加载中…」换成实话：为什么没有地图。
     document.body.classList.remove('ev-has-map');
+    var mapEl = $('evMap');
+    if (mapEl && mapEl.querySelector('.ev-map-loading')) {
+      mapEl.innerHTML = '<div class="ev-map-fail">🗺️ 这次没有地图：' +
+        esc(reason || '没能获取你的位置') +
+        '。<br>不影响下面的充电站列表 —— 手动输入地点或点城市都能查。</div>';
+    }
     var warn = $('evWarn');
     warn.hidden = false;
 

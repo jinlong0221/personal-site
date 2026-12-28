@@ -27,3 +27,16 @@ static/pagefind/
 
 # 真实封面抓取脚本的本地「已抓」状态记录（不进库，避免误提交机器本地状态）
 scripts/.game_cover_done.json
+
+# 浏览器探针：每次运行由对应的 Python 脚本**重写**（Python 里的字符串才是唯一事实源），
+# 属于运行时产物，不入库 —— 进了库就会出现「两份探针不一致」的坑。
+# 注意 scripts/_browser.js 是**共享模块**（浏览器驱动与 Chrome 本体的唯一探测点），
+# 由 prebuild_dynamic.py / audit_cls.py require，它是要入库的，不在此列。
+scripts/_cls_probe.js
+scripts/_dynamic_probe.js
+scripts/_news_probe.js
+scripts/_collapse_probe.js
+
+# 本地审计输出目录（各守卫脚本的本地落地产物）
+outputs/
+scripts/_lcp_throttle_probe.js

@@ -62,7 +62,7 @@ echo "[A] 源码守卫（与 CI 同一批，全只读）"
 run "A2  overflow-x 安全 (sticky)"   "$PY3" scripts/guard_overflow.py
 run "A3  主题变量作用域"             "$PY3" scripts/guard_theme_scope.py
 run "A4  CSP 卫生"                   "$PY3" scripts/guard_csp_hygiene.py
-run "A4b CSP 内联脚本哈希白名单一致性"  "$PY3" scripts/guard_csp_hashes.py
+run "A4b CSP 内联脚本哈希白名单一致性"  "$PY3" scripts/guard_csp_hashes.py --with-travel
 # 链接嵌套（2026-12-28）：<a> 里再套 <a> 违反 HTML 规范，浏览器会执行
 # adoption agency algorithm 把外层链接提前闭合并复制一份 —— console.html 的
 # 索尼/世嘉两张品牌卡因此在页面上被撕成三块（描述与标签掉到卡片外）。

@@ -54,6 +54,10 @@ SCAN_DIRS = [
     # 2) static/ —— 静态页由 Hugo 原样复制（不做改写），源文件即产物。
     os.path.join(ROOT, "static"),
 ]
+# 本地即使尚未构建 public，也可独立检查真正发布的加密外壳。
+# 仅显式启用；不改变既有定时发布前的阻断范围。
+if "--with-travel" in sys.argv:
+    SCAN_DIRS.append(os.path.join(ROOT, "travel-dist"))
 EXCLUDE = ("/public/pagefind/", "/node_modules/", "/.git/",
            "/.workbuddy/", "/.design/", "/resources/", "/outputs/", "/data/")
 

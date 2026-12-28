@@ -306,7 +306,7 @@ var _hmt = _hmt || [];
     <picture>
 <source media="(max-width:600px)" srcset="img/tesla/cybertruck/card@480w.webp">
 <source media="(max-width:1000px)" srcset="img/tesla/cybertruck/card@768w.webp">
-<img width="900" height="490" src="img/tesla/cybertruck/card.webp" alt="Tesla" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:16px;" data-rsp="1" decoding="async">
+<img width="900" height="490" src="img/tesla/cybertruck/card.webp" alt="Tesla" loading="eager" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:16px;" data-rsp="1" decoding="async" fetchpriority="high">
 </picture>
     <h1>特斯拉</h1>
 
@@ -332,13 +332,13 @@ var _hmt = _hmt || [];
   </div>
 
   <!-- 在售车型 -->
-  <div class="section-header">
+  <div class="section-header lx-ac-head lx-ac-head-click">
     <span class="icon">🚙</span>
     <h2>在售车型 <span class="tag tag-beginner">#入门</span></h2>
     <span class="count">4 款车型</span>
-  </div>
+  <button type="button" class="lx-ac-toggle" aria-expanded="false"><span class="lx-ac-label">展开</span><span class="lx-ac-arrow" aria-hidden="true">▾</span></button></div>
 
-  <div class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
+  <div data-ac-state="collapsed" class="card-grid-tesla lx-ac lx-ac-body" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
     <a href="tesla/model3.html" class="card-tesla model-3">
       <picture>
 <source media="(max-width:600px)" srcset="img/tesla/model3/card@480w.webp">
@@ -399,7 +399,7 @@ var _hmt = _hmt || [];
     <span class="count">1 个专题</span>
   </div>
 
-  <div class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
+  <div data-ac-state="open" class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
     <a href="tesla/fsd.html" class="card-tesla fsd" style="text-decoration:none;">
       <div class="card-title">🤖 特斯拉 FSD（中国：特斯拉辅助驾驶 TAD）</div>
       <div class="card-subtitle">完全自动驾驶能力 · 国内外最新资讯</div>
@@ -415,7 +415,7 @@ var _hmt = _hmt || [];
     <span class="count">2 款</span>
   </div>
 
-  <div class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
+  <div data-ac-state="open" class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
     <a href="tesla/models.html" class="card-tesla model-s">
       <picture>
 <source media="(max-width:600px)" srcset="img/tesla/models/card@480w.webp">
@@ -444,13 +444,13 @@ var _hmt = _hmt || [];
   </div>
 
   <!-- 前瞻车型 / 新形态 -->
-  <div class="section-header">
+  <div class="section-header lx-ac-head lx-ac-head-click">
     <span class="icon">🚀</span>
     <h2>前瞻车型 / 新形态</h2>
     <span class="count">3 款</span>
-  </div>
+  <button type="button" class="lx-ac-toggle" aria-expanded="false"><span class="lx-ac-label">展开</span><span class="lx-ac-arrow" aria-hidden="true">▾</span></button></div>
 
-  <div class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
+  <div data-ac-state="collapsed" class="card-grid-tesla lx-ac lx-ac-body" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
     <a href="tesla/semi.html" class="card-tesla semi">
       <picture>
 <source media="(max-width:600px)" srcset="img/tesla/semi/card@480w.webp">
@@ -498,7 +498,7 @@ var _hmt = _hmt || [];
     <span class="count">2 款</span>
   </div>
 
-  <div class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
+  <div data-ac-state="open" class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
     <a href="tesla/powerwall.html" class="card-tesla powerwall">
       <picture>
 <source media="(max-width:600px)" srcset="img/tesla/powerwall/card@480w.webp">
@@ -527,13 +527,13 @@ var _hmt = _hmt || [];
   </div>
 
   <!-- 用车科普 -->
-  <div class="section-header">
+  <div class="section-header lx-ac-head lx-ac-head-click">
     <span class="icon">📖</span>
     <h2>用车科普 <span class="tag tag-advanced">#进阶</span></h2>
     <span class="count">3 篇</span>
-  </div>
+  <button type="button" class="lx-ac-toggle" aria-expanded="false"><span class="lx-ac-label">展开</span><span class="lx-ac-arrow" aria-hidden="true">▾</span></button></div>
 
-  <div class="card-grid-tesla" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
+  <div data-ac-state="collapsed" class="card-grid-tesla lx-ac lx-ac-body" data-ac data-ac-items=".card-tesla" data-ac-head=".section-header" data-ac-count="false">
     <a href="tesla/charging.html" class="card-tesla charging">
       <div class="card-emoji">⚡</div>
       <div class="card-title">充电指南</div>

@@ -34,6 +34,40 @@
   .tip{margin-top:16px;font-size:.78rem;color:#6f6a5c;}
 </style>
 <link href="css/design-system.css?v=20261213" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "龙兄知识库",
+      "url": "https://longxiong.vip/",
+      "description": "AI驱动的个人知识库，涵盖AI学习、沉香鉴别、中药材、文玩手串、中药养生茶、特斯拉动态新闻、射阳天气等实用内容。",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://longxiong.vip/search.html?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Article",
+      "headline": "游戏发售日历 · 已暂时下线｜龙兄知识库",
+      "description": "游戏发售日历板块已暂时下线整理，本页将自动跳转至「玩过的游戏」。游戏发售日期与预约信息恢复时间待定，敬请关注后续更新。",
+      "url": "https://longxiong.vip/games.html",
+      "author": {
+        "@type": "Person",
+        "name": "龙兄"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "龙兄知识库"
+      }
+    }
+  ]
+}
+</script>
+<!-- PWA: 注册 Service Worker（离线阅读） -->
+<script src="/js/pwa-register.js?v=20260828" defer></script>
 <link href="css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body>
@@ -44,6 +78,8 @@
     <a class="btn" href="games.html">前往玩过的游戏 →</a>
     <div class="tip">页面将在 1 秒内自动跳转……</div>
   </div>
+<!-- 本地收藏（纯前端组件，无后端） -->
+<script src="js/bookmark.js" defer></script>
 <script src="js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

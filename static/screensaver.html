@@ -295,6 +295,40 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
      复用 design-system.css 的全局令牌与组件类；删除这两行即可回滚。 -->
 <link rel="stylesheet" href="css/design-system.css?v=20261213">
 <link rel="stylesheet" href="css/screensaver-refine.css?v=20261213">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "龙兄知识库",
+      "url": "https://longxiong.vip/",
+      "description": "AI驱动的个人知识库，涵盖AI学习、沉香鉴别、中药材、文玩手串、中药养生茶、特斯拉动态新闻、射阳天气等实用内容。",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://longxiong.vip/search.html?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Article",
+      "headline": "车机待机屏｜龙兄知识库 · 四种玩法一屏待机",
+      "description": "适合车机与电脑待机的四种画面：动态屏保、天气时钟、极简时钟、节日倒计时。一键全屏，纯本地运行。纯本地运行，不联网、不上传。",
+      "url": "https://longxiong.vip/screensaver.html",
+      "author": {
+        "@type": "Person",
+        "name": "龙兄"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "龙兄知识库"
+      }
+    }
+  ]
+}
+</script>
+<!-- PWA: 注册 Service Worker（离线阅读） -->
+<script src="/js/pwa-register.js?v=20260828" defer></script>
 <link href="css/site-ux.css?v=20261215" rel="stylesheet">
 </head>
 <body>
@@ -613,6 +647,12 @@ body.sv-standby .standby-exit.show:hover{opacity:1}
 <script defer src="js/world-tz-data.js?v=20261205"></script>
 <script defer src="js/screensaver.js?v=20261221"></script>
 <script defer src="js/screensaver-refine.js?v=20261221"></script>
+<!-- 本地收藏（纯前端组件，无后端） -->
+<script src="js/bookmark.js" defer></script>
+
+<!-- 滚动出场 + 站点更新时刻（纯前端，无后端；脚本失效时内容默认全部可见） -->
+<script src="js/page-reveal.js?v=20261228" defer></script>
+<script src="js/site-live.js?v=20261025" defer></script>
 <script src="js/site-ux.js?v=20261215" defer></script>
 </body>
 </html>

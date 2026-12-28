@@ -13,6 +13,12 @@ build_game_pages.py — 一次性生成器：为 5 款 PS5 即将发售游戏建
 - 4) 剥除截图区（避免 404 与 AI 图禁令）
 - 5) 替换 title / meta / og / twitter / sources / JSON-LD
 
+⚠️ 重要（2026-12-28 更新）：本脚本生成的 6 个页面在生成后又被人工补充与事实订正
+   （核验句推到 2026-12、发售日/平台/开发商订正、新增 2026 年下半年官方动态）。
+   重跑本脚本会覆盖这些人工内容 —— 除非确有需要，否则请勿重跑；
+   改动请以 static/games/*.html 现存内容为准。
+   （GAMES 数据已同步为 2026-12-28 联网核验后的真值，见各条目注释。）
+
 用法：python3 scripts/build_game_pages.py
 """
 import os
@@ -37,7 +43,9 @@ GAMES = [
         "release": "2026-09-15",
         "platform": "PS5（独占）",
         "genre_full": "动作冒险 / 超级英雄",
-        "price": "标准版 USD 69.99（以 PS Store 官方为准）",
+        # 2026-12-28 核验：PS Store 实际在售为普通版 + 数字豪华版（5 战衣 + 5 爪 + 4 技能点），
+        # 美元定价随地区浮动，改以版本结构描述更稳妥。
+        "price": "普通版 / 数字豪华版（5 套专属战衣 + 5 套专属爪子 + 4 个技能点数），定价以 PS Store 官方为准",
         "en_subtitle": "Marvel's Wolverine",
         "platform_badge": "🎮 PS5（独占）",
         "badges": ['<span class="badge">动作</span>', '<span class="badge">超级英雄</span>', '<span class="badge">Insomniac</span>'],
@@ -69,7 +77,9 @@ GAMES = [
         "release": "2026-09-03",
         "platform": "PS5 / PC / Xbox Series X|S",
         "genre_full": "开放世界 / 黑暗奇幻动作 RPG",
-        "price": "标准版 / 数字豪华版（Eclipse）/ 实体版 / 收藏版（定价以各平台商店为准）",
+        # 2026-12-28 核验：Steam 国区标准版 ¥298 / 日蚀版 ¥368（日蚀版组合升级包 ¥98），
+        # 另有实体版与收藏版；日蚀版含世界图鉴、原声带、数字漫画。
+        "price": "Steam 国区标准版 ¥298 / 日蚀版 ¥368（日蚀版组合升级包 ¥98），另有实体版与收藏版",
         "en_subtitle": "The Blood of Dawnwalker",
         "platform_badge": "🎮 PS5 / Xbox / PC",
         "badges": ['<span class="badge">开放世界</span>', '<span class="badge">动作 RPG</span>', '<span class="badge">吸血鬼</span>'],
@@ -103,9 +113,12 @@ GAMES = [
         "developer": "Screen Burn（苏格兰，原名 No Code）",
         "publisher": "Konami / Annapurna Interactive",
         "release": "2026-09-24",
-        "platform": "PS5 / PC（Steam、Epic Games Store）",
+        # 2026-12-28 核验：官方与多家媒体一致记载本作同步登陆 Xbox Series X|S / PS5 / PC，
+        # 原稿漏写 Xbox 平台且称「Xbox 版本尚未公布」，属实错。
+        "platform": "PS5 / Xbox Series X|S / PC（Steam、Epic Games Store）",
         "genre_full": "心理恐怖 / 第一人称生存",
-        "price": "标准版 USD 49.99 / 数字豪华版 USD 59.99（含 48 小时提前体验）",
+        # 2026-12-28 核验：Steam 国区标准版 ¥310 / 豪华版 ¥380（豪华版含西蒙装束、数字画册、原声带）。
+        "price": "Steam 国区标准版 ¥310 / 豪华版 ¥380（豪华版含西蒙装束、数字画册与原声带）",
         "en_subtitle": "Silent Hill: Townfall",
         "platform_badge": "🎮 PS5 / PC",
         "badges": ['<span class="badge">心理恐怖</span>', '<span class="badge">第一人称</span>', '<span class="badge">Konami</span>'],
@@ -116,8 +129,10 @@ GAMES = [
             "<p>故事设定在 1996 年苏格兰海岸的虚构小镇<strong>圣阿米利亚（St. Amelia）</strong>："
             "失忆的主角 <strong>Simon Ordell</strong> 在码头边的水中反复醒来，循着碎片追查自己与这座雾中小镇的关联。"
             "核心道具是一台<strong>便携电视 CRTV</strong>——取代了系列经典的收音机，用来捕捉信号、追踪异象并解谜。</p>"
-            "<p>本作 <strong>2026-09-24</strong> 登陆 PS5 与 PC（Steam、Epic），主机端为 PS5 限时独占至少半年；"
-            "数字豪华版可提前 48 小时（9 月 22 日）进入。</p>",
+            "<p>本作 <strong>2026-09-24</strong> 同步登陆 PS5、Xbox Series X|S 与 PC（Steam、Epic），"
+            "支持简体中文；Metacritic 媒体均分约 81。</p>",
+            "<p>2026 年 10 月的 1.6 版本更新新增<strong>困难难度模式</strong>并重做了各难度平衡，"
+            "同时为 PC 版加入<strong>光线重建</strong>支持。</p>",
         ],
         "highlights": [
             "<strong>系列首次第一人称</strong>：探索、潜行躲避与资源管理的压迫感更强",
@@ -135,10 +150,12 @@ GAMES = [
         "slug": "phantom-blade-zero",
         "title_en": "Phantom Blade Zero",
         "title_zh": "影之刃：零",
-        "developer": "S-Game（锡萌游戏）",
-        "publisher": "S-Game（锡萌游戏）",
+        # 2026-12-28 订正：官方工商信息与官网署名均为「北京灵游坊软件技术有限公司（S-GAME）」，
+        # 原稿的「锡萌游戏」与官方不符、且与本页简介自相矛盾。
+        "developer": "S-GAME（北京灵游坊）",
+        "publisher": "S-GAME（北京灵游坊，PS Store 署名 S-GAME Publishing）",
         "release": "2026-10-29",
-        "platform": "PS5 / PC",
+        "platform": "PS5 / PC（Steam、WeGame）",
         "genre_full": "功夫庞克 / 硬核动作",
         "price": "国区标准版 ¥268 / 数字豪华版 ¥328（以商店页面为准）",
         "en_subtitle": "Phantom Blade Zero",
@@ -151,8 +168,12 @@ GAMES = [
             "<p>主角「<strong>魂</strong>」是被同门陷害、被指控弑师的剑客，心脏受创后<strong>只剩 66 天可活</strong>——"
             "他必须在生命尽头前追查幕后真相。战斗以高速近身刀剑交锋为核心，靠格挡、闪避、反击与连段取胜，"
             "击败部分强敌后还能<strong>夺取对方的兵器与代表性招式</strong>。</p>"
-            "<p>本作 <strong>2026-10-29</strong> 登陆 PS5 与 PC（PS5 主机端限时独占 12 个月），"
-            "甄子丹担任动作顾问并为关键角色提供动捕。</p>",
+            "<p>本作 <strong>2026-10-29</strong> 同步登陆 PS5 与 PC（Steam、WeGame），"
+            "实体 PS5 光碟版将于 2027 年推出；首发支持光线追踪与 DLSS4 多帧生成，"
+            "甄子丹自 2023 年起担任监制。</p>",
+            "<p>发售 72 小时销量<strong>突破 400 万份</strong>，首发同时在线峰值超 33 万；"
+            "Metacritic 媒体均分 88，IGN 评分 9。2026 年 12 月 11 日，本作获 TGA 2026 最佳动作游戏，"
+            "并同时获得年度游戏、最佳艺术指导等五项提名。</p>",
         ],
         "highlights": [
             "<strong>功夫庞克美学</strong>：古代兵器、机械义肢与工业遗迹交融的黑暗武林",
@@ -172,10 +193,14 @@ GAMES = [
         "title_zh": "战神：劳菲",
         "developer": "Santa Monica Studio",
         "publisher": "Sony Interactive Entertainment",
-        "release": "2027-02-16",
-        "platform": "PS5（独占）",
+        # 2026-12-28 核验：PS 官方中文 FAQ 与 PS Store 概念页均为 2027-05-20
+        # （概念页「2027/5/20 12:00 AM GMT+8」；商店结构化字段 2027/5/19 为美区时区差）。
+        # 原稿 2027-02-16 与官方相差 3 个月，属实错。
+        "release": "2027-05-20",
+        "platform": "PS5（独占，现已开放预购）",
         "genre_full": "动作 / 神话冒险",
-        "price": "尚未公布（官方仅确认将发行实体光盘版）",
+        # 2026-12-28 核验：官方已列出普通版、数字豪华版与豪华版升级包内容。
+        "price": "普通版 / 数字豪华版（迷你画册 + 原声带 + Dark Alchemy 装备套装 + 游戏内资源包），定价以 PS Store 官方为准",
         "en_subtitle": "God of War: Laufey",
         "platform_badge": "🎮 PS5（独占）",
         "badges": ['<span class="badge">动作</span>', '<span class="badge">北欧神话</span>', '<span class="badge">Santa Monica</span>'],
@@ -186,9 +211,11 @@ GAMES = [
             "<p>故事从 2018 年《战神》开篇的<strong>那场葬礼之后</strong>接上：菲在自己的葬礼后醒来，"
             "发现自己身处名为「<strong>Everywhen</strong>」的诸神死后世界，各神话体系的神祇在此争夺权力；"
             "而她生前为保护奎托斯与阿特柔斯所做的安排，正在崩解。</p>"
-            "<p>本作 <strong>2027-02-16</strong> 登陆 PS5（独占，已确认发行实体光盘版）。"
+            "<p>本作 <strong>2027-05-20</strong> 登陆 PS5（独占，现已开放预购），普通版与数字豪华版同步发售。"
             "创意总监 Cory Barlog 明确表示它「不是支线，而是通往下一部奎托斯作品的桥梁」——"
             "那部以奎托斯为主角的新作已在开发中。</p>",
+            "<p>2026 年 12 月 11 日，《God of War Laufey》剧情预告在 The Game Awards 首度播出，"
+            "官方同期公布塞赫麦特、贝格遮与恩基三位新角色的演员阵容。</p>",
         ],
         "highlights": [
             "<strong>主角换成菲（劳菲）</strong>：系列首次由奎托斯之外的人物担纲主线",
@@ -208,7 +235,8 @@ GAMES = [
         "title_zh": "鬼武者 Way of the Sword",
         "developer": "Capcom",
         "publisher": "Capcom",
-        "release": "2026-09-25",
+        # 2026-12-28 核验：CAPCOM 官方 NEWS 于 2026-09-04 发布发售纪念内容，发售日确认为 09-04。
+        "release": "2026-09-04（原定 2026-09-25，Capcom 官方 2026-07-02 公告提前，现已发售）",
         "platform": "PS5 / Xbox Series X|S / Steam / Epic / Switch 2",
         "genre_full": "剑戟动作 / 和风黑暗奇幻",
         "price": "标准版待官方公布（PS Store 为准）",
@@ -222,8 +250,13 @@ GAMES = [
             "武藏凭借神秘的<strong>鬼之笼手</strong>获得超凡鬼力，与来自地底的异形「幻魔」死战。"
             "战斗保留系列招牌的<strong>一闪</strong>与<strong>魂吸收</strong>，并新增精准格挡、弹反、"
             "Reflex Combo、鬼力刚腕与鬼力疾走等系统。</p>"
-            "<p>本作计划 <strong>2026-09-25</strong> 发售，覆盖 PS5 / Xbox Series X|S / Steam / Epic / Nintendo Switch 2，"
-            "并已推出约 30 分钟的免费试玩版（清水寺关卡 + 宿敌佐佐木岩流）。</p>",
+            "<p>本作已由 Capcom 于 <strong>2026-09-04</strong> 正式发售（原定 2026-09-25，官方 2026-07-02 "
+            "发布发售日变更公告提前三周），覆盖 PS5 / Xbox Series X|S / Steam / Epic / Nintendo Switch 2；"
+            "发售前已推出约 30 分钟的免费试玩版（清水寺关卡 + 宿敌佐佐木岩流）。</p>",
+            "<p>2026 年 12 月 15 日，官方宣布本作<strong>全球销量突破 200 万套</strong>，"
+            "并在各平台商店免费发放宫本武藏装束；同日 PS Plus 高级会员可试玩 5 小时正式版，"
+            "Xbox Series X|S 提供免费试用版。2026 年 9 月 7 日，官方还上线了"
+            "《Monster Hunter Rise》联动装束免费 DLC。</p>",
         ],
         "highlights": [
             "<strong>系列 20 年完全新作</strong>：宫本武藏为主角，三船敏郎脸模",
@@ -324,7 +357,7 @@ def build_article(g):
         f'<div class="section-label">📌 资料说明</div>\n'
         f'<div class="desc-box">\n'
         f'<p>本页为<strong>公开资料整理</strong>，<strong>非本人实玩评测</strong>。'
-        f'信息来自各游戏官网与权威商店页面，数据截至 <strong>2026-08</strong> 核验，已交叉核对；'
+        f'信息来自各游戏官网与权威商店页面，数据截至 <strong>2026-12</strong> 核验，已交叉核对；'
         f'更新与价格变动<strong>以官方公告为准</strong>。</p>\n'
         f'</div>\n\n'
         f'<div class="section-label">🔗 官方与购买</div>\n'
@@ -341,7 +374,7 @@ def build_article(g):
 def build_sources(g):
     return (
         f'<p style="margin-top:8px;font-size:0.8rem;color:var(--text-muted);">最后更新：2026-08-30</p>\n'
-        f'<p style="margin-top:6px;font-size:0.78rem;line-height:1.7;color:var(--text-muted);max-width:820px;margin-left:auto;margin-right:auto;"><a id="sources" class="src-anchor"></a>资料来源：<a href="{g["source_url"]}" target="_blank" rel="noopener" style="color:var(--blue)">{g["source_label"]}</a>（各游戏官方网站与商店页）；发售与定价数据截至 2026-08 核验，已交叉核对。游戏更新后可能与官方最新公告存在差异，以官方为准。（外部链接 2026-08 核验可达）</p>\n'
+        f'<p style="margin-top:6px;font-size:0.78rem;line-height:1.7;color:var(--text-muted);max-width:820px;margin-left:auto;margin-right:auto;"><a id="sources" class="src-anchor"></a>资料来源：<a href="{g["source_url"]}" target="_blank" rel="noopener" style="color:var(--blue)">{g["source_label"]}</a>（各游戏官方网站与商店页）；发售与定价数据截至 2026-12 核验，已交叉核对。游戏更新后可能与官方最新公告存在差异，以官方为准。（外部链接 2026-12 核验可达）</p>\n'
     )
 
 

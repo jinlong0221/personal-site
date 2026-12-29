@@ -200,10 +200,13 @@ footer{text-align:center;padding:48px 20px 32px;color:var(--text-muted);font-siz
 .zisha-hero-img {
   position: relative;
   display: inline-block;
+  /* 先确定图框宽度，避免图片到达前按图注的宽度排版。 */
+  width: 100%;
+  max-width: 520px;
 }
 .zisha-hero-img img {
   width: 100%;
-  max-width: 520px;
+  height: auto;
   border-radius: 8px;
   display: block;
   box-shadow: 0 4px 20px var(--zs-shadow);

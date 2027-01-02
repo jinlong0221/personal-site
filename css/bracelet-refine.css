@@ -1,0 +1,189 @@
+/* ==========================================================================
+   bracelet-refine.css — 文玩手串·星月菩提页视觉优化（2026-12-13）
+   --------------------------------------------------------------------------
+   原则：只改样式与布局结构，不修改任何文字数据、出处链接与图片。
+   严格复用 design-system.css 的令牌与 .ui-card / .ui-tag / .ui-accordion 组件类。
+   回滚：删除 bracelet.html 中本文件的一行 <link> 即可。
+   ========================================================================== */
+
+/* 1. 旧金色/紫色编码统一到全局陶土令牌（页面 inline style 中的旧变量在此重定向） */
+:root{
+  --gold:var(--color-primary);
+  --gold-light:var(--color-primary-deep);
+  --gold-soft:var(--color-primary-soft);
+  --blue-light:var(--color-primary);
+  --accent:var(--color-primary);
+  --accent-color:var(--color-primary);
+  --purple:var(--color-primary);
+}
+.cat-header h2,
+.bl-faq > h2{ color:var(--color-primary); }
+.cat-header .badge{
+  background:var(--color-primary-soft); color:var(--color-primary);
+  border-radius:var(--space-6); padding:var(--space-4) var(--space-10);
+}
+
+/* 2. 顶部数据概览（静态展示，数字与现有栏目一致：1 品种 / 1 指南 / 3 FAQ） */
+.br-overview{
+  display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--space-6) var(--space-12);
+  margin:var(--space-12) auto var(--space-24);
+  font-size:.8rem; line-height:1.6; color:var(--color-text-muted);
+}
+.br-overview b{ color:var(--color-text-secondary); font-weight:600; font-variant-numeric:tabular-nums; }
+.br-overview .br-ov-sep{ color:var(--border-color-light); }
+
+/* 「本板块只做星月菩提」改为浅灰底轻量提示条，文案不动 */
+.bracelet-hero .tagline.br-notice{
+  display:block; max-width:860px; margin:var(--space-12) auto 0;
+  background:var(--color-bg-subtle);
+  border-left:3px solid var(--color-primary);
+  border-radius:var(--border-radius-card);
+  padding:var(--space-10) var(--space-16);
+  font-size:.82rem; color:var(--color-text-secondary); line-height:1.7;
+}
+
+/* 3. 分区：图集区 / 速判表区用卡片，指南区与 FAQ 区用明显留白 */
+.br-section{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-20);
+  margin:var(--space-32) auto 0;
+}
+.bl-gallery-wrap.br-section{ max-width:1100px; }
+.bl-quick.br-section{ max-width:860px; overflow-x:visible; }
+.bracelet-grid,
+.bl-faq{ margin-top:var(--space-32); }
+
+/* 4. 图集卡片：陶土标签 + 圆角浅边框图片 + 12-13px 浅灰说明 */
+.bl-gallery-wrap .cat-header{ margin:0 0 var(--space-12); padding-bottom:var(--space-10); }
+.bl-gallery-wrap .cat-header h2.ui-tag{
+  font-size:.8rem; font-weight:700; letter-spacing:.3px;
+  padding:var(--space-6) var(--space-12);
+}
+.bl-gallery-lead{ margin-bottom:var(--space-16); line-height:1.8; color:var(--color-text-secondary); }
+.bl-gallery-grid{ gap:var(--space-14); }
+.bl-gcard{
+  margin:0; overflow:hidden;
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+}
+.bl-gcard-img img{
+  display:block; width:100%; height:auto;
+  border:0; border-radius:var(--border-radius-card) var(--border-radius-card) 0 0;
+  cursor:zoom-in;
+}
+.bl-gcard figcaption{
+  margin:0; padding:var(--space-10) var(--space-12);
+  font-size:.8rem; color:var(--color-text-muted); line-height:1.7;
+}
+.bl-gcard figcaption strong{ color:var(--color-text-secondary); }
+.bl-shots-foot{ line-height:1.8; margin-top:var(--space-16); }
+
+/* 5. 速判表卡片化：废除表格外观，改为「看什么 | 记住这一句」定义列表式卡片 */
+.bl-quick{ overflow-x:visible; }
+.bl-quick table{ display:block; width:100%; min-width:0; border:0; border-collapse:separate; }
+.bl-quick thead{ display:none; }
+.bl-quick tbody{ display:block; }
+.bl-quick tr{
+  display:grid; grid-template-columns:96px minmax(0,1fr);
+  gap:var(--space-12);
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-14) var(--space-16);
+  margin-bottom:var(--space-12);
+}
+.bl-quick tr:last-child{ margin-bottom:0; }
+.bl-quick td{
+  display:block; width:auto;
+  border:0; border-bottom:1px solid var(--border-color-light);
+  padding:var(--space-4) 0;
+  color:var(--color-text-main); font-size:.9rem; line-height:1.75;
+}
+.bl-quick td:last-child{ border-bottom:0; }
+.bl-quick td:first-child{
+  align-self:start;
+  display:inline-flex; align-items:center; justify-content:center;
+  color:var(--color-primary); background:var(--color-primary-soft);
+  border:1px solid var(--color-primary); border-radius:var(--space-6);
+  padding:var(--space-4) var(--space-10);
+  font-size:.78rem; font-weight:700; line-height:1.5;
+}
+.bl-quick strong{ color:var(--color-text-main); }
+.bl-lead{ border-left-color:var(--color-primary); }
+.bl-lead p{ line-height:1.8; }
+
+/* 6. 折叠面板：复用 .ui-accordion；覆盖组件自带符号，保留本页原有 ＋/－ 样式 */
+.bl-faq details.ui-accordion{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  margin-bottom:var(--space-12);
+}
+.bl-faq details.ui-accordion:last-child{ margin-bottom:0; }
+.bl-faq .ui-accordion > summary{
+  min-height:44px;
+  padding:var(--space-14) var(--space-44) var(--space-14) var(--space-18);
+  font-size:.95rem; line-height:1.7;
+  color:var(--color-text-main);
+}
+.bl-faq .ui-accordion > summary::after{
+  content:'＋'; position:absolute; right:var(--space-18); top:50%;
+  transform:translateY(-50%); margin-left:0; padding-left:0;
+  color:var(--color-primary); font-weight:700;
+}
+.bl-faq details[open] > summary::after{ content:'－'; }
+.bl-faq .ui-accordion__panel,
+.bl-faq-body{ padding:var(--space-16) var(--space-18); line-height:1.8; }
+.bl-faq-body p{ margin:0 0 var(--space-16); line-height:1.8; }
+.bl-faq-body p:last-child{ margin-bottom:0; }
+
+/* 7. 指南卡片复用 .ui-card，去掉旧金色 hover */
+.bracelet-grid .bracelet-card{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-16);
+  transition:border-color .2s,box-shadow .2s;
+}
+.bracelet-grid .bracelet-card:hover{
+  border-color:var(--color-primary); box-shadow:var(--shadow-card-hover);
+}
+.bracelet-grid .bracelet-card .tag{
+  background:var(--color-primary-soft); color:var(--color-primary);
+  border-radius:var(--space-6); padding:var(--space-4) var(--space-10);
+  margin-top:var(--space-10);
+}
+.bracelet-grid.is-single .bracelet-card{ padding:var(--space-18) var(--space-20); }
+.bracelet-grid.is-single .bracelet-card .emoji{
+  width:56px; height:56px; font-size:1.6rem;
+  border:1px solid var(--color-primary);
+  border-radius:var(--border-radius-card);
+  background:var(--color-primary-soft);
+}
+.bl-faq-body a,
+.br-src-link{ color:var(--color-primary); }
+
+/* 8. 统一断点：992 / 768 / 576 */
+@media(max-width:992px){
+  .bl-gallery-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:768px){
+  .br-section{ padding:var(--space-16); }
+}
+@media(max-width:576px){
+  .br-section{ padding:var(--space-14); margin-top:var(--space-24); }
+  .bl-gallery-grid{ grid-template-columns:1fr; }
+  .bl-quick tr{ grid-template-columns:1fr; gap:var(--space-8); padding:var(--space-12) var(--space-14); }
+  .bl-quick td{ font-size:.86rem; }
+  .br-overview{ margin-bottom:var(--space-16); }
+  .bl-faq .ui-accordion > summary{ padding:var(--space-12) var(--space-40) var(--space-12) var(--space-14); font-size:.9rem; }
+}

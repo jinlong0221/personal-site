@@ -1,0 +1,253 @@
+/* ==========================================================================
+   chinajoy-refine.css — ChinaJoy 成长史视觉与信息层级优化
+   --------------------------------------------------------------------------
+   严格复用 design-system.css 令牌与组件类；只改样式/布局，不改文字数据。
+   回滚：删除 chinajoy.html 里本文件与 design-system.css 的引入即可。
+   ========================================================================== */
+
+/* 覆盖本页旧紫蓝令牌为全站陶土色（原页 :root 与 light 主题都定义了 --cj） */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"]{
+  --cj:var(--color-primary);
+  --cj-2:var(--color-primary-deep);
+  --cj-soft:var(--color-primary-soft);
+}
+
+/* ===== 顶部 hero：旧紫蓝高饱和渐变 → 全站陶土深色容器（用令牌，白字对比不变） ===== */
+.cj-hero{
+  background:linear-gradient(135deg,var(--color-hero-deep) 0%,var(--color-hero-mid) 45%,var(--color-hero-soft) 100%);
+}
+.cj-hero::after{
+  background:
+    radial-gradient(circle at 18% 22%,var(--color-on-dark-glow),transparent 46%),
+    radial-gradient(circle at 82% 78%,var(--color-primary-glow),transparent 52%);
+}
+.cj-hero .cj-kicker{color:var(--color-on-dark-muted);border-color:var(--color-on-dark-border)}
+.cj-countdown{background:var(--color-on-dark-glow);border-color:var(--color-on-dark-border)}
+.cj-countdown .cd-num{color:var(--color-on-dark-muted)}
+
+/* ===== 阶段标题条：去除旧紫蓝左边框，统一陶土 ===== */
+.cj-sec-title{border-left-color:var(--color-primary)}
+
+/* ===== 一、五阶段横向时间轴 ===== */
+.cj-era-grid{
+  display:flex;
+  gap:var(--space-16);
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  padding:var(--space-28) var(--space-4) var(--space-12);
+  position:relative;
+  scrollbar-width:thin;
+}
+.cj-era-grid::-webkit-scrollbar{height:5px}
+.cj-era-grid::-webkit-scrollbar-thumb{background:var(--border-color-light);border-radius:var(--space-4)}
+/* 贯穿细线 */
+.cj-era-grid::before{
+  content:'';
+  position:absolute;
+  left:var(--space-16); right:var(--space-16);
+  top:var(--space-16);
+  height:2px;
+  background:var(--border-color-light);
+}
+.cj-era-card{
+  flex:0 0 232px;
+  scroll-snap-align:center;
+  position:relative;
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-top:none;
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-16) var(--space-14) var(--space-14);
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.cj-era-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+/* 圆形节点：颜色由浅到深（第五个最深）；激活态实心陶土 */
+.cj-era-card::before{
+  content:'';
+  position:absolute;
+  top:calc(var(--space-16) - 5px);
+  left:var(--space-20);
+  width:12px; height:12px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--color-primary) var(--node-mix,30%),var(--color-bg-card));
+  border:2px solid var(--color-bg-card);
+  box-shadow:0 0 0 2px var(--border-color-light);
+  z-index:2;
+}
+.cj-era-card:nth-child(1){--node-mix:28%}
+.cj-era-card:nth-child(2){--node-mix:45%}
+.cj-era-card:nth-child(3){--node-mix:62%}
+.cj-era-card:nth-child(4){--node-mix:80%}
+.cj-era-card:nth-child(5){--node-mix:100%}
+.cj-era-card.is-active{
+  border-color:var(--color-primary);
+  box-shadow:0 0 0 2px var(--color-primary-soft),var(--shadow-card-hover);
+}
+.cj-era-card.is-active::before{
+  background:var(--color-primary);
+  box-shadow:0 0 0 3px var(--color-primary-soft);
+}
+.cj-era-card.is-active .cj-era-span{color:var(--color-primary-deep)}
+.cj-era-span{color:var(--color-primary);font-size:.74rem;font-weight:700;letter-spacing:.5px}
+.cj-era-name{font-size:1rem;margin:var(--space-6) 0 var(--space-8)}
+.cj-era-desc{font-size:.8rem;color:var(--color-text-secondary);line-height:1.65;margin:0}
+
+/* ===== 二、搜索与胶囊筛选 ===== */
+.cj-filter{background:var(--color-bg-card);border-color:var(--border-color-light)}
+.cj-search{background:var(--color-bg-subtle);border-color:var(--border-color-light);border-radius:var(--space-12);min-height:44px}
+.cj-search:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}
+.cj-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:var(--space-4)}
+.cj-chips::-webkit-scrollbar{display:none}
+.cj-chip{
+  flex:0 0 auto;
+  background:var(--color-bg-card);
+  border-color:var(--border-color-light);
+  color:var(--color-text-secondary);
+  min-height:44px;
+  padding:var(--space-8) var(--space-14);
+}
+.cj-chip:hover{border-color:var(--color-primary);color:var(--color-primary)}
+/* 激活态：陶土描边（不铺底） */
+.cj-chip.active{
+  background:transparent;
+  border-color:var(--color-primary);
+  color:var(--color-primary);
+}
+.cj-chip.active b{color:var(--color-primary)}
+.cj-reset{color:var(--color-primary)}
+
+/* ===== 三、档案卡片 ===== */
+.cj-list{gap:18px}
+.cj-card.ui-card{
+  padding:var(--space-20);
+  border-left:3px solid var(--border-color-light);
+  transition:box-shadow .2s,transform .2s,border-color .2s;
+}
+.cj-card.ui-card:hover{box-shadow:var(--shadow-card-hover);transform:translateX(2px);border-left-color:var(--color-primary)}
+.cj-card-gap.ui-card{border-left-style:dashed;border-left-color:var(--color-text-muted)}
+/* 顶部：届数陶土标签 + 年份/城市浅灰小字 */
+.cj-card-no{
+  font-size:.88rem;
+  color:var(--color-on-primary);
+  background:var(--color-primary);
+  padding:var(--space-6) var(--space-14);
+}
+.cj-card-gap .cj-card-no{background:var(--color-text-muted);color:var(--color-bg-card)}
+.cj-card-year{font-size:1.5rem;color:var(--color-text-main);font-weight:900}
+.cj-card-date,.cj-card-place,.cj-venue{color:var(--color-text-muted);font-size:.78rem}
+/* 主题行：陶土标签 + 英文浅灰斜体 */
+.cj-theme{background:var(--color-primary-soft);border-radius:var(--space-8)}
+.cj-theme-label{color:var(--color-primary)}
+.cj-theme-txt{color:var(--color-primary-deep);font-weight:700}
+.cj-theme-en{color:var(--color-text-muted);font-style:italic}
+/* 数据行：小号统计标签并排 */
+.cj-scale li{
+  background:var(--color-bg-subtle);
+  border-color:var(--border-color-light);
+  color:var(--color-text-secondary);
+  font-size:.74rem;
+}
+/* 卡片折叠按钮：陶土描边小胶囊 */
+.cj-card-toggle{min-height:44px;padding:var(--space-8) var(--space-16);border-color:var(--color-primary-soft);color:var(--color-primary)}
+.cj-card-toggle:hover{border-color:var(--color-primary)}
+/* 看点：默认前 3 条 */
+.cj-points li{color:var(--color-text-secondary);line-height:1.8}
+.cj-points li.cj-point-extra{display:none}
+.cj-card.cj-points-open .cj-points li.cj-point-extra{display:list-item}
+.cj-fold-btn{
+  display:inline-flex;align-items:center;gap:var(--space-4);
+  min-height:44px;margin-top:var(--space-6);
+  padding:var(--space-6) var(--space-12);
+  font-size:.76rem;font-family:inherit;
+  color:var(--color-primary);background:transparent;
+  border:1px solid var(--color-primary-soft);border-radius:var(--space-8);
+  cursor:pointer;
+}
+.cj-fold-btn:hover{border-color:var(--color-primary)}
+/* 游戏/品牌标签：少而精的标签墙 */
+.cj-tag-game{background:var(--color-primary-soft);color:var(--color-primary)}
+.cj-tag-brand{background:var(--color-bg-subtle);color:var(--color-text-secondary)}
+/* 数据多时的折叠面板（复用 ui-accordion） */
+.cj-tag-acc{margin-top:var(--space-8)}
+.cj-tag-acc > summary{
+  font-size:.76rem;color:var(--color-primary);
+  min-height:44px;padding:var(--space-8) var(--space-12);
+}
+.cj-tag-acc .cj-tags{padding:0 var(--space-12) var(--space-12)}
+
+/* ===== 四、观众规模：极简纵向柱状图 ===== */
+.cj-chart.ui-card{padding:var(--space-20)}
+.cj-vchart{
+  display:flex;align-items:flex-end;gap:var(--space-8);
+  height:220px;padding:var(--space-16) var(--space-4) 0;
+  overflow-x:auto;scrollbar-width:thin;
+}
+.cj-vbar{
+  flex:1 0 42px;min-width:42px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;position:relative;
+}
+.cj-vbar-col{
+  width:100%;max-width:34px;
+  height:var(--bar-h,10%);
+  min-height:4px;
+  background:var(--color-primary);
+  border-radius:var(--space-4) var(--space-4) 0 0;
+  transition:height .4s ease;
+}
+.cj-vbar-val{font-size:.68rem;font-weight:700;color:var(--color-primary-deep);margin-bottom:var(--space-4);white-space:nowrap}
+.cj-vbar-year{font-size:.66rem;color:var(--color-text-muted);margin-top:var(--space-8);white-space:nowrap}
+.cj-vbar-gap .cj-vbar-col{background:var(--color-bg-subtle);border:1px dashed var(--border-color-light)}
+.cj-vbar-gap .cj-vbar-val{color:var(--color-text-muted)}
+.cj-vtip{font-size:.64rem;color:var(--color-text-muted);margin-top:var(--space-2)}
+
+/* ===== 五、里程碑：垂直时间线 + 线条图标 ===== */
+.cj-mile-list::before{background:var(--color-primary-soft)}
+.cj-mile-year{color:var(--color-primary)}
+.cj-mile::after{background:var(--color-primary);border-color:var(--color-bg-card)}
+.cj-mile-ico{
+  display:inline-flex;vertical-align:-4px;
+  width:20px;height:20px;
+  margin-right:var(--space-6);
+  color:var(--color-primary);
+}
+.cj-mile-ico svg{display:block;width:100%;height:100%}
+.cj-mile-body strong{display:inline}
+.cj-mile-body strong{color:var(--color-text-main)}
+
+/* ===== 名人堂：统一为陶土/浅灰，去掉高饱和色 ===== */
+.cj-hall-card{border-top-color:var(--color-primary)}
+.cj-hall-card h3{color:var(--color-primary)}
+.cj-tag-hall{background:var(--color-primary-soft);color:var(--color-primary)}
+html[data-theme="dark"] .cj-tag-hall{color:var(--color-primary)}
+
+/* ===== 断点：仅使用全站允许的 992/768/576/480 ===== */
+@media(max-width:992px){
+  .cj-era-grid{gap:var(--space-12)}
+  .cj-era-card{flex:0 0 210px}
+}
+@media(max-width:768px){
+  .cj-era-grid{padding-left:var(--space-8);padding-right:var(--space-8)}
+  .cj-era-card{flex:0 0 78vw;max-width:300px;scroll-snap-align:center}
+  .cj-card.ui-card{padding:var(--space-16)}
+  .cj-card-year{font-size:1.25rem}
+  .cj-card-place{margin-left:0;width:100%;text-align:left}
+  .cj-vchart{height:190px;gap:var(--space-6)}
+  .cj-vbar{flex:0 0 40px;min-width:40px}
+}
+@media(max-width:576px){
+  .cj-era-card{flex:0 0 86vw}
+  .cj-vchart{height:170px}
+  .cj-vbar-val{font-size:.6rem}
+}
+@media(max-width:480px){
+  .cj-era-card{flex:0 0 90vw}
+}
+@media(orientation:landscape) and (max-height:480px){
+  .cj-era-grid{padding-top:var(--space-24)}
+}

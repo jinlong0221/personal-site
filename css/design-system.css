@@ -1,0 +1,209 @@
+/* ==========================================================================
+   design-system.css — 全站设计系统（2026-12-13 建立）
+   --------------------------------------------------------------------------
+   目标：统一设计令牌、UI 组件基类与响应式断点，杜绝各子页各写一套颜色、
+   圆角、阴影、间距导致风格割裂。
+
+   使用约定（强制）：
+   1. 子页面不得写 inline style；不得覆盖 body/a/p 等全局基础重置。
+   2. 颜色/圆角/阴影/间距一律引用本文件变量；卡片、标签、折叠面板
+      必须继承 .ui-card / .ui-tag / .ui-accordion 组件基类。
+   3. 响应式断点只允许下表四个值，guard_design_system.py 强制扫描。
+
+   ── 唯一断点表 ──────────────────────────────────────────────
+     桌面/平板分界  992px
+     移动端        768px
+     小屏手机      576px
+     超小屏        480px
+   ────────────────────────────────────────────────────────────
+
+   回滚：删除各页面对 design-system.css 的一行 <link> 即可。
+   ========================================================================== */
+
+:root{
+  /* ===== 用户指定的 8 个语义令牌（值与既有页面一致，避免视觉跳变） ===== */
+  --color-primary:#A65E3F;          /* 陶土强调色 */
+  --color-text-main:#1F1F1F;        /* 深灰正文 */
+  --color-text-muted:#999999;       /* 辅助浅灰 */
+  --color-bg-page:#FAFAFA;          /* 页面底色 */
+  --color-bg-card:#FFFFFF;          /* 卡片底色 */
+  --border-radius-card:10px;        /* 卡片圆角 */
+  --border-color-light:#EEEEEE;     /* 极浅边框 */
+  --shadow-card:0 2px 8px rgba(0,0,0,.04);  /* 极轻阴影 */
+
+  /* ===== 衍生令牌：供各页统一取用，杜绝页面内写死颜色 ===== */
+  --color-primary-deep:#8A4A2E;                 /* 强调色加深（hover/按压） */
+  --color-primary-soft:rgba(166,94,63,.12);     /* 强调色浅底（标签底） */
+  --color-on-primary:#FFFFFF;                   /* 强调色底上的文字 */
+  --color-text-secondary:#666666;               /* 次级正文 */
+  --color-bg-subtle:#F2F2F0;                    /* 浅灰底提示条 */
+  --shadow-card-hover:0 3px 12px rgba(0,0,0,.06); /* 卡片 hover 阴影 */
+
+  /* 深色容器专用（固定值，不随主题翻转，避免黑字压黑底） */
+  --color-hero-deep:#22201e;
+  --color-hero-mid:#2e2926;
+  --color-hero-soft:#3b302a;
+  --color-on-dark:#F5F5F7;
+  --color-on-dark-muted:#E8CFC2;
+  --color-on-dark-subtle:rgba(245,245,247,.82);
+  --color-on-dark-line:rgba(255,255,255,.08);
+  --color-on-dark-glow:rgba(255,255,255,.06);
+  --color-on-dark-border:rgba(232,207,194,.38);
+  --color-primary-glow:rgba(166,94,63,.20);
+
+  /* ===== 间距令牌：替换各页写死的 padding/margin/gap ===== */
+  --space-2:2px;   --space-4:4px;   --space-6:6px;   --space-8:8px;
+  --space-10:10px; --space-12:12px; --space-14:14px; --space-15:15px; --space-16:16px;
+  --space-18:18px; --space-20:20px; --space-24:24px; --space-28:28px;
+  --space-32:32px; --space-40:40px; --space-44:44px; --space-48:48px; --space-64:64px;
+}
+
+/* ===== 深色主题：同一语义，不同取值；组件无需改样式即自动适配 ===== */
+html[data-theme="dark"]{
+  --color-primary:#D98A6B;
+  --color-primary-deep:#E8A88D;
+  --color-primary-soft:rgba(217,138,107,.14);
+  --color-on-primary:#141414;
+  --color-text-main:#EDE6D6;
+  --color-text-secondary:#A2977F;
+  --color-text-muted:#948A76;
+  --color-bg-page:#141414;
+  --color-bg-card:#191510;
+  --color-bg-subtle:#211C15;
+  --border-color-light:#3A3225;
+  --shadow-card:0 2px 8px rgba(0,0,0,.28);
+  --shadow-card-hover:0 3px 14px rgba(0,0,0,.30);
+}
+
+/* ==========================================================================
+   全局 UI 组件基类：子页面只继承、不重复定义基础外观
+   ========================================================================== */
+
+/* 卡片基础类：白底 / 极浅边框 / 统一圆角 / 极轻阴影 */
+.ui-card{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+}
+
+/* 标签基础类：陶土浅底描边小标签 */
+.ui-tag{
+  display:inline-flex; align-items:center; justify-content:center;
+  color:var(--color-primary);
+  background:var(--color-primary-soft);
+  border:1px solid var(--color-primary);
+  border-radius:var(--space-6);
+  padding:var(--space-4) var(--space-10);
+  font-size:.76rem; font-weight:600; line-height:1.5;
+  white-space:normal;
+}
+
+/* 折叠面板基础类：用于原生 <details> 或容器；标题热区 ≥44px */
+.ui-accordion{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  overflow:hidden;
+}
+.ui-accordion > summary,
+.ui-accordion__summary{
+  display:flex; align-items:center; min-height:44px;
+  padding:var(--space-12) var(--space-16);
+  font-weight:600; color:var(--color-text-main);
+  cursor:pointer; list-style:none;
+}
+.ui-accordion > summary::-webkit-details-marker,
+.ui-accordion__summary::-webkit-details-marker{ display:none; }
+.ui-accordion > summary::after,
+.ui-accordion__summary::after{
+  content:'＋'; margin-left:auto; padding-left:var(--space-12);
+  font-weight:400; color:var(--color-primary);
+}
+.ui-accordion[open] > summary::after,
+.ui-accordion[open] .ui-accordion__summary::after{ content:'－'; }
+.ui-accordion[open] > summary,
+.ui-accordion[open] .ui-accordion__summary{
+  border-bottom:1px solid var(--border-color-light);
+}
+.ui-accordion__panel{ padding:var(--space-16); }
+
+/* 通用于卡片内文字：避免各页重复定义行高与段落间距 */
+.ui-card p{ line-height:1.75; }
+.ui-card p + p{ margin-top:var(--space-12); }
+
+/* ===== 通用工具类：替代页面里的行内 display/margin ===== */
+.ui-hidden{ display:none; }              /* 脚本可用 inline style 覆盖（不加 !important） */
+.ui-note-spacing{ margin:var(--space-24) 0 var(--space-8); }
+.ui-update-time{ margin-top:var(--space-10); }
+.ui-mt-32{ margin-top:var(--space-32); }
+
+/* ===== 响应式 picture 包裹层：display:contents =====================
+   inject_responsive_img.py 会把 img 包进 picture，好按视口宽度选
+   480w / 768w 缩略图。但这一层包裹改变了 img 的「包含块」：
+     包裹前：img 是 .image-side 这类**定高**容器的直接 flex 子项，
+             max-height:100% 能解析出 280px；
+     包裹后：img 的包含块变成高度 auto 的 picture，
+             百分比基准失效 → max-height 直接不算数 → 图片按原始比例
+             渲染并**溢出容器**（实测 PS5 页：容器 280px、图片 529px），
+             慢网下图片晚到还会把下方内容整体顶下去。
+   实测该位移让 console-playstation-5.html 的 CLS 达 0.1759（限值 0.1），
+   且全站约 20 个 console 详情页是同一条位移记录（0.0249 ~ 0.0999）。
+   display:contents 让 picture 不生成盒子，img 重新成为父容器的直接
+   子项 —— 等于把布局「还原」成包裹之前的样子，百分比约束重新生效。
+   安全性：全站没有任何 CSS 规则或内联样式依赖 picture 的盒子
+   （已全量检索 static 下的 css 目录与全部页面确认），
+   且 picture 本就无语义、无可访问性角色，display:contents 无副作用。
+
+   【踩坑备忘】CSS 注释里**不能出现连续斜杠加星号**——注释会在那里提前闭合，
+   后面的文字被当成选择器，连带把紧跟其后的规则一起丢掉。
+   本条注释第一版写了「static 目录下全部页面」的通配写法，
+   其中的连续斜杠加星号让整条 picture 规则被浏览器静默丢弃（computed display
+   仍是 block），排查方向因此被带偏 —— 教训：注释里别写通配路径。
+   ============================================================ */
+picture{ display:contents; }
+
+/* ============================================================
+   顶栏时钟：先把宽度钉死，别让「先空后填」把天气块推走
+   ------------------------------------------------------------
+   #navClock 初始是空 span，等 app.js 跑起来才填时间：
+     · 宽度 ≤768px → 「15:42」   5 个字符
+     · 宽度 >768px → 「15:42:30」 8 个字符
+   宽度一变，右边的天气胶囊就被推着走 —— 全站每一页都记一笔
+   位移（实测 changelog.html 上是 A.nav-weather 右移 13px）。
+   看着不起眼，但它是「全站每页都有」的那一类位移。
+
+   修法：等宽字体 + ch 单位把宽度钉死。ch 是「0」这个字形的宽度，
+   等宽字体里每个字符都一样宽，所以「5ch 一定装得下 5 个字符」。
+   padding 是左右各 6px，一并算进去（全局 border-box，min-width 含 padding）。
+
+   断点用 768，与 app.js 的 window.innerWidth<=768 判据严格对齐；
+   768 属于站内统一断点表（992/768/576/480）。
+   ============================================================ */
+.nav-clock{ display:inline-block; min-width:calc(8.6ch + 12px) }
+@media(max-width:768px){ .nav-clock{ min-width:calc(5.6ch + 12px) } }
+
+/* ============================================================
+   主机详情页头图：加载前后同一个盒子，别让图片把版面顶开
+   ------------------------------------------------------------
+   .console-detail-hero .image-side 里的 img 写的是 width:auto;height:auto，
+   而 HTML 上的 width/height 属性只是「呈现提示」，优先级低于作者样式 ——
+   一旦被 CSS 写成 auto，图片没到之前就没有任何尺寸依据，盒子会缩成
+   一小块（实测 36×36）；图片一到位立刻撑到 300+px，首屏内容被顶下去。
+   全站 20 多个主机详情页各记一笔 0.03~0.046 的位移。
+
+   修法：把宽度改成 100%（高度保持 auto），图片用 object-fit:contain 画在里面。
+   🔺 为什么这不改变外观：改之前的**最终态**本来就是「图片按比例缩到容器宽度、
+   盒子正好贴着图片」（实测盒子 292×219 = 容器宽 × 图片宽高比），
+   而 HTML 上的 width/height 属性本来就提供「默认宽高比」，
+   所以 width:100% + height:auto 在图片到位之前就能算出同一个盒子。
+   ⚠️ 试过 width:100%;height:100%（盒子=容器内容框）：终态像素一致，
+   但 img 自身有 background:#fff，多出来的透明盒会露出上下白边 —— 已弃用。
+   （试过 aspect-ratio:attr(width)/attr(height) —— Chrome 目前还不支持
+   attr() 出现在 aspect-ratio 里，整条声明被丢弃，无效。）
+   ⚠️ 选择器必须写成 .container .console-detail-hero ... 的三级形式：
+   这 66 页的页内 <style> 块是写在 <body> 里的（位置在 head 的
+   design-system.css 之后），同权重下反而是它赢 → 规则必须靠权重压过去。
+   ============================================================ */
+.container .console-detail-hero .image-side img{ width:100%; height:auto }

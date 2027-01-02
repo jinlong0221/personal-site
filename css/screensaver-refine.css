@@ -1,0 +1,333 @@
+/* ==========================================================================
+   screensaver-refine.css — 车机待机屏视觉优化层（2026-12-13）
+   --------------------------------------------------------------------------
+   原则：远距离扫视、低视觉干扰。视觉区别于全站杂志排版，底层严格复用
+        design-system.css 的 :root 令牌与 .ui-card / .ui-accordion 组件类。
+   约束：断点只用 992 / 768 / 576 / 480；本文件不写死十六进制颜色，
+        一律 var(--token) 或 rgba()；不新增 inline style。
+   回滚：删除 screensaver.html 中本文件与 design-system.css 的两行 <link> 即可。
+   ========================================================================== */
+
+/* ===== 一、对比度保障：叠加在全屏视频/照片上的文字 ===== */
+/* 底部再加一层深色渐变，与页面原有顶部渐变合成上下压暗，保证文字 ≥4.5:1 */
+.saver-box::before,
+.video-box::before,
+.photo-box::before{
+  content:'';
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:44%;
+  background:linear-gradient(to top,rgba(0,0,0,.44),rgba(0,0,0,0));
+  pointer-events:none;
+  z-index:2;
+}
+
+/* 主时间：全屏画面里最大、最重的元素；深色描边阴影独立于主题
+   --sv-time-fs 统一时间字号，日期用 calc 跟随，避免放大后两行重叠 */
+.saver-box,.video-box,.photo-box{ --sv-time-fs:clamp(2.6rem,6.5vw,4.4rem); }
+.saver-time{
+  font-weight:700;
+  font-size:var(--sv-time-fs);
+  text-shadow:0 2px 18px rgba(0,0,0,.94),0 1px 5px rgba(0,0,0,.78);
+}
+.saver-date{
+  top:calc(18px + var(--sv-time-fs) * 1.1 + 6px);
+  font-size:.92rem;
+  font-weight:500;
+  color:var(--color-on-dark-subtle);
+  text-shadow:0 1px 10px rgba(0,0,0,.92);
+}
+/* 待机主视图：金框样式不再把整行字染成强调色，改为中性白 + 极小陶土状态点 */
+body.sv-standby .clock-gold .saver-time,
+body.sv-standby .clock-gold .saver-date{ color:var(--color-on-dark); }
+body.sv-standby .clock-gold .saver-time::before,
+body.sv-standby .clock-gold .saver-time::after{
+  width:min(32%,180px);
+  background:linear-gradient(to right,transparent,var(--color-primary),transparent);
+  opacity:.9;
+}
+
+/* 极小陶土状态灯：只作为激活模式指示，不做大面积着色 */
+.sv-status-dot{
+  display:inline-block;
+  width:6px; height:6px;
+  border-radius:50%;
+  background:var(--color-primary);
+  box-shadow:0 0 9px var(--color-primary-glow);
+  vertical-align:middle;
+}
+.sv-mode-status{
+  display:none;
+  position:absolute;
+  bottom:14px; left:16px; right:auto; top:auto;
+  z-index:5;
+  text-align:left;
+  pointer-events:none;
+  line-height:1;
+}
+body.sv-standby .sv-mode-status{ display:block; }
+.sv-mode-status span{
+  font-size:.6rem;
+  letter-spacing:.22em;
+  color:var(--color-on-dark-subtle);
+  text-shadow:0 1px 8px rgba(0,0,0,.9);
+  vertical-align:middle;
+  margin-left:5px;
+}
+
+/* ===== 二、天气钟 / 极简钟：大字为主，次要信息弱化 ===== */
+/* 沉浸深色卡，跟随设计系统令牌，不随页面主题翻成白底黑字 */
+.weather-card,
+.minimal-card{
+  background:linear-gradient(155deg,rgba(0,0,0,.62),rgba(0,0,0,.38));
+  border:1px solid var(--color-on-dark-line);
+  box-shadow:var(--shadow-card);
+  color:var(--color-on-dark);
+}
+.wx-time{
+  font-weight:700;
+  font-size:clamp(3.3rem,9vw,6.4rem);
+  color:var(--color-on-dark);
+  text-shadow:0 2px 18px rgba(0,0,0,.9);
+}
+.wx-date,
+.wx-desc,
+.wx-city,
+.wx-updated{
+  font-size:clamp(.82rem,1.8vw,1rem);
+  font-weight:400;
+  color:var(--color-on-dark-subtle);
+  text-shadow:0 1px 8px rgba(0,0,0,.85);
+}
+.wx-row{ align-items:center; }
+.wx-temp{
+  font-weight:500;
+  color:var(--color-on-dark);
+  text-shadow:0 2px 12px rgba(0,0,0,.88);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+/* 天气线条图标：代码绘制的简洁线性图标，随文字色，非生成图片 */
+.wx-icon{
+  width:1.05em; height:1.05em;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:0 0 auto;
+}
+.minimal-time{
+  font-weight:700;
+  font-size:clamp(3rem,8.5vmin,6rem);
+  color:var(--color-on-dark);
+  text-shadow:0 2px 18px rgba(0,0,0,.92);
+}
+.minimal-date,
+.minimal-brand{
+  color:var(--color-on-dark-subtle);
+  text-shadow:0 1px 8px rgba(0,0,0,.85);
+}
+.minimal-brand{ font-size:.66rem; }
+
+/* ===== 三、实拍视频：静态封面降级 + 极淡播放提示 ===== */
+/* 视频加载失败时的静态高清封面层（Pexels 真实照片，绝对同源） */
+.sv-video-poster{
+  position:absolute;
+  inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  z-index:0;
+  display:none;
+}
+.video-box #svVideo{ position:relative; z-index:1; }
+.video-box.is-degraded #svVideo{ display:none; }
+.video-box.is-degraded .sv-video-poster{ display:block; }
+.video-box.is-degraded::after{ z-index:3; }
+
+/* 点画面暂停/播放的提示：极淡半透明浮动按钮，交互后显现、静置淡出 */
+.sv-video-hint{
+  position:absolute;
+  left:50%; bottom:16px;
+  transform:translateX(-50%);
+  z-index:6;
+  min-height:44px;
+  padding:8px 18px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid var(--color-on-dark-line);
+  background:rgba(0,0,0,.3);
+  color:var(--color-on-dark-subtle);
+  border-radius:999px;
+  font-size:.76rem;
+  letter-spacing:.05em;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .55s ease;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  white-space:nowrap;
+  cursor:pointer;
+}
+.sv-video-hint.is-visible{ opacity:.6; pointer-events:auto; }
+.sv-video-hint.is-visible:hover{ opacity:1; }
+.video-box.is-paused .sv-video-hint,
+.photo-box.is-paused .sv-video-hint{ opacity:.85; }
+
+/* ===== 四、世界时钟：主视图只留基准时间，列表收进次级面板 ===== */
+.world-base-hero{
+  text-align:center;
+  padding:var(--space-24) 0 var(--space-8);
+}
+.world-base-hero .wb-label{
+  font-size:.7rem;
+  letter-spacing:.2em;
+  color:var(--color-on-dark-subtle);
+}
+.world-base-hero .wb-time{
+  display:block;
+  font-size:clamp(2.8rem,8vw,5.6rem);
+  font-weight:700;
+  line-height:1.08;
+  color:var(--color-on-dark);
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 18px rgba(0,0,0,.92);
+}
+.world-base-hero .wb-date{
+  font-size:.85rem;
+  color:var(--color-on-dark-subtle);
+}
+.sv-world-details{
+  width:min(96vw,1040px);
+  margin:0 auto;
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--color-on-dark-line);
+  color:var(--color-on-dark);
+}
+.sv-world-details > summary{
+  color:var(--color-on-dark);
+  font-size:.88rem;
+  font-weight:500;
+  min-height:44px;
+}
+.sv-world-details > summary::after{ color:var(--color-primary); }
+.sv-world-details .world-tools,
+.sv-world-details .world-note{ color:var(--color-on-dark-subtle); }
+.sv-world-details .world-note{ font-size:.72rem; }
+body.sv-standby .sv-world-details{ max-height:72vh; overflow-y:auto; }
+
+/* ===== 五、角落浮动控件：全屏 / 菜单，半透明、可自动隐藏 ===== */
+.sv-fab{
+  position:fixed;
+  z-index:10001;
+  min-width:44px; min-height:44px;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--color-on-dark-line);
+  background:rgba(0,0,0,.34);
+  color:var(--color-on-dark);
+  border-radius:var(--border-radius-card);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  cursor:pointer;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .5s ease,background .2s ease;
+}
+.sv-fab.is-visible{ opacity:.58; pointer-events:auto; }
+.sv-fab.is-visible:hover{ opacity:1; background:rgba(0,0,0,.6); }
+.sv-fab svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.sv-fab--fullscreen{ right:20px; bottom:20px; }
+/* 菜单放左上：右上角已被待机退出按钮占用，避免遮挡 */
+.sv-fab--menu{ left:20px; top:20px; right:auto; }
+
+/* 菜单面板：继承 .ui-card 组件基类（浅/深主题皆可读） */
+.sv-float-menu{
+  position:fixed;
+  left:20px; top:72px; right:auto;
+  z-index:10002;
+  width:min(86vw,228px);
+  padding:var(--space-12);
+  opacity:0;
+  transform:translateY(-6px);
+  pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+}
+.sv-float-menu.is-open{ opacity:1; transform:none; pointer-events:auto; }
+.sv-float-menu .sv-menu-title{
+  font-size:.7rem;
+  letter-spacing:.14em;
+  color:var(--color-text-muted);
+  margin:0 0 var(--space-8);
+}
+.sv-float-menu .sv-menu-title--gap{ margin-top:var(--space-12); }
+.sv-menu-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-6);
+}
+.sv-menu-grid button{
+  min-height:44px;
+  padding:var(--space-8);
+  border:1px solid var(--border-color-light);
+  background:var(--color-bg-card);
+  color:var(--color-text-main);
+  border-radius:8px;
+  font-size:.78rem;
+  font-family:inherit;
+  cursor:pointer;
+  transition:border-color .2s ease,color .2s ease;
+}
+.sv-menu-grid button:hover{ border-color:var(--color-primary); color:var(--color-primary); }
+.sv-menu-grid button.is-active{ border-color:var(--color-primary); color:var(--color-primary); font-weight:700; }
+.sv-menu-actions{
+  display:flex; gap:var(--space-6);
+  margin-top:var(--space-8);
+  padding-top:var(--space-8);
+  border-top:1px solid var(--border-color-light);
+}
+.sv-menu-actions button{ flex:1; }
+
+/* ===== 六、视口适配：只使用全局批准的四个断点 ===== */
+@media(max-width:992px){
+  .saver-box,.video-box,.photo-box{ --sv-time-fs:clamp(2.2rem,7vw,3.6rem); }
+  .wx-time{ font-size:clamp(2.9rem,10vw,5rem); }
+}
+@media(max-width:768px){
+  /* 手机竖屏：核心信息完整显示，缩短次要文字，禁止横向溢出 */
+  .saver-box,.video-box,.photo-box{ --sv-time-fs:clamp(2rem,9vw,3rem); }
+  .saver-time{ letter-spacing:.04em; }
+  .saver-date{ font-size:.8rem; letter-spacing:.04em; }
+  .wx-time{ font-size:clamp(2.6rem,13vw,4rem); }
+  .minimal-time{ font-size:clamp(2.5rem,12vw,4rem); }
+  .world-base-hero .wb-time{ font-size:clamp(2.4rem,12vw,3.8rem); }
+  .sv-fab--fullscreen{ right:12px; bottom:12px; }
+  .sv-fab--menu{ left:12px; top:12px; }
+  .sv-float-menu{ left:12px; top:64px; }
+  .sv-video-hint{ bottom:10px; font-size:.72rem; padding:7px 12px; }
+}
+@media(max-width:576px){
+  .saver-date{ font-size:.74rem; }
+  .wx-date,.wx-desc,.wx-city,.wx-updated{ font-size:.78rem; }
+  .sv-video-hint{ font-size:.7rem; letter-spacing:0; }
+}
+@media(max-width:480px){
+  .saver-box,.video-box,.photo-box{ --sv-time-fs:clamp(1.8rem,10vw,2.6rem); }
+  .wx-time{ font-size:clamp(2.3rem,14vw,3.4rem); }
+  .minimal-time{ font-size:clamp(2.2rem,13vw,3.2rem); }
+  .world-base-hero .wb-time{ font-size:clamp(2.1rem,13vw,3.2rem); }
+}
+/* 车机横屏：高度受限时收缩纵向占位，避免时间/天气被裁切 */
+@media(orientation:landscape) and (max-height:480px){
+  .saver-box,.video-box,.photo-box{ --sv-time-fs:clamp(1.8rem,6vh,2.6rem); }
+  .wx-time{ font-size:clamp(2rem,9vh,3.2rem); }
+  .minimal-time{ font-size:clamp(2rem,9vh,3.2rem); }
+  .world-base-hero{ padding:var(--space-8) 0 0; }
+  .world-base-hero .wb-time{ font-size:clamp(2rem,8vh,3rem); }
+}
+
+/* 尊重系统减少动效设置 */
+@media(prefers-reduced-motion:reduce){
+  .sv-fab,.sv-video-hint,.sv-float-menu{ transition:none; }
+}

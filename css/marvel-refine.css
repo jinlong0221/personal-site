@@ -1,0 +1,267 @@
+/* ==========================================================================
+   marvel-refine.css — 漫威宇宙子页视觉与交互优化（2026-12-13）
+   --------------------------------------------------------------------------
+   原则：不改任何影剧 / 英雄文字数据；只改样式与交互表现。
+   基调：国风杂志感 + 中性浅灰白底 + 单一陶土强调色。
+   2026-12-13 迁移：所有颜色/圆角/阴影/间距改为引用 design-system.css 令牌，
+   卡片与折叠面板复用 .ui-card / .ui-accordion 组件基类（见 marvel.html）。
+   回滚：删除 marvel.html 中本文件的 <link> 一行即可，原页面 DOM/数据零改动。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. 强调色统一：把朱红 --mv* 与金色 --mv-gold* 全部重定向到全局陶土令牌
+   -------------------------------------------------------------------------- */
+:root{
+  --mv:var(--color-primary);
+  --mv-2:var(--color-primary-deep);
+  --mv-soft:var(--color-primary-soft);
+  --mv-gold:var(--color-primary);
+  --mv-gold-2:var(--color-primary-deep);
+  --mv-gold-soft:var(--color-primary-soft);
+  /* 页面 inline style 里的旧金/朱砂变量一并重定向，杜绝残留高饱和色 */
+  --gold:var(--color-primary);
+  --gold-light:var(--color-primary-deep);
+  --gold-soft:var(--color-primary-soft);
+  --accent-color:var(--color-primary);
+  --cinnabar:var(--color-primary);
+  --cinnabar-soft:var(--color-primary-soft);
+  --blue-light:var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   1. 面包屑强化 + 明显「返回」按钮
+   -------------------------------------------------------------------------- */
+.breadcrumb{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:var(--space-2);
+  padding:var(--space-14) 0 var(--space-4);
+  font-size:.84rem;
+  min-height:44px;
+}
+.breadcrumb a{ color:var(--text-secondary); font-weight:600; min-height:44px; display:inline-flex; align-items:center; padding:0 var(--space-2); }
+.breadcrumb a:hover{ color:var(--mv-gold); }
+.breadcrumb .sep{ margin:0 var(--space-8); color:var(--text-muted); }
+.breadcrumb .current{ color:var(--mv-gold); margin:0; font-weight:700; }
+.breadcrumb .crumb-cat{ color:var(--text-muted); }
+.mv-back{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--space-6);
+  min-height:44px;
+  padding:0 var(--space-16);
+  margin-right:var(--space-10);
+  border:1px solid var(--mv-gold);
+  border-radius:var(--border-radius-card);
+  color:var(--mv-gold);
+  background:var(--mv-gold-soft);
+  font-size:.84rem;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .18s,color .18s;
+}
+.mv-back:hover{ background:var(--mv-gold); color:var(--color-on-primary); }
+
+/* --------------------------------------------------------------------------
+   2. Hero：深底改为中性炭灰 + 陶土微点缀（固定浅色文字，深色容器守卫合规）
+   -------------------------------------------------------------------------- */
+.mv-hero{
+  background:linear-gradient(135deg,var(--color-hero-deep) 0%,var(--color-hero-mid) 50%,var(--color-hero-soft) 100%);
+  border:1px solid var(--color-on-dark-line);
+}
+.mv-hero::after{
+  background:
+    radial-gradient(circle at 18% 18%,var(--color-on-dark-glow),transparent 46%),
+    radial-gradient(circle at 82% 78%,var(--color-primary-glow),transparent 52%);
+}
+.mv-hero .mv-kicker{
+  color:var(--color-on-dark-muted);
+  border-color:var(--color-on-dark-border);
+}
+.mv-hero h1{ color:var(--color-on-dark); }
+.mv-hero p{ color:var(--color-on-dark-subtle); }
+
+/* --------------------------------------------------------------------------
+   3. 数据概览：浅色小卡片，一排极简
+   -------------------------------------------------------------------------- */
+.mv-kpi{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:var(--space-10);
+  margin:var(--space-18) 0 var(--space-8);
+}
+.mv-kpi-item{
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-14) var(--space-8);
+  text-align:center;
+}
+.mv-kpi-num{ font-size:1.5rem; font-weight:800; color:var(--mv-gold); }
+.mv-kpi-label{ font-size:.76rem; color:var(--text-secondary); }
+
+/* --------------------------------------------------------------------------
+   4. 章节目录热区
+   -------------------------------------------------------------------------- */
+.mv-toc a{ min-height:44px; display:inline-flex; align-items:center; padding:var(--space-8) var(--space-12); }
+
+/* --------------------------------------------------------------------------
+   5. Tabs：统一按钮样式，热区 >=44px
+   -------------------------------------------------------------------------- */
+.mv-tabs{ display:flex; gap:var(--space-8); margin-bottom:var(--space-16); flex-wrap:wrap; }
+.mv-tab{
+  font-family:inherit;
+  font-size:.9rem;
+  min-height:44px;
+  padding:0 var(--space-20);
+  border-radius:var(--border-radius-card);
+  border:1px solid var(--border-color-light);
+  background:var(--color-bg-card);
+  color:var(--text-secondary);
+  cursor:pointer;
+  transition:all .18s;
+}
+.mv-tab:hover{ border-color:var(--mv-gold); color:var(--mv-gold); }
+.mv-tab.active{
+  background:var(--mv-gold);
+  border-color:var(--mv-gold);
+  color:var(--color-on-primary);
+  font-weight:700;
+}
+
+/* --------------------------------------------------------------------------
+   6. 阶段手风琴：复用 .ui-accordion 基类，折叠标题热区 >=44px；
+      默认第一个展开由原 DOM open 决定，不改交互逻辑
+   -------------------------------------------------------------------------- */
+.mv-phase-group > summary{
+  min-height:52px;
+  padding:var(--space-14) var(--space-16);
+  font-size:.94rem;
+}
+.mv-phase-group > summary::before{ color:var(--mv-gold); }
+/* 组件基类自带的折叠符号与本页原有箭头重复，保留原有箭头 */
+.mv-phase-group.ui-accordion > summary::after{ content:none; }
+.mv-pg-no{ color:var(--mv-gold); }
+.mv-sec > summary{ min-height:48px; padding-top:var(--space-10); padding-bottom:var(--space-10); }
+
+/* --------------------------------------------------------------------------
+   7. 影剧卡片：复用 .ui-card，左侧极简序号图标 / 中间片名+年份 / 右侧浅灰类型
+   -------------------------------------------------------------------------- */
+.mv-order{ gap:var(--space-8); }
+.mv-order li{
+  min-height:48px;
+  gap:var(--space-10);
+  background:var(--color-bg-card);
+  border:1px solid var(--border-color-light);
+  border-left:3px solid var(--mv-gold);
+  border-radius:var(--border-radius-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--space-8) var(--space-12);
+  font-size:.88rem;
+}
+.mv-order li::before{
+  flex:0 0 24px;
+  height:24px;
+  color:var(--color-on-primary);
+  background:var(--mv-gold);
+  border-radius:50%;
+  font-size:.74rem;
+}
+.mv-order-t{ font-weight:700; }
+.mv-order-y{ font-size:.74rem; color:var(--color-text-muted); }
+.mv-order-p{
+  font-size:.7rem;
+  color:var(--color-text-muted);
+  background:var(--color-bg-subtle);
+  border:1px solid var(--border-color-light);
+  padding:var(--space-2) var(--space-8);
+  border-radius:999px;
+}
+
+/* 票房数字：原页面此处硬编码大红，统一为陶土令牌 */
+.mv-bo-card .mv-bo-val{ color:var(--mv-gold); }
+
+/* --------------------------------------------------------------------------
+   8. 英雄档案卡：复用 .ui-card，纯文字 + 陶土单色线条小图标
+      图标用现有 emoji 容器做「单色化」处理，不新增图片、不改文字数据
+   -------------------------------------------------------------------------- */
+#sec-hero .hero-grid{ gap:var(--space-14); }
+#sec-hero .hero-card{
+  padding:var(--space-16);
+  border-radius:var(--border-radius-card);
+  border:1px solid var(--border-color-light);
+  border-top:2px solid var(--mv-gold);
+  box-shadow:var(--shadow-card);
+  text-align:left;
+  align-items:stretch;
+  transition:border-color .2s,box-shadow .2s;
+}
+#sec-hero .hero-card:hover{ border-top-color:var(--mv-gold-2); box-shadow:var(--shadow-card-hover); }
+#sec-hero .hero-card.villain-card{ border-top-color:var(--mv-2); }
+#sec-hero .hero-avatar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  margin:0 0 var(--space-8);
+  font-size:1.3rem;
+  line-height:1;
+  border:1px solid var(--mv-gold);
+  border-radius:var(--border-radius-card);
+  background:var(--mv-gold-soft);
+  filter:grayscale(1) sepia(1) saturate(2.2) hue-rotate(-12deg);
+}
+#sec-hero .hero-card h3{
+  font-size:1.16rem;
+  font-weight:700;
+  margin:0 0 var(--space-8);
+  color:var(--color-text-main);
+}
+#sec-hero .hero-info{ width:100%; }
+#sec-hero .hero-row{
+  font-size:.8rem;
+  line-height:1.7;
+  padding:var(--space-4) 0;
+  border-top:1px dashed var(--border-color-light);
+  color:var(--text-secondary);
+}
+#sec-hero .hero-row .label{ color:var(--mv-gold); font-weight:700; min-width:44px; }
+
+/* --------------------------------------------------------------------------
+   9. 移动端：单列 / 横滑提示渐变遮罩 / 触控热区（统一断点 992 / 576）
+   -------------------------------------------------------------------------- */
+@media(max-width:992px){
+  .mv-kpi{ grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:576px){
+  .mv-hero{ padding:var(--space-32) var(--space-18) var(--space-28); }
+  .mv-order{ grid-template-columns:1fr; }
+  .mv-phase-group > summary{ min-height:52px; padding:var(--space-12); font-size:.9rem; }
+  .mv-pg-span{ display:none; }
+  .mv-back{ margin-right:var(--space-6); padding:0 var(--space-12); }
+
+  /* 英雄档案卡横向滑动 + 右缘渐变遮罩提示可继续右滑 */
+  #sec-hero .hero-grid{
+    display:flex;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    padding:var(--space-2) 0 var(--space-10);
+    margin-bottom:var(--space-8);
+    scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,1) 0,rgba(0,0,0,1) 90%,transparent 100%);
+    mask-image:linear-gradient(90deg,rgba(0,0,0,1) 0,rgba(0,0,0,1) 90%,transparent 100%);
+  }
+  #sec-hero .hero-grid::-webkit-scrollbar{ display:none; }
+  #sec-hero .hero-card{
+    flex:0 0 min(78vw,300px);
+    scroll-snap-align:start;
+    min-height:44px;
+  }
+}
